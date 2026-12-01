@@ -20,11 +20,12 @@
 
     /* 모든 치수는 px 고정 (vh 단위 금지) */
     --hdr:26px;
-    --pad-x:12px;
-    --pad-y:10px;
+    --pad-x:13px;
+    --pad-y:12px;
     --gap:7px;
-    --row-h:21px;
-    --row-gap:6px;
+    --row-h:23px;
+    --row-gap:8px;
+    --ft-h:26px;
     --f-lb:9.6px;
     --f-val:11px;
     --f-nm:12.5px;
@@ -43,12 +44,13 @@
     -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
     cursor:pointer;
   }
-  /* 4x2 위젯 카드: 높이 고정하지 않고 내용에 맞춰 약 165px로 감쌈
+  /* 4x2 위젯: 높이 고정하지 않고 내용에 맞춰 약 211px로 감쌈
      (tall WebView(650~750px)에서도 늘어나지 않게 auto)
-     body 패딩 14+14 + 헤더 26 + gap 7 + 카드 132 = 약 193px */
+     body 패딩 14+14 + 헤더 26 + gap 7 + 카드 145 + gap 7 + 요약바 26 = 약 239px
+     → AnyWidget 4x2 크롭 박스(245~255px) 위아래에 고르게 찼다 */
   .widget{
     width:100%; max-width:420px; height:auto;
-    display:grid; grid-template-rows:var(--hdr) auto;
+    display:grid; grid-template-rows:var(--hdr) auto auto;
     gap:var(--gap); overflow:hidden;
   }
 
@@ -92,7 +94,7 @@
     border:1px solid var(--line); border-radius:12px;
     box-shadow:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.03);
     padding:var(--pad-y) var(--pad-x);
-    display:grid; grid-template-rows:auto auto; gap:5px;
+    display:grid; grid-template-rows:auto auto; gap:6px;
     align-content:start; overflow:hidden;
   }
   .ch{display:flex; align-items:center; gap:6px; min-width:0; height:30px;}
@@ -158,8 +160,30 @@
     font-variant-numeric:tabular-nums;
   }
 
+  /* ---------------- summary footer ---------------- */
+  .ft{
+    height:var(--ft-h); min-width:0;
+    display:flex; align-items:center; gap:8px;
+    padding:0 11px;
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    box-shadow:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.03);
+    font-size:10px; line-height:1; white-space:nowrap;
+    letter-spacing:-.3px; color:var(--ink3);
+  }
+  .ft-l{display:flex; align-items:center; gap:7px; min-width:0; overflow:hidden;}
+  .ft-i{display:inline-flex; align-items:baseline; min-width:0;}
+  .ft em{font-style:normal; font-weight:600; color:var(--ink3);}
+  .ft b{font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; margin-left:3px;}
+  .ft-sep{flex:0 0 auto; width:2px; height:2px; border-radius:50%; background:#CDD3D9; margin:0 1px;}
+  .ft-r{flex:0 0 auto; display:inline-flex; align-items:baseline; margin-left:auto;}
+  .ft-r em{color:var(--ink3); font-weight:500;}
+  .ft-r b{color:#2F363E;}
+
   @media (max-width:358px){
     .tag{display:none;}
+    .ft{font-size:9.4px; gap:6px; padding:0 10px;}
+    .ft-l{gap:5px;}
+    .ft-sep{margin:0;}
   }
 </style>
 </head>
@@ -246,6 +270,17 @@
     </section>
   </div>
 
+  <footer class="ft" id="ft" title="오늘의 요약">
+    <span class="ft-l">
+      <span class="ft-i" id="ftHeartWrap"><em>하트</em><b id="ftHeart">0</b></span>
+      <i class="ft-sep"></i>
+      <span class="ft-i" id="ftFamWrap"><em>가족</em><b id="ftFam">0명</b></span>
+      <i class="ft-sep"></i>
+      <span class="ft-i" id="ftStreakWrap"><em>연속</em><b id="ftStreak">0일</b></span>
+    </span>
+    <span class="ft-r" id="ftXpWrap"><em>다음 레벨까지</em><b id="ftXp">0 XP</b></span>
+  </footer>
+
 </div>
 
 <script>
@@ -311,10 +346,35 @@
     return {
       name: d.name || (u === "jiyun" ? "지윤" : "재영"),
       xp: num(d.xp,0),
+      hearts: num(d.hearts,0),
       reading: d.reading || {},
       exercise: d.exercise || {},
       daily: d.daily || {}
     };
+  }
+  function shiftKey(key, delta){
+    var t = Date.parse(key + "T00:00:00Z") + delta*86400000;
+    if (!isFinite(t)) return key;
+    var d = new Date(t);
+    return d.getUTCFullYear() + "-" + String(d.getUTCMonth()+1).padStart(2,"0") + "-" + String(d.getUTCDate()).padStart(2,"0");
+  }
+  function streakOf(u){
+    var dates = U(u).exercise.doneDates;
+    if (!Array.isArray(dates) || !dates.length) return 0;
+    var set = {};
+    dates.forEach(function(k){ set[k] = true; });
+    var cur = kstKey();
+    if (!set[cur]){
+      cur = shiftKey(cur, -1);
+      if (!set[cur]) return 0;
+    }
+    var n = 0;
+    while (set[cur]){ n++; cur = shiftKey(cur, -1); }
+    return n;
+  }
+  function booksDone(){
+    var a = U("jiyun").reading.history, b = U("jaeyoung").reading.history;
+    return (Array.isArray(a) ? a.length : 0) + (Array.isArray(b) ? b.length : 0);
   }
   function readPct(u){
     var r = U(u).reading;
@@ -384,6 +444,23 @@
       tag.className = "tag" + (n === 2 ? " full" : "");
       tag.title = "스테퍼·목표 완료 " + n + "/2";
     });
+
+    /* summary footer */
+    var heartsJ = U("jiyun").hearts, heartsK = U("jaeyoung").hearts;
+    var hearts = heartsJ + heartsK;
+    var fam = booksDone();
+    var stJ = streakOf("jiyun"), stK = streakOf("jaeyoung");
+    var st = Math.max(stJ, stK);
+
+    $("ftHeart").textContent = xpText(hearts);
+    $("ftFam").textContent = fam + "명";
+    $("ftStreak").textContent = st + "일";
+    $("ftXp").textContent = xpText(Math.max(0, hi.left)) + " XP";
+
+    $("ftHeartWrap").title = "함께 모은 하트 " + xpText(hearts) + "개 (지윤 " + xpText(heartsJ) + " · 재영 " + xpText(heartsK) + ")";
+    $("ftFamWrap").title = "완독 " + fam + "권 · 피클 가족 " + fam + "명";
+    $("ftStreakWrap").title = "스테퍼 연속 달성 (지윤 " + stJ + "일 · 재영 " + stK + "일)";
+    $("ftXpWrap").title = "Lv." + (hi.num + 1) + "까지 " + xpText(Math.max(0, hi.left)) + " XP · 현재 " + xpText(maxXp()) + " XP";
 
     setSync(true);
     document.body.classList.add("ready");
