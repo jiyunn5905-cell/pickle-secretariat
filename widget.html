@@ -19,7 +19,7 @@
     --ok:#2C9B72;        --ok-soft:#EAF7F1;
 
     /* 모든 치수는 px 고정 (vh 단위 금지) */
-    --hdr:22px;
+    --hdr:26px;
     --pad-x:12px;
     --pad-y:10px;
     --gap:7px;
@@ -34,7 +34,7 @@
   html{height:auto;}
   html,body{height:auto; min-height:0;}
   body{
-    margin:0; padding:6px; background:var(--bg);
+    margin:0; padding:14px 16px; background:var(--bg);
     display:flex; justify-content:center; align-items:flex-start;
     min-height:100vh;
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;
@@ -43,8 +43,9 @@
     -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
     cursor:pointer;
   }
-  /* 4x2 위젯 카드: 높이 고정하지 않고 내용에 맞춰 약 147px로 감쌈
-     (tall WebView(650~750px)에서도 늘어나지 않게 auto) */
+  /* 4x2 위젯 카드: 높이 고정하지 않고 내용에 맞춰 약 165px로 감쌈
+     (tall WebView(650~750px)에서도 늘어나지 않게 auto)
+     body 패딩 14+14 + 헤더 26 + gap 7 + 카드 132 = 약 193px */
   .widget{
     width:100%; max-width:420px; height:auto;
     display:grid; grid-template-rows:var(--hdr) auto;
@@ -56,7 +57,7 @@
   .mono{
     flex:0 0 auto; width:var(--hdr); height:var(--hdr); border-radius:7px;
     background:#151B21; color:#FFFFFF; display:grid; place-items:center;
-    font-size:10px; font-weight:800; letter-spacing:.3px;
+    font-size:10.5px; font-weight:800; letter-spacing:.3px;
     font-variant-numeric:tabular-nums;
   }
   .meta{
@@ -81,7 +82,7 @@
     flex:0 0 auto; width:var(--hdr); height:var(--hdr); border-radius:7px;
     display:grid; place-items:center; text-decoration:none;
     background:var(--card); border:1px solid var(--line);
-    color:#3D444C; font-size:10.5px; line-height:1; font-weight:600;
+    color:#3D444C; font-size:11px; line-height:1; font-weight:600;
   }
 
   /* ---------------- duo ---------------- */
@@ -94,15 +95,15 @@
     display:grid; grid-template-rows:auto auto; gap:5px;
     align-content:start; overflow:hidden;
   }
-  .ch{display:flex; align-items:center; gap:5px; min-width:0; height:18px;}
+  .ch{display:flex; align-items:center; gap:6px; min-width:0; height:30px;}
   .av{
-    flex:0 0 auto; width:18px; height:18px;
-    border-radius:6px; display:grid; place-items:center;
+    flex:0 0 auto; width:30px; height:30px;
+    border-radius:10px; display:grid; place-items:center;
     border:1px solid var(--line);
   }
   .cd.pink .av{background:var(--rose-soft);}
   .cd.mint .av{background:var(--sage-soft);}
-  .av svg{width:80%; height:80%; display:block;}
+  .av svg{width:88%; height:88%; display:block;}
   .nm{
     flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
     font-size:var(--f-nm); font-weight:700; letter-spacing:-.4px; color:var(--ink);

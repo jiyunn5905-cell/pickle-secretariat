@@ -1,5 +1,5 @@
 /* 둘만의 피클 비서실 — 서비스워커 (오프라인 셸 캐시) */
-const CACHE = 'pickle-secretariat-v9';
+const CACHE = 'pickle-secretariat-v10';
 const ASSETS = [
   './',
   './index.html',
