@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="피클 비서실 캐릭터">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFAF4"/>
+      <stop offset="1" stop-color="#FFF0DC"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="45%" r="60%">
+      <stop offset="0" stop-color="#FFE9EF"/>
+      <stop offset="1" stop-color="#FFD9E4"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#C3E45C"/>
+      <stop offset="0.55" stop-color="#9BD24A"/>
+      <stop offset="1" stop-color="#78B137"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8FD86A"/>
+      <stop offset="1" stop-color="#4CAF8B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 배경 -->
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="262" r="176" fill="url(#halo)"/>
+
+  <!-- 잎 -->
+  <path d="M256 132c4-34 30-52 58-56-2 30-22 54-52 60z" fill="url(#leaf)"/>
+  <path d="M256 132c-14-26-40-34-62-30 8 26 32 40 56 40z" fill="#7CC98A"/>
+
+  <!-- 몸통 -->
+  <rect x="172" y="118" width="168" height="304" rx="84" fill="url(#body)"/>
+  <!-- 오돌토돌 -->
+  <g fill="#7FB53C" opacity="0.5">
+    <ellipse cx="200" cy="186" rx="12" ry="10"/>
+    <ellipse cx="318" cy="212" rx="13" ry="11"/>
+    <ellipse cx="196" cy="262" rx="9" ry="8"/>
+    <ellipse cx="322" cy="300" rx="10" ry="9"/>
+    <ellipse cx="206" cy="342" rx="11" ry="9"/>
+    <ellipse cx="306" cy="372" rx="9" ry="8"/>
+  </g>
+  <!-- 하이라이트 -->
+  <ellipse cx="218" cy="170" rx="16" ry="26" fill="#FFFFFF" opacity="0.35"/>
+  <ellipse cx="222" cy="280" rx="8" ry="14" fill="#FFFFFF" opacity="0.22"/>
+
+  <!-- 눈 -->
+  <ellipse cx="229" cy="256" rx="23" ry="27" fill="#FFFDF8"/>
+  <ellipse cx="289" cy="256" rx="23" ry="27" fill="#FFFDF8"/>
+  <circle cx="232" cy="260" r="12" fill="#4A3B32"/>
+  <circle cx="292" cy="260" r="12" fill="#4A3B32"/>
+  <circle cx="236" cy="254" r="4" fill="#FFFFFF"/>
+  <circle cx="296" cy="254" r="4" fill="#FFFFFF"/>
+
+  <!-- 볼 -->
+  <ellipse cx="204" cy="298" rx="17" ry="10" fill="#FF9DB5" opacity="0.6"/>
+  <ellipse cx="312" cy="298" rx="17" ry="10" fill="#FF9DB5" opacity="0.6"/>
+
+  <!-- 입 -->
+  <path d="M243 292q13 17 27 0" fill="none" stroke="#4A3B32" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- 하트 -->
+  <path d="M356 176c-9-12-28-8-28 8 0 12 16 22 28 30 12-8 28-18 28-30 0-16-19-20-28-8z" fill="#FF8FAB"/>
+</svg>
