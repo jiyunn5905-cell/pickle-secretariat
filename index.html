@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>JY · 피클 비서실</title>
-<meta name="description" content="JY, 둘만의 다마고치 비서실. 독서·스테퍼·하루 목표·이번 주 목표를 함께 키워요.">
+<meta name="description" content="JY, 둘만의 다마고치 비서실. 독서·스테퍼·하루 목표·이번 주 목표를 함께 키우고, 마일스톤마다 쿠폰을 받아요.">
 <meta name="theme-color" content="#FFF6EA">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -415,8 +415,190 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .modal-actions .btn{flex:1;min-height:44px}
 .noscript{margin:20px;padding:16px;border:2px solid #F1DFC5;border-radius:16px;background:#FFFDF8;font-size:13px}
 
+/* ---------- guide button ---------- */
+.guide-btn{
+  flex:none;border:2px solid #EEDBC2;background:#FFFDF8;color:#8A6E55;border-radius:14px;
+  padding:8px 11px;min-height:38px;font-size:12.5px;font-weight:900;
+  box-shadow:0 2px 0 #EBD8BE;transition:transform .08s
+}
+.guide-btn:active{transform:translateY(2px);box-shadow:none}
+
+/* ---------- levels / tones ---------- */
+.lv-badge.tone-pink{background:var(--pink-deep)}
+.lv-badge.tone-mint{background:var(--mint-deep)}
+.col.tone-pink .who-chip{background:#FFF3F7;border-color:#FFD3E0;color:#C05370}
+.col.tone-mint .who-chip{background:#F1FBF4;border-color:#CBEBD4;color:#2E8468}
+
+/* ---------- items ---------- */
+.items-bar{position:relative;z-index:2;margin-top:11px}
+.items-title{display:flex;align-items:baseline;gap:6px;font-size:10.5px;font-weight:900;color:#8A7159;margin-bottom:5px}
+.items-title em{font-style:normal;font-weight:700;color:#B29B84;font-size:10px}
+.items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.item-btn{
+  display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;
+  background:#fff;border:1.5px solid #EFDFC7;border-radius:12px;padding:6px 2px 4px;
+  box-shadow:0 2px 0 #EBD9C0;transition:transform .08s, box-shadow .08s
+}
+.item-btn:active{transform:translateY(2px);box-shadow:none}
+.item-btn .ib-ico{font-size:16px;line-height:1.15}
+.item-btn .ib-name{font-size:9px;font-weight:800;color:#7A6452;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.item-btn .ib-cnt{font-size:9.5px;font-weight:900;color:#C05370;background:#FFEFF4;border-radius:999px;padding:0 6px;line-height:1.55}
+.item-btn.off{opacity:.45;box-shadow:none;background:#FAF4EA;border-color:#EEE3D3}
+.item-btn.off .ib-cnt{color:#9A8474;background:#F2E7D7}
+.item-btn:disabled{cursor:not-allowed}
+.pet-btn.pat{white-space:nowrap}
+.pet-btn.pat.done{background:#EAF8EE;border-color:#B9E4C4;color:#3E8A62;box-shadow:none;opacity:.9}
+.pet-btn:disabled{cursor:not-allowed}
+.read-xp{font-size:10px;font-weight:800;color:#A98B97;white-space:nowrap}
+
+/* ---------- duo pets ---------- */
+.duo-pets{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.duo-pet{
+  display:flex;flex-direction:column;align-items:center;min-width:0;
+  background:rgba(255,255,255,.66);border:1.5px solid #F0E2CD;border-radius:18px;padding:8px 7px 9px
+}
+.duo-pet[data-tone="pink"]{background:linear-gradient(180deg,#FFF6F9,#FFFDF8)}
+.duo-pet[data-tone="mint"]{background:linear-gradient(180deg,#F4FCF5,#FFFDF8)}
+.duo-stage{position:relative;width:100%;height:120px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
+.duo-stage .sprite-wrap{height:112px}
+.duo-stage .pet-svg{width:96px}
+.duo-head{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:12px;font-weight:900;min-width:0}
+.who-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.who-dot.pink{background:#FF8FAB}
+.who-dot.mint{background:#51CF66}
+.duo-lv{font-size:9.5px;font-weight:800;color:#8E7867;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duo-pet .bar.xp{width:100%;height:8px;margin-top:5px;background:#F1E6D8}
+.duo-pet .bar.xp>i{background:linear-gradient(90deg,#FFC5D3,var(--pink))}
+.duo-pet[data-tone="mint"] .bar.xp>i{background:linear-gradient(90deg,#B7ECBF,#51CF66)}
+.duo-xp{font-size:9.5px;color:#8A7561;margin-top:3px;text-align:center}
+.duo-stats{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:5px;font-size:9.5px;font-weight:800;color:#7A6452}
+.duo-stats span{background:#fff;border:1px solid #F0E2CD;border-radius:999px;padding:1px 5px}
+.duo-pet .items{margin-top:7px;width:100%;gap:4px}
+.duo-pet .item-btn{min-height:42px;border-radius:10px;padding:4px 1px 3px}
+.duo-pet .item-btn .ib-ico{font-size:14px}
+.duo-pet .item-btn .ib-cnt{font-size:9px;padding:0 4px}
+.duo-pat{width:100%;margin-top:6px}
+.duo-pat .pet-btn{width:100%;font-size:10px;padding:6px 2px;min-height:34px;border-radius:10px}
+
+/* ---------- 🏡 피클 하우스 ---------- */
+.room{
+  position:relative;z-index:2;width:100%;height:186px;margin-top:2px;
+  border:2px solid #EEDBC2;border-radius:18px;overflow:hidden;background:#FBEEDF;
+  box-shadow:inset 0 -8px 14px rgba(150,110,70,.06),0 2px 0 #F0E0CB
+}
+.room-wall{position:absolute;left:0;right:0;top:0;bottom:33%;
+  background:repeating-linear-gradient(90deg,#FCEFE1 0 15px,#F7E2D1 15px 17px)}
+.room-base{position:absolute;left:0;right:0;bottom:33%;height:6px;background:#E9D5B9;border-top:1.5px solid #E0C8A6}
+.room-floor{position:absolute;left:0;right:0;bottom:0;height:33%;
+  background:repeating-linear-gradient(90deg,#F1DEC2 0 28px,#E9D2B0 28px 30px),linear-gradient(180deg,#F4E3C9,#EBD4B3)}
+.room-window{position:absolute;left:14px;top:16px;width:64px;height:50px;border-radius:5px;
+  background:linear-gradient(180deg,#E9F7FF,#C7E9FF);border:4px solid #FFFAF2;
+  box-shadow:0 0 0 2px #EAD7BE,0 5px 12px rgba(130,170,200,.16)}
+.room-window::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 45%,#FFFAF2 45% 56%,transparent 56%),
+             linear-gradient(180deg,transparent 45%,#FFFAF2 45% 56%,transparent 56%)}
+.room-window::after{content:"☀️";position:absolute;right:2px;top:-1px;font-size:11px;opacity:.95}
+.room-curtain{position:absolute;top:10px;width:13px;height:62px;border-radius:7px 7px 4px 4px;
+  background:linear-gradient(180deg,#FFC9D7,#FFB3C6);box-shadow:inset -2px 0 0 rgba(255,255,255,.5);z-index:1}
+.room-curtain.l{left:7px}
+.room-curtain.r{left:72px}
+.room-shelf{position:absolute;right:12px;top:26px;width:64px;height:62px;border-radius:6px;
+  background:linear-gradient(180deg,#E9CFAF,#DFC09B);border:2px solid #CFAE87;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:4px 5px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
+.bkrow{display:flex;align-items:flex-end;gap:2px;height:22px;border-bottom:2px solid #CFAE87;padding-bottom:1px}
+.bk{width:5px;height:var(--h,12px);background:var(--c);border-radius:1px;display:block}
+.room-rug{position:absolute;left:50%;bottom:11px;transform:translateX(-50%);width:150px;height:36px;border-radius:50%;
+  background:radial-gradient(ellipse at center,#FFE3EC,#FFD0DE);border:2px solid #FFC2D3;opacity:.9}
+.room-plant{position:absolute;left:16px;bottom:44px;width:26px;height:30px;z-index:2}
+.room-plant i{position:absolute;display:block}
+.room-plant .pot{left:7px;bottom:0;width:13px;height:11px;background:#E0A276;border:1.5px solid #C9895F;border-radius:2px 2px 4px 4px}
+.room-plant .l1{left:1px;bottom:9px;width:12px;height:17px;background:#7FC98B;border-radius:50%;transform:rotate(-24deg)}
+.room-plant .l2{left:12px;bottom:10px;width:11px;height:15px;background:#5FB476;border-radius:50%;transform:rotate(22deg)}
+.room-pets{position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:center;align-items:flex-end;gap:18px;z-index:3}
+.room-pet{position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.room-pet .sprite-wrap{height:104px}
+.room-pet .pet-svg{width:92px}
+.room[data-duo="1"] .room-pets{bottom:58px}
+.room[data-duo="1"] .room-pet .sprite-wrap{height:96px}
+.room[data-duo="1"] .room-pet .pet-svg{width:80px}
+.room-name{position:absolute;bottom:-15px;font-size:9.5px;font-weight:900;padding:1px 7px;border-radius:999px;
+  background:#FFF5F8;border:1.5px solid #FFD3E0;color:#C05370;white-space:nowrap}
+.room-name.mint{background:#F4FCF6;border-color:#CBEBD4;color:#2E8468}
+.room-family{position:absolute;left:6px;right:6px;bottom:4px;display:flex;justify-content:center;align-items:flex-end;gap:4px;flex-wrap:wrap;z-index:2}
+.room-family .mini{display:inline-block;animation:floatMini 3.6s ease-in-out infinite}
+.room-family .mini .pet-svg{width:27px;height:auto;display:block;animation:none}
+.room-family .mini .eyes{animation:none}
+.mini-more{font-size:9px;font-weight:900;color:#A08A76;background:#fff;border:1.5px solid #EFE0CA;border-radius:999px;padding:0 5px;line-height:1.7}
+@keyframes floatMini{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.room-fam-badge{position:absolute;right:8px;top:6px;font-size:9.5px;font-weight:900;color:#8A6E55;
+  background:rgba(255,255,255,.92);border:1.5px solid #EFE0CA;border-radius:999px;padding:2px 7px;z-index:5}
+.pet-summary{padding:10px 2px 0}
+
+/* ---------- guide modal ---------- */
+.modal-card.guide{max-width:470px;width:100%;max-height:88vh;display:flex;flex-direction:column;padding:16px 16px 12px}
+.guide-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.guide-head h3{margin:0;font-size:16px;letter-spacing:-.02em;display:flex;align-items:center;gap:6px}
+.guide-close{border:0;background:transparent;font-size:20px;font-weight:900;color:#B49D86;line-height:1;padding:2px 6px}
+.guide-body{overflow:auto;-webkit-overflow-scrolling:touch;padding:0 2px 6px;font-size:12px;color:#6B5748;line-height:1.6}
+.guide-body h4{margin:14px 0 5px;font-size:12.5px;color:#4A3B32;letter-spacing:-.01em}
+.guide-body p{margin:0 0 6px}
+.guide-body b{color:#4A3B32}
+.g-lead{margin:0 0 4px;background:#FFF7EC;border:1.5px dashed #EFDFC9;border-radius:12px;padding:8px 10px;font-size:11.5px}
+.t-pink{color:#E4547C}
+.t-mint{color:#2F9E44}
+.g-table{width:100%;border-collapse:collapse;margin:2px 0 4px;font-size:11px}
+.g-table th{background:#FBF3E7;color:#8A7159;font-weight:900;font-size:10.5px;text-align:left;padding:5px 6px;border:1px solid #F0E2CE}
+.g-table td{padding:5px 6px;border:1px solid #F3E7D6;vertical-align:top}
+.g-table tr:nth-child(even) td{background:#FFFCF6}
+.g-note{margin:2px 0 6px;font-size:10.5px;color:#A08A76}
+.g-date{display:inline-block;width:auto;min-height:34px;padding:5px 8px;font-size:12px;border-radius:10px;vertical-align:middle}
+.gen-badge{
+  background:#EDE7FF;border:1.5px solid #DCD2FA;color:#6C57B5;
+  font-size:10px;font-weight:900;border-radius:999px;padding:1px 6px;line-height:1.6
+}
+.hall .hall-now{font-size:11.5px;font-weight:700;color:#7A6452;margin:0 0 8px}
+.hall-list{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:5px}
+.hall-list li{display:flex;align-items:center;gap:6px;background:#FBF4F8;border:1.5px solid #F4E4EC;border-radius:11px;padding:6px 9px;font-size:11px;color:#8B7280}
+.hall-list li b{color:#C05370;white-space:nowrap}
+.hall-list li em{font-style:normal;margin-left:auto;font-size:10px;color:#A98B97;white-space:nowrap}
+.hall .btn{font-size:12px}
+.evo{gap:1px}
+.evo-item .evo-dot{width:25px;height:25px;font-size:12px}
+.evo-item .evo-lb{font-size:9px}
+.guide-foot{margin-top:8px;display:flex}
+.guide-foot .btn{flex:1;min-height:42px}
+
+/* ---------- coupons ---------- */
+.coupons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.coupon{border:1.5px solid #F0E2CD;border-radius:14px;padding:9px 10px;background:#FFFCF6}
+.coupon.locked{background:#FAF4EA;border-color:#EFE5D6}
+.coupon.ready{background:linear-gradient(180deg,#FFF4F8,#FFFDF8);border-color:#F6C2D3;box-shadow:0 2px 0 #FBE3EA}
+.coupon.used{background:#F3FBF5;border-color:#CDEBD4}
+.c-top{display:flex;align-items:flex-start;gap:8px}
+.c-ico{font-size:19px;line-height:1.1;flex:none}
+.c-body{flex:1;min-width:0}
+.c-title{font-size:12.5px;font-weight:900;letter-spacing:-.01em;line-height:1.35;word-break:keep-all}
+.coupon.locked .c-title{color:#8A7561}
+.c-cond{font-size:10px;font-weight:700;color:#A08A76;margin-top:2px}
+.coupon.used .c-cond{color:#4E8A63}
+.c-badge{flex:none;font-size:9.5px;font-weight:900;border-radius:999px;padding:2px 7px;white-space:nowrap;line-height:1.6}
+.c-badge.locked{background:#EFE6D8;color:#9A8474}
+.c-badge.ready{background:#FFE1EA;color:#C05370}
+.c-badge.used{background:#DFF3E4;color:#2E7A4B}
+.c-actions{margin-top:7px;display:flex;gap:6px;justify-content:flex-end}
+.c-actions .btn{min-height:36px;padding:6px 12px;border-radius:11px;font-size:11.5px}
+.c-btns{display:flex;gap:6px}
+.c-use{width:100%;justify-content:center}
+.coupon-add{margin-top:10px}
+.coupon-add .add-row .input{min-height:42px;font-size:13px}
+
 @media (max-width:380px){
   .app{padding-left:11px;padding-right:11px}
+  .duo-stage .pet-svg{width:88px}
+  .item-btn .ib-name{font-size:8.5px}
+  .evo-item .evo-dot{width:22px;height:22px;font-size:11px}
+  .evo-item .evo-lb{font-size:8px}
   .pet-stage{flex-basis:112px;width:112px;height:132px}
   .pet-svg{width:104px}
   .sprite-wrap{height:122px}
@@ -459,6 +641,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       <button type="button" data-view="jaeyoung" role="tab" aria-selected="false">재영</button>
       <button type="button" data-view="duo" role="tab" aria-selected="false">듀오</button>
     </nav>
+    <button type="button" class="guide-btn" id="btnGuide" aria-haspopup="dialog">📖 설명서</button>
   </header>
 
   <!-- 다마고치 펫 -->
@@ -494,6 +677,17 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   </div>
 </div>
 
+<div class="modal" id="guide" hidden>
+  <div class="modal-card guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="guide-head">
+      <h3 id="guideTitle">📖 육성 설명서</h3>
+      <button type="button" class="guide-close" data-guide-close aria-label="닫기">×</button>
+    </div>
+    <div class="guide-body" id="guideBody"></div>
+    <div class="guide-foot"><button type="button" class="btn primary" data-guide-close>확인했어요</button></div>
+  </div>
+</div>
+
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
 <noscript><div class="noscript">이 비서실은 자바스크립트가 필요해요. 브라우저에서 자바스크립트를 켜고 다시 열어 주세요 🥒</div></noscript>
@@ -505,12 +699,46 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   /* ========== 기본 상수 ========== */
   var KEY = "pickle-secretariat-v1";
   var WEEK_LABEL = ["일","월","화","수","목","금","토"];
-  var LEVELS = [
-    {min:0,   key:"egg",     label:"알",          icon:"🥚"},
-    {min:60,  key:"baby",    label:"아기 피클",    icon:"🥒"},
-    {min:150, key:"student", label:"학생 피클",    icon:"📚"},
-    {min:300, key:"pro",     label:"프로 비서",    icon:"💼"},
-    {min:520, key:"legend",  label:"전설의 비서",  icon:"👑"}
+  var STARTED_AT = "2024-10-26";          // 함께한 지 시작일(기본값)
+  var READ_ANCHOR = "2026-12-14";         // 꽉 찬 2주 주기의 기준 월요일
+  var FIRST_CYCLE = { start:"2026-12-01", end:"2026-12-13" };
+  var STAT_START = 80, STAT_MIN = 10, STAT_MAX = 100, DECAY = 12;
+
+  var STAGES = [
+    { lv:1, key:"egg",     min:0,    label:"알",         icon:"🥚", glasses:false, pin:false, crown:false },
+    { lv:2, key:"baby",    min:150,  label:"아기 피클",   icon:"🥒", glasses:false, pin:false, crown:false },
+    { lv:3, key:"student", min:400,  label:"학생 피클",   icon:"📚", glasses:true,  pin:false, crown:false },
+    { lv:4, key:"pro",     min:800,  label:"프로 비서",   icon:"💼", glasses:true,  pin:true,  crown:false },
+    { lv:5, key:"legend",  min:1400, label:"전설 피클",   icon:"👑", glasses:true,  pin:true,  crown:true }
+  ];
+  var LEGEND_MIN = 1400, LEGEND_STEP = 500;    // Lv.6부터는 500 XP마다 +1
+  var REPEAT_HEARTS = 30, REPEAT_XP = 1000;    // 반복 쿠폰 기준
+
+  var ITEM_KEYS = ["snack","drink","ribbon","bookmark"];
+  var ITEMS = {
+    snack:    { icon:"🍪", name:"달콤 간식",     from:"하루 목표 완료",   effect:"포만감 +25 · 기분 +10 · +10 XP" },
+    drink:    { icon:"⚡", name:"에너지 드링크", from:"20분 스테퍼 완료", effect:"체력 +30 · +10 XP" },
+    ribbon:   { icon:"🎀", name:"럭키 리본",     from:"이번 주 목표 완료", effect:"기분·포만감·체력 +15 · 하트 +2 · +15 XP" },
+    bookmark: { icon:"👑", name:"황금 책갈피",   from:"한 권 완독",        effect:"+50 XP · 모든 스탯 +20 · 하트 +3" }
+  };
+  var REWARD = {
+    daily:  { xp:15, hearts:1, item:"snack" },
+    ex:     { xp:25, hearts:2, item:"drink" },
+    week:   { xp:30, hearts:2, item:"ribbon" },
+    finish: { xp:60, hearts:5, item:"bookmark" },
+    read:   { xp:5,  max:3 },
+    pat:    { xp:5,  hearts:1 }
+  };
+
+  /* ========== 🎟️ 쿠폰 발행 기준 ========== */
+  var COUPON_DEFS = [
+    { id:"c-lv2",      icon:"💆",  title:"어깨·목 집중 안마 10분권",        cond:"Lv.2 아기 피클 달성 (150 XP)",    test:function(){ return maxXp() >= 150; } },
+    { id:"c-hearts15", icon:"☕",  title:"디저트·카페 쏘기권 (1만 원 이내)", cond:"함께 키운 하트 15개 달성",         test:function(){ return heartTotal() >= 15; } },
+    { id:"c-lv3",      icon:"🛍️", title:"소소한 2만 원 갖고 싶은 거 사주기권", cond:"Lv.3 학생 피클 달성 (400 XP)",    test:function(){ return maxXp() >= 400; } },
+    { id:"c-streak7",  icon:"🌙",  title:"야식·배달 쏘기권",                cond:"연속 달성 7일 돌파",              test:function(){ return maxStreak() >= 7; } },
+    { id:"c-lv4",      icon:"💆\u200d♀️", title:"풀코스 안마 20분권",      cond:"Lv.4 프로 비서 달성 (800 XP)",    test:function(){ return maxXp() >= 800; } },
+    { id:"c-books2",   icon:"🎁",  title:"소소한 3만 원 위시템 선물권",    cond:"둘이 합산 완독 2권 달성",         test:function(){ return bookTotal() >= 2; } },
+    { id:"c-lv5",      icon:"👑",  title:"5만 원 자유 소원권",             cond:"Lv.5 전설 피클 달성 (1,400 XP)",  test:function(){ return maxXp() >= LEGEND_MIN; } }
   ];
 
   var LINES = {
@@ -542,9 +770,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       "쓰다듬어 주면 기분이 몽글몽글해 😊",
       "더 쓰다듬어 줘~ 🥹"
     ],
-    snack: [
+    item: [
       "냠냠! 간식은 사랑이야 🍪",
-      "배불배불~ 이제 힘이 나! ⚡"
+      "힘이 불끈! 고마워 ⚡",
+      "반짝반짝~ 오늘은 운이 좋을지도! 🎀",
+      "황금 책갈피! 이 기세로 쭉 가자 👑"
     ],
     timer: ["타이머 끝! 20분 채웠어요 🎉"],
     level: ["레벨 업! 피클이 한 뼘 더 자랐어 🎉"]
@@ -584,10 +814,6 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     var d = parseKey(k);
     return (d.getMonth()+1)+"/"+d.getDate()+" ("+WEEK_LABEL[d.getDay()]+")";
   }
-  function weekRange(){
-    var s = state.weekly.weekStart;
-    return fmtShort(s)+" ~ "+fmtShort(addDays(s,6));
-  }
   function fmtTime(sec){
     var s = Math.max(0, Math.floor(sec));
     return pad2(Math.floor(s/60))+":"+pad2(s%60);
@@ -597,6 +823,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     if (isNaN(v)) v = lo;
     return Math.min(hi, Math.max(lo, v));
   }
+  function num(v, d){
+    var n = Number(v);
+    return isNaN(n) ? d : n;
+  }
+  function statUp(v, add){ return clamp(num(v, STAT_START) + add, STAT_MIN, STAT_MAX); }
   function esc(s){
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
       return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
@@ -627,68 +858,151 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     return n;
   }
 
-  /* ========== 데이터 ========== */
-  function seed(){
-    var t = todayKey();
-    function ago(n){ return addDays(t,-n); }
+  /* ========== 레벨 / 진화 ========== */
+  function levelOf(xp){
+    xp = Math.max(0, num(xp, 0));
+    var last = STAGES[STAGES.length - 1];
+    if (xp >= last.min){
+      var k = Math.floor((xp - last.min) / LEGEND_STEP);
+      var curMin = last.min + k * LEGEND_STEP;
+      var nextMin = curMin + LEGEND_STEP;
+      return {
+        num: last.lv + k, stage: last, min: curMin, next: nextMin,
+        left: nextMin - xp, pct: Math.round(((xp - curMin) / LEGEND_STEP) * 100)
+      };
+    }
+    var i = 0;
+    for (var j=0;j<STAGES.length;j++){ if (xp >= STAGES[j].min) i = j; }
+    var cur = STAGES[i];
+    var nxt = STAGES[i+1] || null;
     return {
-      version: 1,
-      view: "jiyun",
-      pet: {
-        xp: 200, hunger: 76, mood: 88, energy: 72,
-        bornAt: ago(48), lastSeen: t, lastFed: ago(1),
-        checkins: [ago(1), ago(2), ago(3), ago(6), ago(7)]
-      },
-      users: {
-        jiyun: {
-          name: "지윤", avatar: "🌷", xp: 124, hearts: 14,
-          reading: {
-            title: "아몬드", total: 264, current: 172, cycleStart: ago(8),
-            history: [
-              {title:"불편한 편의점", finishedAt: ago(22), pages: 268},
-              {title:"모순", finishedAt: ago(40), pages: 300}
-            ]
-          },
-          exercise: {
-            doneDates: [ago(1), ago(2), ago(3), ago(5), ago(6), ago(8)],
-            timer: {remaining:1200, running:false, updatedAt:null}
-          },
-          daily: {date: t, text:"아침에 10분 스트레칭 하고 하루 시작하기", done:false},
-          dailyHistory: [{date: ago(1), text:"학부모 상담 메모 정리하기", done:true}]
-        },
-        jaeyoung: {
-          name: "재영", avatar: "🌱", xp: 78, hearts: 9,
-          reading: {
-            title: "원씽", total: 320, current: 96, cycleStart: ago(5),
-            history: [
-              {title:"세이노의 가르침", finishedAt: ago(16), pages: 712}
-            ]
-          },
-          exercise: {
-            doneDates: [ago(1), ago(2), ago(4), ago(6)],
-            timer: {remaining:1200, running:false, updatedAt:null}
-          },
-          daily: {date: t, text:"퇴근 후 30분, 책상 정리하고 새 프로젝트 구상하기", done:true},
-          dailyHistory: [{date: ago(1), text:"러닝화 사러 가기", done:false}]
-        }
-      },
-      weekly: {
-        weekStart: weekStartKey(),
-        items: [
-          {id:"w1", owner:"jiyun", text:"책 100쪽 읽기", done:true},
-          {id:"w2", owner:"jiyun", text:"스테퍼 5일 채우기", done:false},
-          {id:"w3", owner:"jaeyoung", text:"운동 4회 하기", done:true},
-          {id:"w4", owner:"jaeyoung", text:"책 2챕터 요약하기", done:false},
-          {id:"w5", owner:"both", text:"주말에 함께 브런치 가기", done:false}
-        ],
-        history: []
-      },
-      log: [
-        {ts: Date.now()-1000*60*40, u:"jiyun", text:"독서 10쪽을 읽었어요"},
-        {ts: Date.now()-1000*60*60*3, u:"jaeyoung", text:"20분 스테퍼를 완료했어요"},
-        {ts: Date.now()-1000*60*60*20, u:"jiyun", text:"하루 목표를 이뤘어요"}
-      ]
+      num: cur.lv, stage: cur, min: cur.min,
+      next: nxt ? nxt.min : cur.min + LEGEND_STEP,
+      left: (nxt ? nxt.min - xp : LEGEND_STEP),
+      pct: nxt ? Math.round(((xp - cur.min) / (nxt.min - cur.min)) * 100) : 100
     };
+  }
+  function levelText(xp){
+    var lv = levelOf(xp);
+    return "Lv." + lv.num + " " + lv.stage.label;
+  }
+
+  /* ========== 독서 2주 주기 ========== */
+  function cycleFor(todayK){
+    if (diffDays(READ_ANCHOR, todayK) < 0) return { start: FIRST_CYCLE.start, end: FIRST_CYCLE.end };
+    var n = Math.floor(diffDays(READ_ANCHOR, todayK) / 14);
+    var start = addDays(READ_ANCHOR, n * 14);
+    return { start: start, end: addDays(start, 13) };
+  }
+  function cycleInfo(){
+    var c = cycleFor(todayKey());
+    var total = diffDays(c.start, c.end) + 1;
+    var raw = diffDays(c.start, todayKey());
+    var leftDays = diffDays(todayKey(), c.end);
+    return {
+      start: c.start, end: c.end, total: total,
+      elapsed: clamp(raw + 1, 0, total),
+      left: Math.max(0, leftDays),
+      over: raw > (total - 1)
+    };
+  }
+
+  /* ========== 데이터 ========== */
+  function freshUser(name, avatar, t){
+    return {
+      name: name, avatar: avatar, xp: 0, hearts: 0, gen: 1, hall: [],
+      pet: { mood: STAT_START, hunger: STAT_START, energy: STAT_START, lastSeen: t, lastPat: "" },
+      items: { snack:0, drink:0, ribbon:0, bookmark:0 },
+      rewards: { readXpDate: "", readXp: 0 },
+      reading: { title:"", total:0, current:0, cycleStart:"", history: [] },
+      exercise: { doneDates: [], timer: { remaining:1200, running:false, updatedAt:null } },
+      daily: { date: t, text:"", done:false },
+      dailyHistory: []
+    };
+  }
+  function freshState(){
+    var t = todayKey();
+    return {
+      version: 2,
+      view: "jiyun",
+      meta: { startedAt: STARTED_AT },
+      users: {
+        jiyun: freshUser("지윤","🌷", t),
+        jaeyoung: freshUser("재영","🌱", t)
+      },
+      weekly: { weekStart: weekStartKey(), items: [], history: [] },
+      coupons: defaultCoupons(),
+      repeat: { xpEver: 0, heartsEver: 0, xpIssued: 0, heartsIssued: 0 },
+      log: []
+    };
+  }
+  function defaultCoupons(){
+    return COUPON_DEFS.map(function(d){
+      return {
+        id: d.id, custom: false, icon: d.icon, title: d.title, cond: d.cond,
+        status: "locked", usedAt: "", usedBy: "", unlockedAt: ""
+      };
+    });
+  }
+  function maxXp(){
+    return Math.max(num(state.users.jiyun.xp, 0), num(state.users.jaeyoung.xp, 0));
+  }
+  function maxStreak(){
+    return Math.max(streakFrom(state.users.jiyun.exercise.doneDates), streakFrom(state.users.jaeyoung.exercise.doneDates));
+  }
+  function bookTotal(){
+    return (state.users.jiyun.reading.history || []).length + (state.users.jaeyoung.reading.history || []).length;
+  }
+  function defOfCoupon(id){
+    for (var i=0;i<COUPON_DEFS.length;i++){ if (COUPON_DEFS[i].id === id) return COUPON_DEFS[i]; }
+    return null;
+  }
+  function couponById(id){
+    var list = state.coupons || [];
+    for (var i=0;i<list.length;i++){ if (list[i].id === id) return list[i]; }
+    return null;
+  }
+  function issueBonus(kind, label){
+    var n = (state.coupons || []).filter(function(c){ return c.repeat; }).length + 1;
+    var c = {
+      id: "r-" + kind + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2,5),
+      custom: true, repeat: true, icon: "🎟️",
+      title: "우리만의 보너스 데이트·선물 쿠폰 #" + n,
+      cond: label, status: "ready", usedAt: "", usedBy: "", unlockedAt: todayKey()
+    };
+    state.coupons.push(c);
+    return c;
+  }
+  function checkCoupons(){
+    var opened = [];
+    if (!state.repeat) state.repeat = { xpEver:0, heartsEver:0, xpIssued:0, heartsIssued:0 };
+    (state.coupons || []).forEach(function(c){
+      if (c.custom || c.status !== "locked") return;
+      var def = defOfCoupon(c.id);
+      if (def && def.test()){
+        c.status = "ready";
+        c.unlockedAt = todayKey();
+        opened.push(c);
+      }
+    });
+    var rep = state.repeat;
+    while (Math.floor(num(rep.heartsEver, 0) / REPEAT_HEARTS) > num(rep.heartsIssued, 0)){
+      rep.heartsIssued = num(rep.heartsIssued, 0) + 1;
+      opened.push(issueBonus("hearts", "하트 " + xpText(rep.heartsIssued * REPEAT_HEARTS) + "개 누적 보상"));
+    }
+    while (Math.floor(num(rep.xpEver, 0) / REPEAT_XP) > num(rep.xpIssued, 0)){
+      rep.xpIssued = num(rep.xpIssued, 0) + 1;
+      opened.push(issueBonus("xp", "누적 " + xpText(rep.xpIssued * REPEAT_XP) + " XP 보상"));
+    }
+    return opened;
+  }
+  function announceCoupons(list){
+    if (!list || !list.length) return;
+    var first = list[0];
+    setTimeout(function(){
+      toast("🎟️ 새 쿠폰 발행! " + first.title + (list.length > 1 ? " 외 " + (list.length - 1) + "개" : ""));
+      setSpeech("🎟️ 새 쿠폰이 열렸어! 쿠폰함 확인해 봐 🎉");
+    }, 1500);
   }
 
   var state = null;
@@ -696,42 +1010,101 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   var speechTimer = null;
   var toastTimer = null;
   var modalAction = null;
-  var lastLevelIndex = 0;
 
+  function isStateObj(s){
+    return !!(s && s.users && s.users.jiyun && s.users.jaeyoung);
+  }
   function load(){
     try {
       var raw = localStorage.getItem(KEY);
       if (raw){
         var s = JSON.parse(raw);
-        if (s && s.users && s.users.jiyun && s.users.jaeyoung && s.pet) return normalize(s);
+        if (isStateObj(s)) return normalize(s);
       }
     } catch (e) {
       if (window.console) console.warn("불러오기 실패", e);
     }
-    return seed();
+    return freshState();
   }
   function normalize(s){
-    var base = seed();
-    s.version = 1;
-    s.view = s.view || "jiyun";
-    s.pet = Object.assign({}, base.pet, s.pet || {});
+    var base = freshState();
+    s.version = 2;
+    s.view = (s.view === "duo" || s.view === "jaeyoung") ? s.view : "jiyun";
+    s.meta = Object.assign({}, base.meta, s.meta || {});
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s.meta.startedAt || ""))) s.meta.startedAt = STARTED_AT;
+    var oldPet = (s.pet && typeof s.pet === "object") ? s.pet : null;   // v1의 공유 펫 스탯
     ["jiyun","jaeyoung"].forEach(function(k){
       var b = base.users[k];
-      var u = Object.assign({}, b, s.users[k] || {});
-      u.reading = Object.assign({}, b.reading, (s.users[k] && s.users[k].reading) || {});
-      u.exercise = Object.assign({}, b.exercise, (s.users[k] && s.users[k].exercise) || {});
-      u.exercise.timer = Object.assign({remaining:1200, running:false, updatedAt:null}, (s.users[k] && s.users[k].exercise && s.users[k].exercise.timer) || {});
-      u.daily = Object.assign({date: todayKey(), text:"", done:false}, (s.users[k] && s.users[k].daily) || {});
+      var src = s.users[k] || {};
+      var u = Object.assign({}, b, src);
+      var lp = (src.pet && typeof src.pet === "object") ? src.pet : (oldPet || {});
+      u.pet = {
+        mood:    clamp(num(lp.mood,    STAT_START), STAT_MIN, STAT_MAX),
+        hunger:  clamp(num(lp.hunger,  STAT_START), STAT_MIN, STAT_MAX),
+        energy:  clamp(num(lp.energy,  STAT_START), STAT_MIN, STAT_MAX),
+        lastSeen: lp.lastSeen || todayKey(),
+        lastPat:  lp.lastPat || ""
+      };
+      u.items = Object.assign({ snack:0, drink:0, ribbon:0, bookmark:0 }, src.items || {});
+      ITEM_KEYS.forEach(function(key){ u.items[key] = Math.max(0, Math.floor(num(u.items[key], 0))); });
+      u.rewards = Object.assign({ readXpDate:"", readXp:0 }, src.rewards || {});
+      u.reading = Object.assign({}, b.reading, src.reading || {});
       if (!Array.isArray(u.reading.history)) u.reading.history = [];
+      u.reading.title = String(u.reading.title || "");
+      u.reading.total = Math.max(0, Math.floor(num(u.reading.total, 0)));
+      u.reading.current = Math.max(0, Math.floor(num(u.reading.current, 0)));
+      u.exercise = Object.assign({}, b.exercise, src.exercise || {});
       if (!Array.isArray(u.exercise.doneDates)) u.exercise.doneDates = [];
+      u.exercise.timer = Object.assign({ remaining:1200, running:false, updatedAt:null },
+        (src.exercise && src.exercise.timer) || {});
+      u.daily = Object.assign({ date: todayKey(), text:"", done:false }, src.daily || {});
       if (!Array.isArray(u.dailyHistory)) u.dailyHistory = [];
+      u.xp = Math.max(0, Math.floor(num(u.xp, 0)));
+      u.hearts = Math.max(0, Math.floor(num(u.hearts, 0)));
+      u.gen = Math.max(1, Math.floor(num(u.gen, 1)));
+      if (!Array.isArray(u.hall)) u.hall = [];
       s.users[k] = u;
     });
-    s.weekly = Object.assign({weekStart: weekStartKey(), items: [], history: []}, s.weekly || {});
+    s.weekly = Object.assign({ weekStart: weekStartKey(), items: [], history: [] }, s.weekly || {});
     if (!Array.isArray(s.weekly.items)) s.weekly.items = [];
     if (!Array.isArray(s.weekly.history)) s.weekly.history = [];
+    s.weekly.items.forEach(function(it){
+      if (!it.id) it.id = uid();
+      it.done = !!it.done;
+      it.granted = !!it.granted;
+    });
+    var savedCoupons = Array.isArray(s.coupons) ? s.coupons : [];
+    var out = defaultCoupons();
+    out.forEach(function(c){
+      var old = null;
+      for (var i=0;i<savedCoupons.length;i++){ if (savedCoupons[i] && savedCoupons[i].id === c.id) old = savedCoupons[i]; }
+      if (old){
+        c.status = (old.status === "used" || old.status === "ready") ? old.status : "locked";
+        c.usedAt = old.usedAt || "";
+        c.usedBy = (old.usedBy === "jiyun" || old.usedBy === "jaeyoung") ? old.usedBy : "";
+        c.unlockedAt = old.unlockedAt || "";
+      }
+    });
+    var customs = [];
+    savedCoupons.forEach(function(x){
+      if (!x || !x.custom) return;
+      customs.push({
+        id: x.id || ("c" + Date.now().toString(36) + Math.random().toString(36).slice(2,5)),
+        custom: true, repeat: !!x.repeat, icon: x.icon || "🎟️", title: String(x.title || "쿠폰"),
+        cond: String(x.cond || "직접 추가한 쿠폰"),
+        status: (x.status === "used") ? "used" : "ready",
+        usedAt: x.usedAt || "",
+        usedBy: (x.usedBy === "jiyun" || x.usedBy === "jaeyoung") ? x.usedBy : "",
+        unlockedAt: x.unlockedAt || ""
+      });
+    });
+    s.coupons = out.concat(customs);
+    s.repeat = Object.assign({ xpEver:0, heartsEver:0, xpIssued:0, heartsIssued:0 }, s.repeat || {});
+    ["xpEver","heartsEver","xpIssued","heartsIssued"].forEach(function(key){
+      s.repeat[key] = Math.max(0, Math.floor(num(s.repeat[key], 0)));
+    });
     if (!Array.isArray(s.log)) s.log = [];
-    if (!Array.isArray(s.pet.checkins)) s.pet.checkins = [];
+    delete s.pet;   // v1 공유 스탯은 각자 펫으로 옮겼음
     return s;
   }
   function save(){
@@ -742,11 +1115,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   /* ========== 실시간 공유 (Firebase Realtime Database) ========== */
   var DB_URL = "https://jyjy-5703d-default-rtdb.firebaseio.com/secretariat/state.json";
   var clientId = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  var syncReady = false;      // 원격과 처음 한 번 맞춘 뒤 true
-  var applyingRemote = false; // 원격 상태를 적용하는 중(되쏘기 방지)
+  var syncReady = false;
+  var applyingRemote = false;
   var pushTimer = null;
   var pushFailures = 0;
-  var pendingRemote = null;   // 입력 중이라 잠시 미뤄 둔 원격 상태
+  var pendingRemote = null;
   var applyTimer = null;
   var lastLocalInputAt = 0;
   var es = null;
@@ -754,12 +1127,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   var lastSyncAt = 0;
   var lastSeenRev = 0;
 
-  function isStateObj(s){
-    return !!(s && s.users && s.users.jiyun && s.users.jaeyoung && s.pet);
-  }
-  function revOf(s){
-    return (s && typeof s.rev === "number") ? s.rev : 0;
-  }
+  function revOf(s){ return (s && typeof s.rev === "number") ? s.rev : 0; }
   function setSyncBadge(kind, label){
     var el = document.getElementById("syncBadge");
     if (!el) return;
@@ -776,14 +1144,9 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       + (lastSyncAt ? " · 마지막 동기화 " + new Date(lastSyncAt).toLocaleTimeString("ko-KR") : " · 동기화 대기");
   }
   function saveLocal(){
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state));
-    } catch (e) {
-      if (window.console) console.warn("저장 실패", e);
-    }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { if (window.console) console.warn("저장 실패", e); }
   }
-
-  /* ---- 원격 전송 ---- */
   function queuePush(){
     if (!syncReady || applyingRemote) return;
     setSyncBadge("saving");
@@ -817,7 +1180,6 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     });
   }
   function flushPush(){
-    // 탭을 닫거나 백그라운드로 가기 직전: 200ms 디바운스를 기다리지 않고 바로 보냄
     if (!syncReady || !pushTimer) return;
     clearTimeout(pushTimer);
     pushTimer = null;
@@ -835,8 +1197,6 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       }).catch(function(){});
     } catch (e) { /* 무시 */ }
   }
-
-  /* ---- 원격 수신 ---- */
   function fetchRemote(){
     return fetch(DB_URL, { cache: "no-store" }).then(function(res){
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -846,7 +1206,6 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   function applyRemoteState(remote, isFirstLoad){
     if (!isStateObj(remote)) return false;
     if (isFirstLoad){
-      // 이 기기에만 있던 옛 기록은 지우기 전에 따로 보관해 둔다
       try {
         var prev = localStorage.getItem(KEY);
         if (prev && prev !== JSON.stringify(remote)) localStorage.setItem(KEY + ".presync", prev);
@@ -855,7 +1214,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     applyingRemote = true;
     try {
       state = normalize(remote);
-      if (isFirstLoad){ decayPet(); rollWeek(); }
+      if (isFirstLoad){ decayAll(); rollWeek(); }
+      checkCoupons();
       saveLocal();
       renderApp();
     } finally {
@@ -875,7 +1235,6 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     clearTimeout(applyTimer);
     applyTimer = null;
     if (!pendingRemote) return false;
-    // 글자를 치는 중이면 1.2초 쉬었다가 반영(타이핑을 가로채지 않도록)
     if (isTyping() && Date.now() - lastLocalInputAt < 1200){
       schedulePendingApply();
       return false;
@@ -896,7 +1255,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     if (!applyRemoteState(r, false)) return false;
     if (keep){
       var el = document.querySelector('[data-role="'+keep.role+'"][data-u="'+keep.u+'"]');
-      if (el && el.value !== keep.value) el.value = keep.value;   // 치던 글자는 그대로 둔다
+      if (el && el.value !== keep.value) el.value = keep.value;
       if (el){
         try { el.focus(); el.setSelectionRange(keep.start, keep.end); } catch (e) { /* 무시 */ }
       }
@@ -917,10 +1276,10 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   function handleIncoming(remote){
     if (!isStateObj(remote)) return false;
     lastSeenRev = Math.max(lastSeenRev, revOf(remote));
-    if (remote.lastEditorClientId === clientId) return false;  // 내가 보낸 것
-    if (revOf(remote) < revOf(state)) return false;            // 내 쪽이 더 새 기록
+    if (remote.lastEditorClientId === clientId) return false;
+    if (revOf(remote) < revOf(state)) return false;
     var a = JSON.stringify(remote), b = JSON.stringify(state);
-    if (a === b) return false;                                 // 이미 같은 내용
+    if (a === b) return false;
     pendingRemote = remote;
     return applyPendingRemote();
   }
@@ -951,7 +1310,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       try { msg = JSON.parse(ev.data); } catch (e) { msg = null; }
       if (!msg || msg.path !== "/") return;
       lastSyncAt = Date.now();
-      if (msg.data === null) return;   // 원격이 비워짐 → 이 기기 기록 유지
+      if (msg.data === null) return;
       handleIncoming(msg.data);
     });
     es.addEventListener("patch", function(){ resync(); });
@@ -959,9 +1318,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       pushFailures = 0;
       if (!pushTimer) setSyncBadge("live");
     };
-    es.onerror = function(){
-      setSyncBadge("offline");   // EventSource가 스스로 다시 붙고, 붙으면 onopen에서 🟢
-    };
+    es.onerror = function(){ setSyncBadge("offline"); };
   }
   function initSync(){
     setSyncBadge("init");
@@ -972,19 +1329,19 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         if (remote.lastEditorClientId !== clientId
             && revOf(remote) >= revOf(state)
             && JSON.stringify(remote) !== JSON.stringify(state)){
-          applyRemoteState(remote, true);      // 원격 상태로 맞춤 (새 기기 첫 방문)
+          applyRemoteState(remote, true);
         } else {
           lastSyncAt = Date.now();
           setSyncBadge("live");
         }
-        if (revOf(state) > revOf(remote)) queuePush();  // 이 기기에 아직 안 올린 더 새 기록
+        if (revOf(state) > revOf(remote)) queuePush();
       } else {
-        syncReady = true;                 // 원격이 비어 있음 → 이 기기 기록을 처음 올림
+        syncReady = true;
         pushNow();
       }
       connectSSE();
     }).catch(function(err){
-      syncReady = true;                   // 원격이 막혀도 이 기기 기록으로 계속 쓸 수 있게
+      syncReady = true;
       setSyncBadge("offline");
       if (window.console) console.warn("원격 연결 실패", err);
       connectSSE();
@@ -994,23 +1351,26 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   }
 
   /* ========== 날짜/주기 보정 ========== */
-  function decayPet(){
-    var p = state.pet;
-    var last = p.lastSeen || todayKey();
-    var gap = Math.max(0, diffDays(last, todayKey()));
-    if (gap > 0){
-      p.hunger = Math.max(25, p.hunger - gap*3);
-      p.mood = Math.max(25, p.mood - gap*2);
-      p.energy = Math.max(25, p.energy - gap*2);
-    }
-    p.lastSeen = todayKey();
+  function decayAll(){
+    var t = todayKey();
+    ["jiyun","jaeyoung"].forEach(function(u){
+      var p = state.users[u].pet;
+      var last = p.lastSeen || t;
+      var gap = Math.max(0, diffDays(last, t));
+      if (gap > 0){
+        p.hunger = clamp(p.hunger - gap * DECAY, STAT_MIN, STAT_MAX);
+        p.mood   = clamp(p.mood   - gap * DECAY, STAT_MIN, STAT_MAX);
+        p.energy = clamp(p.energy - gap * DECAY, STAT_MIN, STAT_MAX);
+      }
+      p.lastSeen = t;
+    });
   }
   function rollWeek(){
     var ws = weekStartKey();
     if (state.weekly.weekStart !== ws){
       if (state.weekly.items.length){
-        state.weekly.history.unshift({weekStart: state.weekly.weekStart, items: state.weekly.items});
-        state.weekly.history = state.weekly.history.slice(0,8);
+        state.weekly.history.unshift({ weekStart: state.weekly.weekStart, items: state.weekly.items });
+        state.weekly.history = state.weekly.history.slice(0, 8);
       }
       state.weekly.weekStart = ws;
       state.weekly.items = [];
@@ -1018,11 +1378,13 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   }
 
   /* ========== 펫 그림 ========== */
-  var PX = {
-    G:"#A3DB7E", D:"#569340", E:"#3E3129", W:"#FFFFFF",
-    B:"#FFB3C6", M:"#7C4B3B", R:"#7FCB69", S:"#5E9E45",
-    C:"#FFF3D9", P:"#FFC9D7", Y:"#FFD46B", T:"#FF8FA3"
+  var TONES = {
+    pink: { G:"#FFB3C6", D:"#F0748F", R:"#FB6F92", S:"#FF8FAB", B:"#FF8FAB", M:"#8B3A52",
+            C:"#FFE3EA", P:"#FB6F92", Y:"#FFD46B", T:"#FF5C8A" },
+    mint: { G:"#8CE99A", D:"#2F9E44", R:"#51CF66", S:"#40C057", B:"#51CF66", M:"#3E5B36",
+            C:"#E6FBEA", P:"#2F9E44", Y:"#FFD46B", T:"#51CF66" }
   };
+  var INK = "#3E3129";
   var SPRITE_BODY = [
     "......RR.RR.....",
     ".....RRRRRRR....",
@@ -1060,42 +1422,45 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     "................"
   ];
 
-  function petSVG(stageKey){
+  function petSVG(stageKey, tone){
+    var PX = TONES[tone] || TONES.pink;
     var rows = stageKey === "egg" ? SPRITE_EGG : SPRITE_BODY;
     var inner = "";
     for (var y=0;y<rows.length;y++){
       var row = rows[y];
       for (var x=0;x<row.length;x++){
         var ch = row.charAt(x);
-        if (ch !== "." && PX[ch]){
+        if (ch !== "." && PX[ch]) {
           inner += '<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+PX[ch]+'"/>';
         }
       }
     }
     if (stageKey !== "egg"){
       inner += '<g class="eyes">'
-        + '<rect x="4" y="7" width="2" height="2" fill="'+PX.E+'"/>'
-        + '<rect x="10" y="7" width="2" height="2" fill="'+PX.E+'"/>'
+        + '<rect x="4" y="7" width="2" height="2" fill="'+INK+'"/>'
+        + '<rect x="10" y="7" width="2" height="2" fill="'+INK+'"/>'
         + '<rect x="4.35" y="7.25" width="0.7" height="0.6" fill="#FFFFFF"/>'
         + '<rect x="10.35" y="7.25" width="0.7" height="0.6" fill="#FFFFFF"/>'
         + '</g>';
     }
-    if (stageKey === "student" || stageKey === "pro" || stageKey === "legend"){
+    var stg = null;
+    for (var si=0; si<STAGES.length; si++){ if (STAGES[si].key === stageKey) stg = STAGES[si]; }
+    if (stg && stg.glasses){
       inner += '<g class="glasses">'
-        + '<rect x="3.2" y="6.2" width="3.6" height="3.6" rx="0.9" fill="#FFFFFF" fill-opacity="0.16" stroke="#4A3B32" stroke-width="0.26"/>'
-        + '<rect x="9.2" y="6.2" width="3.6" height="3.6" rx="0.9" fill="#FFFFFF" fill-opacity="0.16" stroke="#4A3B32" stroke-width="0.26"/>'
-        + '<rect x="6.8" y="7.5" width="2.4" height="0.28" fill="#4A3B32"/>'
-        + '<rect x="2.9" y="7.4" width="0.4" height="0.28" fill="#4A3B32"/>'
-        + '<rect x="12.7" y="7.4" width="0.4" height="0.28" fill="#4A3B32"/>'
+        + '<rect x="3.2" y="6.2" width="3.6" height="3.6" rx="0.9" fill="#FFFFFF" fill-opacity="0.22" stroke="'+INK+'" stroke-width="0.26"/>'
+        + '<rect x="9.2" y="6.2" width="3.6" height="3.6" rx="0.9" fill="#FFFFFF" fill-opacity="0.22" stroke="'+INK+'" stroke-width="0.26"/>'
+        + '<rect x="6.8" y="7.5" width="2.4" height="0.28" fill="'+INK+'"/>'
+        + '<rect x="2.9" y="7.4" width="0.4" height="0.28" fill="'+INK+'"/>'
+        + '<rect x="12.7" y="7.4" width="0.4" height="0.28" fill="'+INK+'"/>'
         + '</g>';
     }
-    if (stageKey === "pro" || stageKey === "legend"){
+    if (stg && stg.pin){
       inner += '<g class="pin">'
-        + '<rect x="11.1" y="4.3" width="1.4" height="1.4" rx="0.7" fill="#FFD46B" stroke="#C98A2E" stroke-width="0.22"/>'
+        + '<rect x="11.1" y="4.3" width="1.4" height="1.4" rx="0.7" fill="'+PX.Y+'" stroke="#C98A2E" stroke-width="0.22"/>'
         + '<rect x="11.55" y="4.75" width="0.5" height="0.5" rx="0.25" fill="#FFF8E1"/>'
         + '</g>';
     }
-    if (stageKey === "legend"){
+    if (stg && stg.crown){
       var crown = "";
       [[4,-3],[7,-3],[10,-3]].forEach(function(p){ crown += '<rect x="'+p[0]+'" y="'+p[1]+'" width="1" height="1" fill="'+PX.Y+'"/>'; });
       [[4,-2],[5,-2],[7,-2],[9,-2],[10,-2]].forEach(function(p){ crown += '<rect x="'+p[0]+'" y="'+p[1]+'" width="1" height="1" fill="'+PX.Y+'"/>'; });
@@ -1106,25 +1471,20 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     }
     var box = stageKey === "egg" ? "0 0 16 16" : "0 -3 16 19";
     var label = "피클";
-    for (var i=0;i<LEVELS.length;i++){ if (LEVELS[i].key === stageKey) label = LEVELS[i].label; }
-    return '<svg class="pet-svg" viewBox="'+box+'" shape-rendering="crispEdges" role="img" aria-label="'+label+' 캐릭터">'+inner+'</svg>';
+    for (var i=0;i<STAGES.length;i++){ if (STAGES[i].key === stageKey) label = STAGES[i].label; }
+    var toneName = tone === "mint" ? "연두" : "핑크";
+    return '<svg class="pet-svg" viewBox="'+box+'" shape-rendering="crispEdges" role="img" aria-label="'+toneName+' '+label+' 캐릭터">'+inner+'</svg>';
   }
 
-  /* ========== 레벨/통계 ========== */
-  function levelIndex(xp){
-    var idx = 0;
-    for (var i=0;i<LEVELS.length;i++){ if (xp >= LEVELS[i].min) idx = i; }
-    return idx;
+  /* ========== 공용 계산 ========== */
+  function heartTotal(){
+    return (state.users.jiyun.hearts||0) + (state.users.jaeyoung.hearts||0);
   }
-  function levelInfo(xp){
-    var i = levelIndex(xp);
-    var cur = LEVELS[i];
-    var next = LEVELS[i+1] || null;
-    var pct = 100;
-    if (next) pct = Math.round(((xp - cur.min) / (next.min - cur.min)) * 100);
-    pct = clamp(pct, 0, 100);
-    return {i:i, cur:cur, next:next, pct:pct};
+  function daysTogether(){
+    var s = state.meta && state.meta.startedAt ? state.meta.startedAt : STARTED_AT;
+    return Math.max(1, diffDays(s, todayKey()) + 1);
   }
+  function toneOf(u){ return u === "jiyun" ? "pink" : "mint"; }
   function defaultSpeech(){
     var h = new Date().getHours();
     if (h >= 5 && h < 11) return "좋은 아침! 오늘의 한 가지 목표부터 적어 볼까요? ☀️";
@@ -1132,9 +1492,34 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     return "오늘도 수고했어요. 완료 체크 잊지 마요 🌙";
   }
 
-  /* ========== 렌더: 펫 ========== */
+  /* ========== 렌더: 아이템 / 펫 ========== */
+  function itemsBarHTML(u, compact){
+    var us = state.users[u];
+    var btns = ITEM_KEYS.map(function(k){
+      var it = ITEMS[k], n = us.items[k] || 0;
+      var off = n <= 0;
+      return '<button type="button" class="item-btn'+(off ? " off" : "")+'" data-item="'+k+'" data-u="'+u+'"'
+        + (off ? ' disabled aria-disabled="true"' : "")
+        + ' title="'+it.name+' · '+it.effect+'"'
+        + ' aria-label="'+it.name+' 사용 (보유 '+n+'개)">'
+        + '<span class="ib-ico">'+it.icon+'</span>'
+        + (compact ? "" : '<span class="ib-name">'+it.name+'</span>')
+        + '<span class="ib-cnt">'+n+'</span>'
+        + '</button>';
+    }).join("");
+    return '<div class="items-bar">'
+      + (compact ? "" : '<div class="items-title">🎒 보유 아이템 <em>누르면 바로 사용돼요</em></div>')
+      + '<div class="items">'+btns+'</div>'
+      + '</div>';
+  }
+  function patBtnHTML(u, compact){
+    var done = state.users[u].pet.lastPat === todayKey();
+    return '<button type="button" class="pet-btn pat'+(done ? " done" : "")+'" data-pat="'+u+'"'
+      + (done ? ' disabled aria-disabled="true"' : "")
+      + '>' + (done ? "🖐️ 쓰다듬기 (오늘 완료)" : "🖐️ 쓰다듬기 (오늘 가능)") + '</button>';
+  }
   function statHTML(icon, label, val){
-    var v = Math.round(clamp(val,0,100));
+    var v = Math.round(clamp(val, 0, 100));
     return '<div class="stat">'
       + '<span class="s-ico">'+icon+'</span>'
       + '<div class="s-body">'
@@ -1142,58 +1527,182 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       +   '<div class="bar mini"><i style="width:'+v+'%"></i></div>'
       + '</div></div>';
   }
-  function evoHTML(cur){
-    return LEVELS.map(function(l,i){
+  function evoHTML(levelNum){
+    var cur = Math.min(levelNum, STAGES.length) - 1;
+    return STAGES.map(function(s, i){
       var cls = i < cur ? "past" : (i === cur ? "now" : "");
       return '<div class="evo-item '+cls+'">'
-        + '<span class="evo-dot">'+l.icon+'</span>'
-        + '<span class="evo-lb">'+l.label.replace(" 피클","").replace("의 비서","")+'</span>'
+        + '<span class="evo-dot">'+s.icon+'</span>'
+        + '<span class="evo-lb">'+s.label.replace(" 피클","").replace("의 비서","")+'</span>'
         + '</div>';
     }).join("");
   }
-  function renderPet(){
-    var p = state.pet;
-    var lv = levelInfo(p.xp);
-    var stage = LEVELS[lv.i].key;
-    var streak = streakFrom(p.checkins);
-    var days = Math.max(1, diffDays(p.bornAt, todayKey()) + 1);
-    var nextTxt = lv.next
-      ? '다음 진화까지 <b>'+(lv.next.min - p.xp)+' XP</b>'
-      : '최고 레벨! 👑';
+  function chipsHTML(u){
+    var streak = streakFrom(state.users[u].exercise.doneDates);
+    var fam = familyNames();
+    return '<div class="chips">'
+      + '<span class="chip fire">🔥 '+streak+'일 연속</span>'
+      + '<span class="chip" title="'+(fam.length ? esc(fam.join(" · ")) : "책을 완독하면 가족이 늘어나요")+'">🏡 피클 가족 '+familyCount()+'명</span>'
+      + '<span class="chip">💞 함께한 지 D+'+daysTogether()+'</span>'
+      + '<span class="chip" title="지윤 '+state.users.jiyun.hearts+' · 재영 '+state.users.jaeyoung.hearts+'">❤️ 함께 키운 하트 '+heartTotal()+'</span>'
+      + '</div>';
+  }
+
+  /* ========== 🏡 피클 하우스 & 가족 ========== */
+  var FAMILY = [
+    { name:"모찌",   G:"#FFE066", D:"#E0A800", R:"#FFC93C", S:"#F2B705", B:"#FFB347", M:"#7A5B18", C:"#FFF6D6", P:"#F2B705" },
+    { name:"구름",   G:"#8FD3FF", D:"#3B9BE0", R:"#B4E2FF", S:"#69C0F0", B:"#7FB8E8", M:"#1F5F8B", C:"#EAF7FF", P:"#3B9BE0" },
+    { name:"포도",   G:"#C6A6F7", D:"#8E63D9", R:"#DCC7FF", S:"#B08AE8", B:"#B491E8", M:"#4B3070", C:"#F3ECFF", P:"#8E63D9" },
+    { name:"복숭이", G:"#FFC9A8", D:"#F08A4B", R:"#FFDCC4", S:"#FFB183", B:"#FFA46B", M:"#7A4326", C:"#FFF1E6", P:"#F08A4B" },
+    { name:"콩이",   G:"#E8C08A", D:"#A9743F", R:"#F0D2A8", S:"#D3A46C", B:"#D9A066", M:"#54371C", C:"#FBF0DE", P:"#A9743F", dog:true },
+    { name:"라떼",   G:"#F0D9B5", D:"#B08968", R:"#F7E7CE", S:"#E0C49C", B:"#DBBB94", M:"#5C4630", C:"#FDF6EA", P:"#B08968" },
+    { name:"민트",   G:"#B7E4C7", D:"#52B788", R:"#D8F3DC", S:"#95D5B2", B:"#8FD3B0", M:"#1B4332", C:"#F0FFF4", P:"#52B788" },
+    { name:"체리",   G:"#FF9AA2", D:"#E4576E", R:"#FFC2C7", S:"#FF8A95", B:"#FF8090", M:"#6B2130", C:"#FFF0F2", P:"#E4576E" }
+  ];
+  function booksDone(){ return bookTotal(); }
+  function familyCount(){ return booksDone(); }
+  function familyList(){
+    var n = booksDone();
+    var out = [];
+    for (var i=0;i<Math.min(n, 12);i++) out.push(FAMILY[i % FAMILY.length]);
+    return out;
+  }
+  function familyNames(){
+    return familyList().map(function(f){ return f.name; });
+  }
+  function miniPickleSVG(f){
+    var PX = { G:f.G, D:f.D, R:f.R, S:f.S, B:f.B, M:f.M, C:f.C, P:f.P, Y:"#FFD46B", T:"#FF5C8A" };
+    var inner = "";
+    for (var y=0;y<SPRITE_BODY.length;y++){
+      var row = SPRITE_BODY[y];
+      for (var x=0;x<row.length;x++){
+        var ch = row.charAt(x);
+        if (ch !== "." && PX[ch]) inner += '<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+PX[ch]+'"/>';
+      }
+    }
+    inner += '<g class="eyes">'
+      + '<rect x="4" y="7" width="2" height="2" fill="'+INK+'"/>'
+      + '<rect x="10" y="7" width="2" height="2" fill="'+INK+'"/>'
+      + '<rect x="4.35" y="7.25" width="0.7" height="0.6" fill="#FFFFFF"/>'
+      + '<rect x="10.35" y="7.25" width="0.7" height="0.6" fill="#FFFFFF"/>'
+      + '</g>';
+    if (f.dog){
+      inner += '<rect x="1.6" y="3.4" width="2.2" height="3.2" rx="1" fill="'+f.D+'"/>'
+        + '<rect x="12.2" y="3.4" width="2.2" height="3.2" rx="1" fill="'+f.D+'"/>';
+    }
+    return '<svg class="pet-svg mini-svg" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="꼬마 피클 '+f.name+'">'+inner+'</svg>';
+  }
+  function familyHTML(){
+    var list = familyList();
+    if (!list.length) return "";
+    var n = booksDone();
+    var minis = list.slice(0, 8).map(function(f, i){
+      return '<span class="mini" style="animation-delay:'+(i*0.33).toFixed(2)+'s" title="'+f.name+'">'+miniPickleSVG(f)+'</span>';
+    }).join("");
+    return '<div class="room-family">'+minis
+      + (n > 8 ? '<span class="mini-more">+'+(n-8)+'</span>' : '')
+      + '</div>';
+  }
+  function roomPetHTML(u, label){
+    var us = state.users[u];
+    var lv = levelOf(us.xp);
+    var tone = toneOf(u);
+    return '<div class="room-pet" id="'+(label ? "" : "petStage")+'" data-pat-stage="'+u+'" role="button" tabindex="0" aria-label="'+esc(us.name)+'의 피클 쓰다듬기">'
+      + '<div class="sprite-wrap">'+petSVG(lv.stage.key, tone)+'</div>'
+      + '<div class="pet-shadow"></div>'
+      + (label ? '<span class="room-name '+tone+'">'+esc(us.name)+'</span>' : '')
+      + '</div>';
+  }
+  function roomHTML(petsHTML, duo){
+    var cols = ["#FF8FAB","#8FD3FF","#FFD46B","#B7E4C7","#C6A6F7","#FFB183"];
+    function row(seed){
+      return '<div class="bkrow">' + cols.map(function(c, i){
+        return '<span class="bk" style="--c:'+c+';--h:'+(9 + ((i+seed)%3)*3)+'px"></span>';
+      }).join("") + '</div>';
+    }
+    return '<div class="room" data-duo="'+(duo ? 1 : 0)+'">'
+      + '<div class="room-wall"></div>'
+      + '<div class="room-base"></div>'
+      + '<div class="room-floor"></div>'
+      + '<div class="room-window"></div>'
+      + '<div class="room-curtain l"></div><div class="room-curtain r"></div>'
+      + '<div class="room-shelf">'+row(0)+row(1)+'</div>'
+      + '<div class="room-rug"></div>'
+      + '<span class="room-plant" aria-hidden="true"><i class="l1"></i><i class="l2"></i><i class="pot"></i></span>'
+      + '<div class="room-pets">'+petsHTML+'</div>'
+      + familyHTML()
+      + (booksDone() ? '<span class="room-fam-badge">🏡 가족 '+booksDone()+'명</span>' : '')
+      + '</div>';
+  }
+
+  function renderPetSingle(u){
+    var us = state.users[u];
+    var lv = levelOf(us.xp);
+    var nextLabel = (lv.num >= STAGES.length) ? "다음 레벨까지" : "다음 진화까지";
     var html = ''
       + '<div class="speech" id="speech"><span>'+esc(currentSpeech || defaultSpeech())+'</span></div>'
-      + '<div class="pet-hero">'
-      +   '<div class="pet-stage" id="petStage" role="button" tabindex="0" aria-label="피클 쓰다듬기">'
-      +     '<div class="sprite-wrap">'+petSVG(stage)+'</div>'
-      +     '<div class="pet-shadow"></div>'
-      +   '</div>'
-      +   '<div class="pet-summary">'
-      +     '<div class="lv-row"><span class="lv-badge">Lv.'+(lv.i+1)+'</span><span class="lv-name">'+lv.cur.label+'</span></div>'
-      +     '<div class="pet-name">피클 <span>우리 셋의 비서</span></div>'
-      +     '<div class="bar xp"><i style="width:'+lv.pct+'%"></i></div>'
-      +     '<div class="xp-text">'+p.xp+' XP · '+nextTxt+'</div>'
-      +   '</div>'
+      + roomHTML(roomPetHTML(u, false), false)
+      + '<div class="pet-summary">'
+      +   '<div class="lv-row"><span class="lv-badge tone-'+toneOf(u)+'">Lv.'+lv.num+'</span><span class="lv-name">'+lv.stage.label+'</span>'
+      +     (us.gen > 1 ? '<span class="gen-badge">'+us.gen+'세대</span>' : '') + '</div>'
+      +   '<div class="pet-name">피클 <span>'+esc(us.name)+'의 비서</span></div>'
+      +   '<div class="bar xp"><i style="width:'+lv.pct+'%"></i></div>'
+      +   '<div class="xp-text">'+xpText(us.xp)+' XP · '+nextLabel+' <b>'+xpText(lv.left)+' XP</b></div>'
       + '</div>'
       + '<div class="stats">'
-      +   statHTML("😊","기분",p.mood)
-      +   statHTML("🍚","포만감",p.hunger)
-      +   statHTML("⚡","체력",p.energy)
+      +   statHTML("😊","기분",us.pet.mood)
+      +   statHTML("🍚","포만감",us.pet.hunger)
+      +   statHTML("⚡","체력",us.pet.energy)
       + '</div>'
-      + '<div class="evo">'+evoHTML(lv.i)+'</div>'
+      + '<div class="evo">'+evoHTML(lv.num)+'</div>'
+      + itemsBarHTML(u, false)
       + '<div class="pet-foot">'
-      +   '<div class="chips">'
-      +     '<span class="chip fire">🔥 '+streak+'일 연속</span>'
-      +     '<span class="chip">함께한 지 '+days+'일</span>'
-      +     '<span class="chip" title="지윤 '+state.users.jiyun.hearts+' · 재영 '+state.users.jaeyoung.hearts+'">❤️ 함께 키운 하트 '+(state.users.jiyun.hearts+state.users.jaeyoung.hearts)+'</span>'
-      +   '</div>'
-      +   '<div class="pet-actions">'
-      +     '<button type="button" class="pet-btn" data-pet="pat">🤚 쓰다듬기</button>'
-      +     '<button type="button" class="pet-btn" data-pet="snack">🍪 간식</button>'
-      +   '</div>'
+      +   chipsHTML(u)
+      +   '<div class="pet-actions">'+patBtnHTML(u,false)+'</div>'
       + '</div>';
     document.getElementById("petCard").innerHTML = html;
   }
 
+  function renderPetDuo(){
+    var pets = ["jiyun","jaeyoung"].map(function(u){ return roomPetHTML(u, true); }).join("");
+    var cards = ["jiyun","jaeyoung"].map(function(u){
+      var us = state.users[u];
+      var lv = levelOf(us.xp);
+      var tone = toneOf(u);
+      return '<div class="duo-pet" data-tone="'+tone+'">'
+        + '<div class="duo-head"><span class="who-dot '+tone+'"></span><b>'+esc(us.name)+'</b><span class="duo-lv">Lv.'+lv.num+' '+lv.stage.label+(us.gen>1?(" · "+us.gen+"세대"):"")+'</span></div>'
+        + '<div class="bar xp"><i style="width:'+lv.pct+'%"></i></div>'
+        + '<div class="duo-xp">'+xpText(us.xp)+' XP · 다음까지 '+xpText(lv.left)+'</div>'
+        + '<div class="duo-stats">'
+        +   '<span>😊 '+Math.round(us.pet.mood)+'</span>'
+        +   '<span>🍚 '+Math.round(us.pet.hunger)+'</span>'
+        +   '<span>⚡ '+Math.round(us.pet.energy)+'</span>'
+        + '</div>'
+        + itemsBarHTML(u, true)
+        + '<div class="duo-pat">'+patBtnHTML(u, true)+'</div>'
+        + '</div>';
+    }).join("");
+    var html = ''
+      + '<div class="speech" id="speech"><span>'+esc(currentSpeech || defaultSpeech())+'</span></div>'
+      + roomHTML(pets, true)
+      + '<div class="duo-pets">'+cards+'</div>'
+      + '<div class="pet-foot"><div class="chips">'
+      +   '<span class="chip">💞 함께한 지 D+'+daysTogether()+'</span>'
+      +   '<span class="chip" title="'+esc(familyNames().join(" · "))+'">🏡 피클 가족 '+familyCount()+'명</span>'
+      +   '<span class="chip" title="지윤 '+state.users.jiyun.hearts+' · 재영 '+state.users.jaeyoung.hearts+'">❤️ 함께 키운 하트 '+heartTotal()+'</span>'
+      +   '<span class="chip fire">🔥 지윤 '+streakFrom(state.users.jiyun.exercise.doneDates)+'일 · 재영 '+streakFrom(state.users.jaeyoung.exercise.doneDates)+'일</span>'
+      + '</div></div>';
+    document.getElementById("petCard").innerHTML = html;
+  }
+
+  function renderPet(){
+    if (state.view === "duo") renderPetDuo();
+    else renderPetSingle(state.view);
+  }
+
+  function stageEl(u){
+    return document.querySelector('[data-pat-stage="'+u+'"]') || document.getElementById("petStage");
+  }
   function setSpeech(text, hold){
     currentSpeech = text;
     var el = document.getElementById("speech");
@@ -1210,8 +1719,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       if (s) s.querySelector("span").textContent = defaultSpeech();
     }, hold || 4200);
   }
-  function burst(emojis){
-    var stage = document.getElementById("petStage");
+  function burst(emojis, u){
+    var stage = stageEl(u);
     if (!stage) return;
     for (var i=0;i<6;i++){
       var sp = document.createElement("span");
@@ -1223,26 +1732,27 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       (function(node){ setTimeout(function(){ if (node.parentNode) node.parentNode.removeChild(node); }, 1800); })(sp);
     }
   }
-  function xpFloat(n){
-    var stage = document.getElementById("petStage");
-    if (!stage) return;
+  function xpFloat(n, u){
+    var stage = stageEl(u);
+    if (!stage || n <= 0) return;
     var el = document.createElement("span");
     el.className = "float-xp";
     el.textContent = "+"+n+" XP";
     stage.appendChild(el);
     setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 1500);
   }
-  function petReact(text, xp, emoji, leveled){
-    setSpeech(text);
-    var svg = document.querySelector(".pet-svg");
+  function petReact(text, xp, emoji, leveled, u){
+    if (text) setSpeech(text);
+    var stage = stageEl(u);
+    var svg = stage ? stage.querySelector(".pet-svg") : null;
     if (svg){
       svg.classList.remove("bounce");
       void svg.getBoundingClientRect();
       svg.classList.add("bounce");
       setTimeout(function(){ svg.classList.remove("bounce"); }, 780);
     }
-    burst(leveled ? ["🎉","✨","👑","💚"] : ["❤️","✨","💚","✨"]);
-    if (xp > 0) xpFloat(xp);
+    burst(leveled ? ["🎉","✨","👑","💚"] : (emoji ? [emoji,"✨","💚","✨"] : ["❤️","✨","💚","✨"]), u);
+    xpFloat(xp, u);
   }
 
   /* ========== 렌더: 메인 ========== */
@@ -1252,15 +1762,6 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       + '<span class="pill '+tone+'">'+pill+'</span>'
       + '</div>';
   }
-  function cycleInfo(r){
-    var start = r.cycleStart || todayKey();
-    var end = addDays(start, 13);
-    var raw = diffDays(start, todayKey());
-    var elapsed = clamp(raw + 1, 0, 14);
-    var left = diffDays(todayKey(), end);
-    return {start:start, end:end, elapsed:elapsed, left:left, over: raw > 13};
-  }
-
   function historyHTML(u){
     var h = state.users[u].reading.history;
     if (!h.length){
@@ -1272,15 +1773,20 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         }).join("")
       + '</ul></details>';
   }
-
+  function readXpLeft(u){
+    var us = state.users[u];
+    var t = todayKey();
+    var used = (us.rewards.readXpDate === t) ? num(us.rewards.readXp, 0) : 0;
+    return Math.max(0, REWARD.read.xp * REWARD.read.max - used);
+  }
   function readingBody(u, compact){
     var r = state.users[u].reading;
     var pct = r.total > 0 ? Math.min(100, Math.round((r.current/r.total)*100)) : 0;
-    var ci = cycleInfo(r);
+    var ci = cycleInfo();
     var remain = Math.max(0, (r.total||0) - (r.current||0));
     var pace = Math.ceil(remain / Math.max(1, ci.left + 1));
     var dots = "";
-    for (var i=0;i<14;i++){ dots += '<i class="'+(i < ci.elapsed ? "on" : "")+'"></i>'; }
+    for (var i=0;i<ci.total;i++){ dots += '<i class="'+(i < ci.elapsed ? "on" : "")+'"></i>'; }
     var label = r.total > 0
       ? (r.current||0)+" / "+r.total+"쪽 · "+pct+"%"
       : "쪽수를 적으면 진행률이 보여요";
@@ -1289,7 +1795,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     else if (r.total > 0) paceTxt = "완독까지 한 걸음!";
     return ''
       + '<div class="cycle">'
-      +   '<div class="cycle-top"><span>'+fmtShort(ci.start)+' ~ '+fmtShort(ci.end)+'</span>'
+      +   '<div class="cycle-top"><span>'+fmtShort(ci.start)+' ~ '+fmtShort(ci.end)+' · '+ci.total+'일</span>'
       +     '<b class="'+(ci.over ? "over" : "")+'">'+(ci.over ? "주기 끝!" : "D-"+ci.left)+'</b></div>'
       +   '<div class="cycle-dots">'+dots+'</div>'
       + '</div>'
@@ -1305,6 +1811,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       +   '<span class="pace" data-pace="read-'+u+'">'+paceTxt+'</span></div>'
       + '<div class="read-actions">'
       +   '<button type="button" class="btn small '+(pct >= 100 ? "primary" : "ghost")+'" data-act="read-finish" data-u="'+u+'">'+(pct >= 100 ? "✅ 완독 기록하기" : "완독 체크")+'</button>'
+      +   (compact ? "" : '<span class="read-xp" data-readxp="'+u+'">오늘 독서 XP '+readXpLeft(u)+' 남음</span>')
       + '</div>'
       + (compact ? "" : historyHTML(u));
   }
@@ -1373,7 +1880,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     if (isToday){
       prev = (us.dailyHistory || [])[0] || null;
     } else if (String(d.text || "").trim()){
-      prev = {date:d.date, text:d.text, done:d.done};
+      prev = { date:d.date, text:d.text, done:d.done };
     }
     return ''
       + '<div class="goal-row">'
@@ -1419,7 +1926,20 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     var items = state.weekly.items.filter(function(i){ return i.owner === u; });
     return weeklyProgress(items) + weeklyListHTML(items, u);
   }
+  function weekRange(){
+    var s = state.weekly.weekStart;
+    return fmtShort(s)+" ~ "+fmtShort(addDays(s,6));
+  }
 
+  function timeAgo(ts){
+    var diff = Math.max(0, Date.now() - ts);
+    var m = Math.floor(diff/60000);
+    if (m < 1) return "방금";
+    if (m < 60) return m+"분 전";
+    var h = Math.floor(m/60);
+    if (h < 24) return h+"시간 전";
+    return Math.floor(h/24)+"일 전";
+  }
   function logHTML(u){
     var items = (state.log || []).filter(function(x){ return x.u === u || x.u === null; }).slice(0,4);
     if (!items.length){
@@ -1431,15 +1951,6 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         }).join("")
       + '</ul></section>';
   }
-  function timeAgo(ts){
-    var diff = Math.max(0, Date.now() - ts);
-    var m = Math.floor(diff/60000);
-    if (m < 1) return "방금";
-    if (m < 60) return m+"분 전";
-    var h = Math.floor(m/60);
-    if (h < 24) return h+"시간 전";
-    return Math.floor(h/24)+"일 전";
-  }
 
   function personalHTML(u){
     return ''
@@ -1447,7 +1958,135 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       + '<section class="card exercise">'+head("🏃","운동량","하루 20분","mint")+exerciseBody(u,false)+'</section>'
       + '<section class="card daily">'+head("🎯","하루 한 가지 목표",dateShort(todayKey()),"pink")+dailyBody(u,false)+'</section>'
       + '<section class="card weekly">'+head("🗓️","이번 주 목표",weekRange(),"yellow")+weeklyBody(u)+'</section>'
+      + couponsHTML()
+      + hallHTML(u)
       + logHTML(u);
+  }
+
+  /* ========== 🎟️ 쿠폰함 ========== */
+  function userName(u){ return state.users[u] ? state.users[u].name : ""; }
+  function couponsHTML(){
+    var list = state.coupons || [];
+    var ready = list.filter(function(c){ return c.status === "ready"; }).length;
+    var used = list.filter(function(c){ return c.status === "used"; }).length;
+    var cards = list.map(function(c){
+      var cls = c.status === "used" ? "used" : (c.status === "ready" ? "ready" : "locked");
+      var badge = c.status === "used" ? "✅ 사용 완료" : (c.status === "ready" ? "🎟️ 사용 가능!" : "🔒 잠금");
+      var sub = c.status === "used"
+        ? ("사용 완료 · " + (c.usedAt ? fmtShort(c.usedAt) : "") + (c.usedBy ? " " + userName(c.usedBy) : ""))
+        : (c.cond || "직접 추가한 쿠폰");
+      var btns = "";
+      if (c.status === "ready"){
+        if (state.view === "duo"){
+          btns = '<div class="c-btns">'
+            + '<button type="button" class="btn small primary" data-coupon-use="'+c.id+'" data-u="jiyun">지윤 사용</button>'
+            + '<button type="button" class="btn small mint" data-coupon-use="'+c.id+'" data-u="jaeyoung">재영 사용</button>'
+            + '</div>';
+        } else {
+          btns = '<button type="button" class="btn small primary c-use" data-coupon-use="'+c.id+'" data-u="'+state.view+'">사용하기</button>';
+        }
+      }
+      return '<li class="coupon '+cls+'">'
+        + '<div class="c-top">'
+        +   '<span class="c-ico">'+c.icon+'</span>'
+        +   '<div class="c-body">'
+        +     '<div class="c-title">'+esc(c.title)+'</div>'
+        +     '<div class="c-cond">'+esc(sub)+'</div>'
+        +   '</div>'
+        +   '<span class="c-badge '+cls+'">'+badge+'</span>'
+        + '</div>'
+        + (btns ? '<div class="c-actions">'+btns+'</div>' : '')
+        + '</li>';
+    }).join("");
+    return '<section class="card coupons-card">'
+      + head("🎟️","우리 쿠폰함","쓸 수 있는 "+ready+"개","yellow")
+      + '<ul class="coupons">'+cards+'</ul>'
+      + '<div class="coupon-add">'
+      +   '<div class="add-row">'
+      +     '<input class="input" data-role="coupon-new" placeholder="예: 영화 데이트권, 맛있는 거 사주기" maxlength="40">'
+      +     '<button type="button" class="btn small primary" data-act="coupon-add">+ 쿠폰 추가</button>'
+      +   '</div>'
+      + '</div>'
+      + '<p class="tiny-note">마일스톤을 달성하면 자동으로 열려요 · 한 번 쓰면 기록이 남아요'+(used?(' · 사용 완료 '+used+'개'):'')+'</p>'
+      + '</section>';
+  }
+  function hallBody(u){
+    var us = state.users[u];
+    var can = us.xp >= LEGEND_MIN;
+    var list = (us.hall || []).slice(0, 5).map(function(h){
+      return '<li><b>'+(h.gen||1)+'세대</b><span>'+fmtShort(h.graduatedAt)+' 졸업</span><em>'+xpText(h.xp)+' XP · ❤️ '+(h.hearts||0)+'</em></li>';
+    }).join("");
+    return ''
+      + '<div class="hall-now">지금 <b>'+(us.gen||1)+'세대</b> 피클 · '+levelText(us.xp)+'</div>'
+      + (list ? '<ul class="hall-list">'+list+'</ul>'
+              : '<p class="empty">아직 졸업한 세대가 없어요. Lv.5 전설(1,400 XP)을 넘으면 첫 졸업!</p>')
+      + '<button type="button" class="btn full '+(can ? "primary" : "ghost")+'" data-graduate="'+u+'"'
+      +   (can ? '' : ' disabled aria-disabled="true"') + '>'
+      +   (can ? '✨ 명예의 전당 졸업 & 다음 세대 알 키우기' : '🔒 Lv.5 전설 피클(1,400 XP) 넘으면 졸업 가능')
+      + '</button>';
+  }
+  function hallHTML(u){
+    return '<section class="card hall">'+head("🏛️","명예의 전당",(state.users[u].gen||1)+"세대","lav")+hallBody(u)+'</section>';
+  }
+  function graduate(u){
+    var us = state.users[u];
+    if (us.xp < LEGEND_MIN){
+      toast("Lv.5 전설 피클(" + xpText(LEGEND_MIN) + " XP)을 넘으면 졸업할 수 있어요 🌱");
+      return;
+    }
+    confirmModal({
+      title: "명예의 전당에 졸업할까요?",
+      body: "<b>" + esc(us.name) + "</b>의 <b>" + (us.gen||1) + "세대 피클(" + xpText(us.xp) + " XP)</b>을 명예의 전당에 남기고, 새 <b>Lv.1 알</b>로 다시 키워요.<br>독서·운동·목표·쿠폰·하트 기록은 그대로 남아요.",
+      ok: "졸업하기"
+    }, function(){
+      us.hall = us.hall || [];
+      us.hall.unshift({ gen: us.gen || 1, graduatedAt: todayKey(), xp: us.xp, hearts: us.hearts });
+      us.hall = us.hall.slice(0, 20);
+      us.gen = (us.gen || 1) + 1;
+      us.xp = 0;
+      us.pet.mood = STAT_START;
+      us.pet.hunger = STAT_START;
+      us.pet.energy = STAT_START;
+      us.pet.lastPat = "";
+      logEvent(u, (us.gen) + "세대 피클 시작 (명예의 전당 " + (us.gen - 1) + "세대)");
+      var opened = checkCoupons();
+      save();
+      renderApp();
+      petReact("🏛️ 명예의 전당 졸업! " + us.gen + "세대 알을 키워 보자 🥚", 0, "🏛️", true, u);
+      toast("🏛️ " + (us.gen - 1) + "세대 졸업 완료 · 이제 " + us.gen + "세대 알부터!");
+      announceCoupons(opened);
+    });
+  }
+  function useCoupon(id, u){
+    var c = couponById(id);
+    if (!c || c.status !== "ready") return;
+    if (!state.users[u]) u = "jiyun";
+    confirmModal({
+      title: "쿠폰을 사용할까요?",
+      body: "<b>" + esc(c.title) + "</b>을(를) <b>" + esc(userName(u)) + "</b>님이 사용 처리해요. 한 번 쓰면 되돌릴 수 없어요.",
+      ok: "사용 완료"
+    }, function(){
+      c.status = "used";
+      c.usedAt = todayKey();
+      c.usedBy = u;
+      logEvent(u, "쿠폰 사용: " + c.title);
+      save();
+      renderApp();
+      toast("🎟️ " + c.title + " 사용 완료!");
+    });
+  }
+  function addCoupon(){
+    var input = document.querySelector('input[data-role="coupon-new"]');
+    var text = input ? String(input.value || "").trim() : "";
+    if (!text){ toast("쿠폰 내용을 적어 주세요 ✍️"); if (input) input.focus(); return; }
+    state.coupons.push({
+      id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2,5),
+      custom: true, icon: "🎟️", title: text, cond: "직접 추가한 쿠폰",
+      status: "ready", usedAt: "", usedBy: "", unlockedAt: todayKey()
+    });
+    save();
+    renderApp();
+    toast("쿠폰을 추가했어요 🎟️");
   }
 
   function readPct(u){
@@ -1462,32 +2101,34 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   function wkItems(u){
     return state.weekly.items.filter(function(i){ return i.owner === u || i.owner === "both"; });
   }
-
   function summaryCard(){
     var rows = [
+      ["⭐ 레벨", function(u){ var lv = levelOf(state.users[u].xp); return "Lv."+lv.num; }],
       ["📚 독서", function(u){ return readPct(u)+"%"; }],
       ["🏃 오늘 스테퍼", function(u){ return exDone(u) ? "완료 ✅" : "아직 ⬜"; }],
       ["🎯 하루 목표", function(u){ return dailyDone(u) ? "완료 ✅" : "아직 ⬜"; }],
       ["🗓️ 이번 주", function(u){ var it = wkItems(u); return it.filter(function(i){return i.done;}).length+"/"+it.length; }],
-      ["🔥 연속", function(u){ return streakFrom(state.users[u].exercise.doneDates)+"일"; }]
+      ["🔥 연속", function(u){ return streakFrom(state.users[u].exercise.doneDates)+"일"; }],
+      ["❤️ 하트", function(u){ return state.users[u].hearts; }]
     ];
     var a = state.users.jiyun, b = state.users.jaeyoung;
     return '<section class="card summary">'
       + head("🔍","오늘 한눈에","둘의 현황","pink")
       + '<div class="sum-grid">'
-      +   '<div class="sum-head"></div><div class="sum-head">'+a.avatar+' '+a.name+'</div><div class="sum-head">'+b.avatar+' '+b.name+'</div>'
+      +   '<div class="sum-head"></div><div class="sum-head">'+a.avatar+' '+esc(a.name)+'</div><div class="sum-head">'+b.avatar+' '+esc(b.name)+'</div>'
       +   rows.map(function(row){
             return '<div class="sum-label">'+row[0]+'</div>'
               + '<div class="sum-val">'+row[1]("jiyun")+'</div>'
               + '<div class="sum-val">'+row[1]("jaeyoung")+'</div>';
           }).join("")
-      + '</div></section>';
+      + '</div>'
+      + '<p class="tiny-note">❤️ 함께 키운 하트 '+heartTotal()+' · 💞 D+'+daysTogether()+'</p>'
+      + '</section>';
   }
-
   function duoHTML(){
     var a = "jiyun", b = "jaeyoung";
     function col(u, body){
-      return '<div class="col"><div class="who-chip">'+state.users[u].avatar+' <b>'+state.users[u].name+'</b></div>'+body+'</div>';
+      return '<div class="col tone-'+toneOf(u)+'"><div class="who-chip">'+state.users[u].avatar+' <b>'+esc(state.users[u].name)+'</b></div>'+body+'</div>';
     }
     var sharedItems = state.weekly.items.filter(function(i){ return i.owner === "both"; });
     return summaryCard()
@@ -1502,15 +2143,12 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       +   '<div class="compare">'+col(a, weeklyOwn(a))+col(b, weeklyOwn(b))+'</div>'
       +   '<div class="shared"><div class="who-chip">💞 함께</div>'
       +     weeklyProgress(sharedItems)+weeklyListHTML(sharedItems,"jiyun")+weeklyAdd("jiyun","both")
-      +   '</div></section>';
+      +   '</div></section>'
+      + couponsHTML()
+      + '<section class="card hall">'+head("🏛️","명예의 전당","세대 기록","lav")
+      +   '<div class="compare">'+col(a, hallBody(a))+col(b, hallBody(b))+'</div></section>';
   }
 
-  function renderMain(){
-    var main = document.getElementById("main");
-    main.innerHTML = state.view === "duo" ? duoHTML() : personalHTML(state.view);
-    updateTimerUI("jiyun");
-    updateTimerUI("jaeyoung");
-  }
   function updateTimerUI(u){
     var t = state.users[u].exercise.timer;
     if (!t) return;
@@ -1521,6 +2159,12 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       var C = 2 * Math.PI * 52;
       ring.setAttribute("stroke-dashoffset", (C * (1 - (t.remaining/1200))).toFixed(1));
     }
+  }
+  function renderMain(){
+    var main = document.getElementById("main");
+    main.innerHTML = state.view === "duo" ? duoHTML() : personalHTML(state.view);
+    updateTimerUI("jiyun");
+    updateTimerUI("jaeyoung");
   }
   function renderApp(){
     document.body.dataset.view = state.view;
@@ -1536,96 +2180,105 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   }
 
   /* ========== 포인트/기록 ========== */
-  function addCheckin(){
-    var t = todayKey();
-    if (state.pet.checkins.indexOf(t) === -1) state.pet.checkins.push(t);
-    if (state.pet.checkins.length > 120) state.pet.checkins = state.pet.checkins.slice(-120);
-  }
   function logEvent(who, text){
     if (!text) return;
-    state.log.unshift({ts: Date.now(), u: who, text: text});
+    state.log.unshift({ ts: Date.now(), u: who, text: text });
     state.log = state.log.slice(0, 20);
   }
-  function gainXp(who, amount, logText){
-    var before = levelIndex(state.pet.xp);
-    state.pet.xp = Math.max(0, state.pet.xp + amount);
-    var after = levelIndex(state.pet.xp);
-    var targets = who ? [who] : ["jiyun","jaeyoung"];
-    var each = Math.round(amount / targets.length);
-    if (amount > 0){
-      targets.forEach(function(k){
-        state.users[k].xp = Math.max(0, state.users[k].xp + each);
-        state.users[k].hearts = (state.users[k].hearts || 0) + 1;
-      });
-      state.pet.mood = clamp(state.pet.mood + 3, 0, 100);
-      state.pet.energy = clamp(state.pet.energy + 2, 0, 100);
-      addCheckin();
-      logEvent(who, logText);
-    } else {
-      targets.forEach(function(k){
-        state.users[k].xp = Math.max(0, state.users[k].xp + each);
-      });
+  function applyReward(k, r){
+    var us = state.users[k];
+    if (!us) return false;
+    var before = levelOf(us.xp).num;
+    us.xp = Math.max(0, us.xp + (r.xp || 0));
+    us.hearts = Math.max(0, (us.hearts || 0) + (r.hearts || 0));
+    if (state.repeat){
+      if ((r.xp || 0) > 0) state.repeat.xpEver = num(state.repeat.xpEver, 0) + r.xp;
+      if ((r.hearts || 0) > 0) state.repeat.heartsEver = num(state.repeat.heartsEver, 0) + r.hearts;
     }
-    return after > before;
+    if (r.item) us.items[r.item] = Math.max(0, (us.items[r.item] || 0) + 1);
+    return levelOf(us.xp).num > before;
   }
-  function award(who, amount, logText, speech, emoji){
-    var leveled = gainXp(who, amount, logText);
+  function grant(who, r, logText, speech, emoji){
+    var targets = Array.isArray(who) ? who : [who];
+    var leveled = false;
+    targets.forEach(function(k){ if (applyReward(k, r)) leveled = true; });
+    if (logText) logEvent(targets[0], logText);
+    var opened = checkCoupons();
     save();
     renderApp();
-    petReact(leveled ? pick(LINES.level) : speech, amount, emoji, leveled);
-    if (leveled) toast("레벨 업! 피클이 " + LEVELS[levelIndex(state.pet.xp)].label + "(이)가 됐어요 🎉");
+    petReact(leveled ? pick(LINES.level) : (speech || ""), r.xp || 0, emoji, leveled, targets[0]);
+    if (r.item && !leveled) toast(ITEMS[r.item].icon + " " + ITEMS[r.item].name + " 도 얻었어요!");
+    if (leveled){
+      toast("레벨 업! " + levelText(state.users[targets[0]].xp) + " 🎉");
+    }
+    announceCoupons(opened);
+  }
+  function revoke(who, r){
+    var targets = Array.isArray(who) ? who : [who];
+    targets.forEach(function(k){ applyReward(k, { xp: -(r.xp||0), hearts: -(r.hearts||0), item: r.item ? 1 : null }); });
+    save();
+    renderApp();
   }
 
-  /* ========== 동작 ========== */
+  /* ========== 동작: 독서 ========== */
+  function readProgressXp(u, deltaPages){
+    var us = state.users[u], t = todayKey();
+    if (us.rewards.readXpDate !== t){ us.rewards.readXpDate = t; us.rewards.readXp = 0; }
+    var cap = REWARD.read.xp * REWARD.read.max;
+    var want = Math.floor(deltaPages / 10) * REWARD.read.xp;
+    var add = Math.min(want, Math.max(0, cap - num(us.rewards.readXp, 0)));
+    if (add > 0) us.rewards.readXp = num(us.rewards.readXp, 0) + add;
+    return add;
+  }
   function readPlus10(u){
     var r = state.users[u].reading;
     if (!r.total || r.total <= 0){ toast("전체 쪽수를 먼저 적어 주세요 📖"); return; }
     if (r.current >= r.total){ toast("이미 마지막 페이지예요! 완독 체크해 볼까요?"); return; }
     var before = r.current || 0;
     r.current = Math.min(r.total, before + 10);
-    award(u, 3, (r.current - before)+"쪽 더 읽었어요", pick(LINES.read), "📚");
+    var gained = r.current - before;
+    var xp = readProgressXp(u, gained);
+    grant(u, { xp: xp }, gained+"쪽 더 읽었어요"+(xp ? "" : " (오늘 독서 XP 다 씀)"), pick(LINES.read), "📚");
   }
-
   function finishBook(u){
     var r = state.users[u].reading;
     if (!r.total || r.total <= 0){
       toast("전체 쪽수를 먼저 적어 주세요 📖"); return;
     }
-    if (r.current < r.total){
-      toast("아직 "+(r.total - r.current)+"쪽 남았어요! 그래도 완독으로 기록할까요?"); 
-    }
     var title = String(r.title || "").trim() || "제목 없는 책";
+    var left = Math.max(0, r.total - r.current);
     confirmModal({
       title: "완독 기록할까요?",
-      body: "<b>"+esc(title)+"</b>을(를) 완독 목록에 남기고, 새 2주 주기를 시작해요.",
+      body: "<b>"+esc(title)+"</b>을(를) 완독으로 남길게요."
+        + (left > 0 ? " (아직 "+left+"쪽 남음)" : "")
+        + " 기록하면 새 2주 주기가 시작돼요.",
       ok: "완독 저장"
     }, function(){
-      r.history.unshift({title:title, finishedAt: todayKey(), pages: r.total});
+      r.history.unshift({ title: title, finishedAt: todayKey(), pages: r.total });
       r.title = "";
       r.current = 0;
       r.total = 0;
       r.cycleStart = todayKey();
-      award(u, 30, "완독: " + title, pick(LINES.readDone), "📖");
-      toast("완독 기록 완료! 새 2주 주기를 시작해요 🌱");
+      grant(u, REWARD.finish, "완독: " + title, pick(LINES.readDone), "📖");
+      toast("완독 기록 완료! +"+REWARD.finish.xp+" XP · 새 주기 시작 🌱");
     });
   }
 
+  /* ========== 동작: 운동 ========== */
   function toggleExercise(u){
     var ex = state.users[u].exercise;
     var t = todayKey();
     var idx = ex.doneDates.indexOf(t);
     if (idx !== -1){
-      ex.doneDates.splice(idx,1);
-      gainXp(u, -20, "");
-      save(); renderApp();
+      ex.doneDates.splice(idx, 1);
+      revoke(u, REWARD.ex);
       toast("오늘 운동 완료를 취소했어요");
     } else {
       ex.doneDates.push(t);
-      award(u, 20, "20분 스테퍼 완료", pick(LINES.ex), "💪");
-      toast("20분 완료! 피클이 좋아해요 🎉");
+      grant(u, REWARD.ex, "20분 스테퍼 완료", pick(LINES.ex), "💪");
+      toast("20분 완료! +"+REWARD.ex.xp+" XP 🎉");
     }
   }
-
   function toggleTimer(u){
     var t = state.users[u].exercise.timer;
     if (t.running){
@@ -1648,22 +2301,23 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     toast("타이머를 20분으로 되돌렸어요");
   }
 
+  /* ========== 동작: 하루 목표 / 주간 목표 ========== */
   function toggleDaily(u){
     var d = state.users[u].daily;
     if (d.date !== todayKey() || !String(d.text||"").trim()){
       toast("오늘의 목표를 먼저 적어 주세요 ✍️");
       return;
     }
-    d.done = !d.done;
-    if (d.done){
-      award(u, 10, "하루 목표 달성: " + d.text, pick(LINES.goal), "🎯");
+    if (!d.done){
+      d.done = true;
+      grant(u, REWARD.daily, "하루 목표 달성: " + d.text, pick(LINES.goal), "🎯");
+      toast("목표 완료! +"+REWARD.daily.xp+" XP · ❤️ +"+REWARD.daily.hearts);
     } else {
-      gainXp(u, -10, "");
-      save(); renderApp();
-      toast("완료를 해제했어요");
+      d.done = false;
+      revoke(u, REWARD.daily);
+      toast("완료를 해제했어요 (보상도 함께 회수)");
     }
   }
-
   function addWeekly(btn){
     var block = btn.closest(".add-block");
     if (!block) return;
@@ -1671,7 +2325,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     var text = input ? input.value.trim() : "";
     var owner = btn.dataset.owner || btn.dataset.u;
     if (!text){ toast("목표를 적어 주세요 ✍️"); if (input) input.focus(); return; }
-    state.weekly.items.push({id: uid(), owner: owner, text: text, done: false});
+    state.weekly.items.push({ id: uid(), owner: owner, text: text, done: false, granted: false });
     save();
     renderApp();
     toast(owner === "both" ? "둘 함께 목표를 추가했어요 💞" : "이번 주 목표를 추가했어요 🗓️");
@@ -1682,14 +2336,22 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       if (state.weekly.items[i].id === id) item = state.weekly.items[i];
     }
     if (!item) return;
-    item.done = !item.done;
-    var who = item.owner === "both" ? null : item.owner;
-    if (item.done){
-      award(who, 8, "이번 주 목표 완료: " + item.text, pick(LINES.week), "🏁");
+    if (!item.done){
+      item.done = true;
+      item.granted = true;
+      var targets = item.owner === "both" ? ["jiyun","jaeyoung"] : [item.owner];
+      grant(targets, REWARD.week, "이번 주 목표 완료: " + item.text, pick(LINES.week), "🏁");
+      toast("주간 목표 완료! +"+REWARD.week.xp+" XP");
     } else {
-      gainXp(who, -8, "");
-      save(); renderApp();
-      toast("체크를 해제했어요");
+      item.done = false;
+      if (item.granted){
+        item.granted = false;
+        var tg = item.owner === "both" ? ["jiyun","jaeyoung"] : [item.owner];
+        revoke(tg, REWARD.week);
+      } else {
+        save(); renderApp();
+      }
+      toast("체크를 해제했어요 (보상도 함께 회수)");
     }
   }
   function delWeekly(id){
@@ -1700,23 +2362,63 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     }
   }
 
-  function pat(){
-    state.pet.mood = clamp(state.pet.mood + 4, 0, 100);
-    state.pet.energy = clamp(state.pet.energy + 1, 0, 100);
-    save(); renderPet();
-    petReact(pick(LINES.pat), 0, "💚");
-  }
-  function snack(){
-    if (state.pet.lastFed === todayKey()){
-      toast("오늘 간식은 이미 줬어요 😋");
-      petReact("배불배불~ 내일 또 줘! 🍪", 0, "🍪");
+  /* ========== 동작: 쓰다듬기 / 아이템 ========== */
+  function pat(u){
+    var us = state.users[u];
+    var t = todayKey();
+    if (us.pet.lastPat === t){
+      toast("오늘 쓰다듬기는 이미 했어요 · 내일 또 해요 💚");
+      petReact("오늘은 이미 쓰다듬었어~ 내일 또 해 줘 💚", 0, "💚", false, u);
       return;
     }
-    state.pet.lastFed = todayKey();
-    state.pet.hunger = clamp(state.pet.hunger + 15, 0, 100);
-    state.pet.mood = clamp(state.pet.mood + 5, 0, 100);
-    save(); renderPet();
-    petReact(pick(LINES.snack), 0, "🍪");
+    us.pet.lastPat = t;
+    grant(u, REWARD.pat, "피클을 쓰다듬었어요", pick(LINES.pat), "💚");
+    toast("쓰다듬기 완료! 기분 +10 · +"+REWARD.pat.xp+" XP · ❤️ +1");
+  }
+  function useItem(u, key){
+    var us = state.users[u], it = ITEMS[key];
+    if (!it) return;
+    if (!us.items[key] || us.items[key] <= 0){
+      toast("보유한 " + it.name + "이 없어요 · 실천으로 모아 보세요");
+      return;
+    }
+    us.items[key] -= 1;
+    var gained = 0;
+    if (key === "snack"){
+      us.pet.hunger = statUp(us.pet.hunger, 25);
+      us.pet.mood = statUp(us.pet.mood, 10);
+      gained = 10;
+    } else if (key === "drink"){
+      us.pet.energy = statUp(us.pet.energy, 30);
+      gained = 10;
+    } else if (key === "ribbon"){
+      us.pet.mood = statUp(us.pet.mood, 15);
+      us.pet.hunger = statUp(us.pet.hunger, 15);
+      us.pet.energy = statUp(us.pet.energy, 15);
+      us.hearts += 2;
+      gained = 15;
+    } else if (key === "bookmark"){
+      us.pet.mood = statUp(us.pet.mood, 20);
+      us.pet.hunger = statUp(us.pet.hunger, 20);
+      us.pet.energy = statUp(us.pet.energy, 20);
+      us.hearts += 3;
+      gained = 50;
+    }
+    var before = levelOf(us.xp).num;
+    us.xp += gained;
+    if (state.repeat){
+      state.repeat.xpEver = num(state.repeat.xpEver, 0) + gained;
+      state.repeat.heartsEver = num(state.repeat.heartsEver, 0) + (key === "ribbon" ? 2 : (key === "bookmark" ? 3 : 0));
+    }
+    var leveled = levelOf(us.xp).num > before;
+    logEvent(u, it.name + " 사용");
+    var opened = checkCoupons();
+    save();
+    renderApp();
+    petReact(leveled ? pick(LINES.level) : it.icon + " " + it.name + " 최고!", gained, it.icon, leveled, u);
+    if (leveled) toast("레벨 업! " + levelText(us.xp) + " 🎉");
+    else toast(it.icon + " " + it.name + " 사용! " + it.effect);
+    announceCoupons(opened);
   }
 
   /* ========== 타이머 진행 ========== */
@@ -1724,15 +2426,14 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     var ex = state.users[u].exercise;
     if (ex.doneDates.indexOf(todayKey()) === -1){
       ex.doneDates.push(todayKey());
-      award(u, 20, "20분 스테퍼 완료", pick(LINES.timer), "💪");
-      toast("20분 완료! 피클이 좋아해요 🎉");
+      grant(u, REWARD.ex, "20분 스테퍼 완료", pick(LINES.timer), "💪");
+      toast("20분 완료! +"+REWARD.ex.xp+" XP 🎉");
     } else {
       renderApp();
-      petReact("20분 타이머 완료! 오늘 운동은 이미 체크했어 💚", 0, "💚");
+      petReact("20분 타이머 완료! 오늘 운동은 이미 체크했어 💚", 0, "💚", false, u);
       toast("20분 타이머 완료! 오늘 운동은 이미 체크했어요");
     }
   }
-  var doneQueue = [];
   function tick(){
     var changed = false;
     var doneUser = null;
@@ -1752,7 +2453,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       }
       updateTimerUI(u);
     });
-    if (changed) saveLocal();   // 1초마다 바뀌는 타이머 값은 기기 안에만 저장(실시간 쓰기 폭주 방지)
+    if (changed) saveLocal();
     if (doneUser) handleTimerDone(doneUser);
   }
 
@@ -1769,12 +2470,14 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         : "쪽수를 적으면 진행률이 보여요";
     }
     var remain = Math.max(0, (r.total||0) - (r.current||0));
-    var ci = cycleInfo(r);
+    var ci = cycleInfo();
     var pace = Math.ceil(remain / Math.max(1, ci.left + 1));
     var paceEl = document.querySelector('[data-pace="read-'+u+'"]');
     if (paceEl){
       paceEl.textContent = remain > 0 ? ("남은 "+remain+"쪽 · 하루 "+pace+"쪽") : (r.total > 0 ? "완독까지 한 걸음!" : "");
     }
+    var xpEl = document.querySelector('[data-readxp="'+u+'"]');
+    if (xpEl) xpEl.textContent = "오늘 독서 XP " + readXpLeft(u) + " 남음";
   }
   function handleField(el, role){
     var u = el.dataset.u;
@@ -1783,7 +2486,22 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     if (role === "read-title"){
       us.reading.title = el.value;
     } else if (role === "read-current"){
-      us.reading.current = Math.max(0, Math.floor(Number(el.value) || 0));
+      var next = Math.max(0, Math.floor(Number(el.value) || 0));
+      var delta = next - (us.reading.current || 0);
+      us.reading.current = next;
+      if (delta > 0){
+        var xp = readProgressXp(u, delta);
+        if (xp > 0){
+          var before = levelOf(us.xp).num;
+          us.xp += xp;
+          if (state.repeat) state.repeat.xpEver = num(state.repeat.xpEver, 0) + xp;
+          refreshReading(u);
+          save();
+          renderApp();
+          petReact("", xp, "📚", levelOf(us.xp).num > before, u);
+          return;
+        }
+      }
       refreshReading(u);
     } else if (role === "read-total"){
       us.reading.total = Math.max(0, Math.floor(Number(el.value) || 0));
@@ -1791,7 +2509,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     } else if (role === "daily-text"){
       var t = todayKey();
       if (us.daily.date !== t){
-        us.daily = {date: t, text: el.value, done: false};
+        us.daily = { date: t, text: el.value, done: false };
       } else {
         us.daily.text = el.value;
       }
@@ -1801,7 +2519,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     save();
   }
 
-  /* ========== 토스트 / 모달 ========== */
+  /* ========== 토스트 / 모달 / 설명서 ========== */
   function toast(msg){
     var el = document.getElementById("toast");
     el.textContent = msg;
@@ -1820,6 +2538,71 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   function closeModal(){
     document.getElementById("modal").hidden = true;
     modalAction = null;
+  }
+  function xpText(n){
+    n = Math.round(num(n, 0));
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function guideHTML(){
+    var lvRows = STAGES.map(function(s){
+      return '<tr><td>Lv.'+s.lv+'</td><td>'+s.icon+' '+s.label+'</td><td>'+xpText(s.min)+' XP</td></tr>';
+    }).join("")
+      + '<tr><td>Lv.6+</td><td>👑 무한 성장</td><td>500 XP마다 +1</td></tr>';
+    var rewardRows = ''
+      + '<tr><td>🎯 하루 목표 완료</td><td>+'+REWARD.daily.xp+'</td><td>+'+REWARD.daily.hearts+'</td><td>🍪 +1</td></tr>'
+      + '<tr><td>🏃 20분 스테퍼 완료</td><td>+'+REWARD.ex.xp+'</td><td>+'+REWARD.ex.hearts+'</td><td>⚡ +1</td></tr>'
+      + '<tr><td>📚 독서 10쪽마다</td><td>+'+REWARD.read.xp+'</td><td>–</td><td>–</td></tr>'
+      + '<tr><td>📖 한 권 완독</td><td>+'+REWARD.finish.xp+'</td><td>+'+REWARD.finish.hearts+'</td><td>👑 +1</td></tr>'
+      + '<tr><td>🗓️ 이번 주 목표 완료</td><td>+'+REWARD.week.xp+'</td><td>+'+REWARD.week.hearts+'</td><td>🎀 +1</td></tr>'
+      + '<tr><td>🖐️ 쓰다듬기 (하루 1회)</td><td>+'+REWARD.pat.xp+'</td><td>+'+REWARD.pat.hearts+'</td><td>–</td></tr>';
+    var itemRows = ITEM_KEYS.map(function(k){
+      var it = ITEMS[k];
+      return '<tr><td>'+it.icon+' '+it.name+'</td><td>'+it.from+'</td><td>'+it.effect+'</td></tr>';
+    }).join("");
+    var started = (state.meta && state.meta.startedAt) || STARTED_AT;
+    return ''
+      + '<p class="g-lead">지윤은 <b class="t-pink">핑크 피클</b>, 재영은 <b class="t-mint">연두 피클</b>이에요. 각자 자기 피클을 키우고, 하트는 둘이 <b>함께</b> 모아요.</p>'
+      + '<h4>🌱 스탯 (기분·포만감·체력)</h4>'
+      + '<p>모두 <b>80</b>에서 시작해요. 하루가 지나면 각 <b>-12</b>씩 줄고(최소 10), 아이템을 쓰거나 쓰다듬으면 <b>최대 100</b>까지 올라가요.</p>'
+      + '<h4>⭐ 레벨 & 진화</h4>'
+      + '<p class="g-note" style="margin-top:0">Lv.2는 이틀, Lv.3는 4~6일, Lv.4는 9~11일, Lv.5는 2주쯤 꾸준히 하면 닿는 속도예요.</p>'
+      + '<table class="g-table"><tr><th>레벨</th><th>모습</th><th>필요 XP</th></tr>'+lvRows+'</table>'
+      + '<p class="g-note">XP는 각자 따로 쌓여요. 레벨은 그 사람의 피클 레벨이에요.</p>'
+      + '<h4>🎁 실천하면 받는 보상</h4>'
+      + '<table class="g-table"><tr><th>실천</th><th>XP</th><th>하트</th><th>아이템</th></tr>'+rewardRows+'</table>'
+      + '<p class="g-note">독서 XP는 하루 3번(15 XP)까지. 체크를 취소하면 준 XP·하트·아이템은 다시 회수돼요.</p>'
+      + '<h4>🎒 아이템</h4>'
+      + '<table class="g-table"><tr><th>아이템</th><th>얻는 곳</th><th>쓰면</th></tr>'+itemRows+'</table>'
+      + '<p class="g-note">보유 개수가 0이면 버튼이 잠겨요. 있을 때만 눌러서 쓸 수 있어요.</p>'
+      + '<h4>🖐️ 쓰다듬기</h4>'
+      + '<p>각자 <b>하루 1회</b>만! 기분 +10 · +'+REWARD.pat.xp+' XP · 하트 +1. 오늘 이미 했으면 버튼이 <b>(오늘 완료)</b>로 바뀌어요.</p>'
+      + '<h4>❤️ 함께 키운 하트</h4>'
+      + '<p>지윤 하트 + 재영 하트를 합친 숫자예요. 실천할 때마다 쌓여요.</p>'
+      + '<h4>📚 독서 2주 주기</h4>'
+      + '<p>첫 주기는 <b>2026-12-01 ~ 2026-12-13</b>. 그다음부터는 <b>월요일~일요일 2주(14일)</b> 단위로 새로 시작해요. 완독 기록은 따로 쌓이고, 처음엔 <b>0권</b>이에요.</p>'
+      + '<h4>🎟️ 쿠폰 발행 기준</h4>'
+      + '<table class="g-table"><tr><th>쿠폰</th><th>열리는 조건</th></tr>'
+      + COUPON_DEFS.map(function(d){
+          return '<tr><td>'+d.icon+' '+d.title+'</td><td>'+d.cond+'</td></tr>';
+        }).join("")
+      + '</table>'
+      + '<p class="g-note">조건을 채우면 자동으로 <b>🎟️ 사용 가능</b>으로 열려요. 한 번 쓰면 <b>✅ 사용 완료</b>로 날짜·쓴 사람이 남고 되돌릴 수 없어요. <b>+ 쿠폰 추가</b>로 둘이 직접 만든 쿠폰은 바로 쓸 수 있어요.</p>'
+      + '<h4>🏡 피클 하우스 &amp; 가족</h4>'
+      + '<p>캐릭터가 사는 아늑한 방(창문·벽지·바닥·책장·화분)이에요. <b>둘 합산 책 1권을 완독할 때마다</b> 방에 <b>꼬마 피클 가족 1마리</b>가 새로 이사 와요 — 🍡 모찌, ☁️ 구름, 🍇 포도, 🍑 복숭이, 🐶 콩이, ☕ 라떼, 🌿 민트, 🍒 체리 … 계속 늘어나요. 지금 가족 수는 <b>🏡 피클 가족 N명</b> 배지로 보여요.</p>'
+      + '<h4>🏛️ 세대 환생 (명예의 전당 · 선택)</h4>'
+      + '<p><b>Lv.5 전설 피클(' + xpText(LEGEND_MIN) + ' XP)</b>을 넘으면 <b>✨ 명예의 전당 졸업</b> 버튼이 열려요. 졸업하면 그 세대의 <b>세대 번호·졸업일·최종 XP·하트</b>가 전당에 남고, 새 <b>Lv.1 알</b>부터 다시 키워요. 독서·운동·목표·쿠폰·하트 기록은 그대로 이어져요.</p>'
+      + '<h4>🎟️ 반복 보너스 쿠폰</h4>'
+      + '<p>레벨이 다 올라도 보상이 이어지도록, <b>하트 30개를 모을 때마다</b> 그리고 <b>누적 1,000 XP마다</b> <b>🎟️ 우리만의 보너스 데이트·선물 쿠폰</b>이 1장씩 자동 발행돼요.</p>'
+      + '<h4>💞 함께한 지</h4>'
+      + '<p>시작일 <input type="date" class="input g-date" id="guideStart" value="'+started+'"> · 오늘 <b>D+'+daysTogether()+'</b>일</p>';
+  }
+  function openGuide(){
+    document.getElementById("guideBody").innerHTML = guideHTML();
+    document.getElementById("guide").hidden = false;
+    document.getElementById("guideBody").scrollTop = 0;
+  }
+  function closeGuide(){
+    document.getElementById("guide").hidden = true;
   }
 
   /* ========== 내보내기 / 가져오기 / 초기화 ========== */
@@ -1845,7 +2628,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     reader.onload = function(){
       var parsed = null;
       try { parsed = JSON.parse(String(reader.result)); } catch (e) { parsed = null; }
-      if (!parsed || !parsed.users || !parsed.users.jiyun || !parsed.users.jaeyoung || !parsed.pet){
+      if (!isStateObj(parsed)){
         toast("피클 비서실 JSON 파일이 아니에요 🥲");
         return;
       }
@@ -1855,7 +2638,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         ok: "가져오기"
       }, function(){
         state = normalize(parsed);
-        decayPet();
+        decayAll();
         rollWeek();
         save();
         renderApp();
@@ -1867,14 +2650,15 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   function resetAll(){
     confirmModal({
       title: "처음 상태로 돌아갈까요?",
-      body: "지금 적은 책·운동·목표 기록이 모두 지워지고 <b>예시 데이터</b>로 돌아가요. 되돌릴 수 없으니 필요하면 먼저 JSON으로 내보내 주세요.",
+      body: "적어 둔 책·운동·목표·아이템·XP가 <b>모두 0</b>이 되고 <b>Lv.1 알</b>로 돌아가요. 되돌릴 수 없으니 필요하면 먼저 JSON으로 내보내 주세요.",
       ok: "초기화"
     }, function(){
-      state = seed();
+      state = freshState();
       currentSpeech = "";
-      save();
+      saveLocal();
       renderApp();
-      toast("예시 데이터로 초기화했어요 🌱");
+      if (syncReady) pushNow(); else queuePush();
+      toast("새 피클로 초기화했어요 · Lv.1 알 🥚");
     });
   }
 
@@ -1891,31 +2675,36 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     else if (act === "weekly-add") addWeekly(btn);
     else if (act === "weekly-toggle") toggleWeekly(btn.dataset.id);
     else if (act === "weekly-del") delWeekly(btn.dataset.id);
+    else if (act === "coupon-add") addCoupon();
   }
 
   document.addEventListener("click", function(e){
+    var guideBtn = e.target.closest("#btnGuide");
+    if (guideBtn){ openGuide(); return; }
+    if (e.target.closest("[data-guide-close]") || e.target.id === "guide"){ closeGuide(); return; }
+
     var viewBtn = e.target.closest("#viewSwitch button");
     if (viewBtn){
       state.view = viewBtn.dataset.view;
       save();
       renderApp();
-      window.scrollTo({top: Math.max(0, document.querySelector(".pet-card").offsetTop - 70), behavior:"smooth"});
+      window.scrollTo({ top: Math.max(0, document.querySelector(".pet-card").offsetTop - 70), behavior: "smooth" });
       return;
     }
-    var petBtn = e.target.closest("[data-pet]");
-    if (petBtn){
-      if (petBtn.dataset.pet === "snack") snack(); else pat();
-      return;
-    }
-    if (e.target.closest("#petStage")){
-      pat();
-      return;
-    }
+    var petBtn = e.target.closest("[data-pat]");
+    if (petBtn){ pat(petBtn.dataset.pat); return; }
+    var couponBtn = e.target.closest("[data-coupon-use]");
+    if (couponBtn){ useCoupon(couponBtn.dataset.couponUse, couponBtn.dataset.u); return; }
+    var gradBtn = e.target.closest("[data-graduate]");
+    if (gradBtn){ graduate(gradBtn.dataset.graduate); return; }
+    var itemBtn = e.target.closest("[data-item]");
+    if (itemBtn){ useItem(itemBtn.dataset.u, itemBtn.dataset.item); return; }
+    var stage = e.target.closest("[data-pat-stage]");
+    if (stage){ pat(stage.dataset.patStage); return; }
+
     var actBtn = e.target.closest("[data-act]");
-    if (actBtn){
-      handleAction(actBtn);
-      return;
-    }
+    if (actBtn){ handleAction(actBtn); return; }
+
     var mb = e.target.closest("[data-modal]");
     if (mb){
       if (mb.dataset.modal === "ok"){
@@ -1932,11 +2721,24 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
   document.addEventListener("input", function(e){
     var el = e.target;
-    if (el && el.dataset && el.dataset.role && el.dataset.role !== "weekly-new"){
+    if (el && el.dataset && el.dataset.role && el.dataset.role !== "weekly-new" && el.dataset.role !== "coupon-new"){
       lastLocalInputAt = Date.now();
       handleField(el, el.dataset.role);
     } else if (el){
       lastLocalInputAt = Date.now();
+    }
+  });
+
+  document.addEventListener("change", function(e){
+    var el = e.target;
+    if (el && el.id === "guideStart"){
+      var v = String(el.value || "");
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v)){
+        state.meta.startedAt = v;
+        save();
+        renderApp();
+        toast("함께한 지 시작일을 " + v + "로 바꿨어요");
+      }
     }
   });
 
@@ -1947,9 +2749,17 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       var addBtn = block ? block.querySelector('[data-act="weekly-add"]') : null;
       if (addBtn) addWeekly(addBtn);
     }
-    if (e.key === "Escape" && !document.getElementById("modal").hidden) closeModal();
-    if ((e.key === "Enter" || e.key === " ") && e.target && e.target.id === "petStage"){
-      e.preventDefault(); pat();
+    if (e.key === "Enter" && e.target && e.target.dataset && e.target.dataset.role === "coupon-new"){
+      e.preventDefault();
+      addCoupon();
+    }
+    if (e.key === "Escape"){
+      if (!document.getElementById("guide").hidden) closeGuide();
+      else if (!document.getElementById("modal").hidden) closeModal();
+    }
+    if ((e.key === "Enter" || e.key === " ") && e.target && e.target.dataset && e.target.dataset.patStage){
+      e.preventDefault();
+      pat(e.target.dataset.patStage);
     }
   });
 
@@ -1984,8 +2794,9 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   /* ========== 시작 ========== */
   function init(){
     state = load();
-    decayPet();
+    decayAll();
     rollWeek();
+    checkCoupons();
     saveLocal();
     renderApp();
     initSync();
