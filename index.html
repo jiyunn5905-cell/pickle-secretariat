@@ -376,6 +376,18 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 
 /* footer */
 .footer{margin-top:22px;text-align:center}
+.sync-line{display:flex;justify-content:center;margin:2px 0 12px}
+.sync-badge{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  padding:6px 13px;border-radius:999px;
+  font-size:11px;font-weight:800;letter-spacing:-.01em;
+  background:#FFFBF4;border:1.5px solid #E7D5BC;color:#8E7867;
+  box-shadow:0 2px 0 #F0E2CE;
+  transition:background .2s,border-color .2s,color .2s;
+}
+.sync-badge[data-state="live"]{background:#EAF8E4;border-color:#C7E8B5;color:#4E7C3A;box-shadow:0 2px 0 #DCEFD2}
+.sync-badge[data-state="saving"],.sync-badge[data-state="init"]{background:#FFF6E0;border-color:#F1DFAE;color:#96771F;box-shadow:0 2px 0 #F5E9C8}
+.sync-badge[data-state="offline"]{background:#FFEDEF;border-color:#F6C9CF;color:#B3535F;box-shadow:0 2px 0 #F8DDE1}
 .data-btns{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
 .data-btns .btn{font-size:11.5px;min-height:38px;padding:7px 11px;border-radius:11px;box-shadow:0 2px 0 #EAD8BF}
 .footer .made{margin:14px 0 4px;font-size:10.5px;color:#B7A28E;font-weight:700}
@@ -455,6 +467,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   <main id="main"></main>
 
   <footer class="footer">
+    <div class="sync-line"><span class="sync-badge" id="syncBadge" data-state="init" role="status" aria-live="polite">🟡 연결 중...</span></div>
     <div class="data-btns">
       <button type="button" class="btn ghost" id="btnExport">⬇ JSON 내보내기</button>
       <button type="button" class="btn ghost" id="btnImport">⬆ JSON 가져오기</button>
@@ -462,7 +475,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     </div>
     <details class="install">
       <summary>📲 홈 화면에 앱처럼 설치하기</summary>
-      <p>안드로이드 <b>크롬</b>에서 이 파일을 연 뒤 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 열려요. 지금은 기록이 이 기기의 브라우저(localStorage)에 저장되니, 두 사람이 같은 기록을 실시간으로 보려면 웹 주소로 배포하고 공유 저장소를 붙이는 다음 단계가 필요해요.</p>
+      <p>안드로이드 <b>크롬</b>에서 이 페이지를 연 뒤 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 열려요. 두 사람이 각자 폰에서 열어도 <b>같은 기록이 실시간으로</b> 함께 보여요. 인터넷이 잠깐 끊겨도 이 기기에 먼저 저장해 두었다가, 다시 연결되면 자동으로 맞춰져요.</p>
     </details>
     <p class="made">🥒 피클 비서실 · JY · 만든 날 2026.12.01</p>
   </footer>
@@ -722,11 +735,255 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     return s;
   }
   function save(){
+    saveLocal();
+    queuePush();
+  }
+
+  /* ========== 실시간 공유 (Firebase Realtime Database) ========== */
+  var DB_URL = "https://jyjy-5703d-default-rtdb.firebaseio.com/secretariat/state.json";
+  var clientId = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  var syncReady = false;      // 원격과 처음 한 번 맞춘 뒤 true
+  var applyingRemote = false; // 원격 상태를 적용하는 중(되쏘기 방지)
+  var pushTimer = null;
+  var pushFailures = 0;
+  var pendingRemote = null;   // 입력 중이라 잠시 미뤄 둔 원격 상태
+  var applyTimer = null;
+  var lastLocalInputAt = 0;
+  var es = null;
+  var lastNoticeAt = 0;
+  var lastSyncAt = 0;
+  var lastSeenRev = 0;
+
+  function isStateObj(s){
+    return !!(s && s.users && s.users.jiyun && s.users.jaeyoung && s.pet);
+  }
+  function revOf(s){
+    return (s && typeof s.rev === "number") ? s.rev : 0;
+  }
+  function setSyncBadge(kind, label){
+    var el = document.getElementById("syncBadge");
+    if (!el) return;
+    var map = {
+      live:   ["🟢", "실시간 공유 중"],
+      saving: ["🟡", "저장 중..."],
+      offline:["🔴", "오프라인"],
+      init:   ["🟡", "연결 중..."]
+    };
+    var m = map[kind] || map.init;
+    el.dataset.state = kind;
+    el.textContent = m[0] + " " + (label || m[1]);
+    el.title = "이 기기 " + clientId
+      + (lastSyncAt ? " · 마지막 동기화 " + new Date(lastSyncAt).toLocaleTimeString("ko-KR") : " · 동기화 대기");
+  }
+  function saveLocal(){
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
     } catch (e) {
       if (window.console) console.warn("저장 실패", e);
     }
+  }
+
+  /* ---- 원격 전송 ---- */
+  function queuePush(){
+    if (!syncReady || applyingRemote) return;
+    setSyncBadge("saving");
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(pushNow, 200);
+  }
+  function pushNow(){
+    if (!syncReady) return;
+    clearTimeout(pushTimer);
+    pushTimer = null;
+    state.rev = Math.max(revOf(state), lastSeenRev) + 1;
+    state.updatedAt = Date.now();
+    state.lastEditorClientId = clientId;
+    saveLocal();
+    fetch(DB_URL + "?print=silent", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(state),
+      cache: "no-store"
+    }).then(function(res){
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      pushFailures = 0;
+      lastSyncAt = Date.now();
+      setSyncBadge("live");
+    }).catch(function(err){
+      pushFailures++;
+      setSyncBadge("offline");
+      if (window.console) console.warn("원격 저장 실패", err);
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(pushNow, Math.min(15000, 1500 * pushFailures));
+    });
+  }
+  function flushPush(){
+    // 탭을 닫거나 백그라운드로 가기 직전: 200ms 디바운스를 기다리지 않고 바로 보냄
+    if (!syncReady || !pushTimer) return;
+    clearTimeout(pushTimer);
+    pushTimer = null;
+    state.rev = Math.max(revOf(state), lastSeenRev) + 1;
+    state.updatedAt = Date.now();
+    state.lastEditorClientId = clientId;
+    saveLocal();
+    try {
+      fetch(DB_URL + "?print=silent", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(state),
+        cache: "no-store",
+        keepalive: true
+      }).catch(function(){});
+    } catch (e) { /* 무시 */ }
+  }
+
+  /* ---- 원격 수신 ---- */
+  function fetchRemote(){
+    return fetch(DB_URL, { cache: "no-store" }).then(function(res){
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
+  }
+  function applyRemoteState(remote, isFirstLoad){
+    if (!isStateObj(remote)) return false;
+    applyingRemote = true;
+    try {
+      state = normalize(remote);
+      if (isFirstLoad){ decayPet(); rollWeek(); }
+      saveLocal();
+      renderApp();
+    } finally {
+      applyingRemote = false;
+    }
+    lastSyncAt = Date.now();
+    setSyncBadge("live");
+    return true;
+  }
+  function isTyping(){
+    var el = document.activeElement;
+    if (!el) return false;
+    var tag = (el.tagName || "").toLowerCase();
+    return (tag === "input" || tag === "textarea") && !el.readOnly;
+  }
+  function applyPendingRemote(){
+    clearTimeout(applyTimer);
+    applyTimer = null;
+    if (!pendingRemote) return false;
+    // 글자를 치는 중이면 1.2초 쉬었다가 반영(타이핑을 가로채지 않도록)
+    if (isTyping() && Date.now() - lastLocalInputAt < 1200){
+      schedulePendingApply();
+      return false;
+    }
+    var focused = document.activeElement;
+    var keep = null;
+    if (isTyping() && focused && focused.dataset && focused.dataset.role){
+      keep = {
+        role: focused.dataset.role,
+        u: focused.dataset.u || "",
+        value: focused.value,
+        start: focused.selectionStart,
+        end: focused.selectionEnd
+      };
+    }
+    var r = pendingRemote;
+    pendingRemote = null;
+    if (!applyRemoteState(r, false)) return false;
+    if (keep){
+      var el = document.querySelector('[data-role="'+keep.role+'"][data-u="'+keep.u+'"]');
+      if (el && el.value !== keep.value) el.value = keep.value;   // 치던 글자는 그대로 둔다
+      if (el){
+        try { el.focus(); el.setSelectionRange(keep.start, keep.end); } catch (e) { /* 무시 */ }
+      }
+    }
+    var now = Date.now();
+    if (now - lastNoticeAt > 20000){
+      lastNoticeAt = now;
+      toast("다른 기기의 기록을 받았어요 🟢");
+    }
+    return true;
+  }
+  function schedulePendingApply(){
+    if (!pendingRemote) return;
+    clearTimeout(applyTimer);
+    var wait = Math.max(150, 1200 - (Date.now() - lastLocalInputAt));
+    applyTimer = setTimeout(applyPendingRemote, wait);
+  }
+  function handleIncoming(remote){
+    if (!isStateObj(remote)) return false;
+    lastSeenRev = Math.max(lastSeenRev, revOf(remote));
+    if (remote.lastEditorClientId === clientId) return false;  // 내가 보낸 것
+    if (revOf(remote) < revOf(state)) return false;            // 내 쪽이 더 새 기록
+    var a = JSON.stringify(remote), b = JSON.stringify(state);
+    if (a === b) return false;                                 // 이미 같은 내용
+    pendingRemote = remote;
+    return applyPendingRemote();
+  }
+  function resync(){
+    if (!syncReady) return;
+    fetchRemote().then(function(remote){
+      if (!isStateObj(remote)) return;
+      lastSyncAt = Date.now();
+      if (remote.lastEditorClientId === clientId){
+        if (!pendingRemote && !pushTimer) setSyncBadge("live");
+        return;
+      }
+      handleIncoming(remote);
+    }).catch(function(){
+      if (!pushTimer) setSyncBadge("offline");
+    });
+  }
+  function connectSSE(){
+    if (es || typeof EventSource === "undefined") return;
+    try {
+      es = new EventSource(DB_URL);
+    } catch (e) {
+      setSyncBadge("offline");
+      return;
+    }
+    es.addEventListener("put", function(ev){
+      var msg = null;
+      try { msg = JSON.parse(ev.data); } catch (e) { msg = null; }
+      if (!msg || msg.path !== "/") return;
+      lastSyncAt = Date.now();
+      if (msg.data === null) return;   // 원격이 비워짐 → 이 기기 기록 유지
+      handleIncoming(msg.data);
+    });
+    es.addEventListener("patch", function(){ resync(); });
+    es.onopen = function(){
+      pushFailures = 0;
+      if (!pushTimer) setSyncBadge("live");
+    };
+    es.onerror = function(){
+      setSyncBadge("offline");   // EventSource가 스스로 다시 붙고, 붙으면 onopen에서 🟢
+    };
+  }
+  function initSync(){
+    setSyncBadge("init");
+    fetchRemote().then(function(remote){
+      if (isStateObj(remote)){
+        lastSeenRev = Math.max(lastSeenRev, revOf(remote));
+        syncReady = true;
+        if (remote.lastEditorClientId !== clientId
+            && revOf(remote) >= revOf(state)
+            && JSON.stringify(remote) !== JSON.stringify(state)){
+          applyRemoteState(remote, true);      // 원격 상태로 맞춤 (새 기기 첫 방문)
+        } else {
+          lastSyncAt = Date.now();
+          setSyncBadge("live");
+        }
+        if (revOf(state) > revOf(remote)) queuePush();  // 이 기기에 아직 안 올린 더 새 기록
+      } else {
+        syncReady = true;                 // 원격이 비어 있음 → 이 기기 기록을 처음 올림
+        pushNow();
+      }
+      connectSSE();
+    }).catch(function(err){
+      syncReady = true;                   // 원격이 막혀도 이 기기 기록으로 계속 쓸 수 있게
+      setSyncBadge("offline");
+      if (window.console) console.warn("원격 연결 실패", err);
+      connectSSE();
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(pushNow, 3000);
+    });
   }
 
   /* ========== 날짜/주기 보정 ========== */
@@ -1488,7 +1745,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       }
       updateTimerUI(u);
     });
-    if (changed) save();
+    if (changed) saveLocal();   // 1초마다 바뀌는 타이머 값은 기기 안에만 저장(실시간 쓰기 폭주 방지)
     if (doneUser) handleTimerDone(doneUser);
   }
 
@@ -1669,7 +1926,10 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   document.addEventListener("input", function(e){
     var el = e.target;
     if (el && el.dataset && el.dataset.role && el.dataset.role !== "weekly-new"){
+      lastLocalInputAt = Date.now();
       handleField(el, el.dataset.role);
+    } else if (el){
+      lastLocalInputAt = Date.now();
     }
   });
 
@@ -1698,7 +1958,20 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   document.getElementById("btnReset").addEventListener("click", resetAll);
 
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden) tick();
+    if (!document.hidden){
+      tick();
+      resync();
+    } else {
+      flushPush();
+    }
+  });
+  window.addEventListener("focus", function(){ resync(); });
+  window.addEventListener("pagehide", flushPush);
+  window.addEventListener("online", function(){ resync(); if (syncReady) queuePush(); });
+  window.addEventListener("offline", function(){ setSyncBadge("offline"); });
+  document.addEventListener("focusout", function(){
+    if (!pendingRemote) return;
+    setTimeout(function(){ applyPendingRemote(); }, 0);
   });
 
   /* ========== 시작 ========== */
@@ -1706,9 +1979,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     state = load();
     decayPet();
     rollWeek();
-    save();
+    saveLocal();
     renderApp();
+    initSync();
     setInterval(tick, 1000);
+    setInterval(function(){ if (!document.hidden) resync(); }, 15000);
   }
 
   init();
