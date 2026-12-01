@@ -1020,7 +1020,14 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       var raw = localStorage.getItem(KEY);
       if (raw){
         var s = JSON.parse(raw);
-        if (isStateObj(s)) return normalize(s);
+        if (isStateObj(s)){
+          // 예전(v1) 기록은 예시 데이터라 새 육성판에서는 진짜 0부터 시작한다(백업은 기기에 남김)
+          if (num(s.version, 1) < 2){
+            try { localStorage.setItem(KEY + ".legacy", raw); } catch (e) { /* 무시 */ }
+            return freshState();
+          }
+          return normalize(s);
+        }
       }
     } catch (e) {
       if (window.console) console.warn("불러오기 실패", e);
