@@ -845,6 +845,13 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   }
   function applyRemoteState(remote, isFirstLoad){
     if (!isStateObj(remote)) return false;
+    if (isFirstLoad){
+      // 이 기기에만 있던 옛 기록은 지우기 전에 따로 보관해 둔다
+      try {
+        var prev = localStorage.getItem(KEY);
+        if (prev && prev !== JSON.stringify(remote)) localStorage.setItem(KEY + ".presync", prev);
+      } catch (e) { /* 저장 공간 부족은 무시 */ }
+    }
     applyingRemote = true;
     try {
       state = normalize(remote);
