@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>피클 비서실 · 지윤 ♥ 재영</title>
-<meta name="description" content="지윤과 재영, 둘만의 다마고치 비서실. 독서·스테퍼·하루 목표·이번 주 목표를 함께 키워요.">
+<title>JY · 피클 비서실</title>
+<meta name="description" content="JY, 둘만의 다마고치 비서실. 독서·스테퍼·하루 목표·이번 주 목표를 함께 키워요.">
 <meta name="theme-color" content="#FFF6EA">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="피클 비서실">
+<meta name="apple-mobile-web-app-title" content="JY 비서실">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -68,8 +68,13 @@ body[data-view="duo"] .app{max-width:980px}
 .brand{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
 .brand-mark{font-size:24px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.06))}
 .brand-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
-.brand-text b{font-size:17px;letter-spacing:-.03em}
+.brand-text b{font-size:17px;letter-spacing:-.03em;display:flex;align-items:center;gap:6px}
 .brand-text small{font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jy-badge{
+  display:inline-block;flex:none;padding:2px 7px;border-radius:999px;
+  background:var(--pink-soft);border:1.5px solid #FFD0DC;color:var(--pink-deep);
+  font-size:11px;font-weight:900;letter-spacing:.06em;line-height:1.5;
+}
 .switch{
   display:flex;gap:3px;padding:4px;border-radius:16px;
   background:#F4E4CF;border:2px solid #EEDBC2;
@@ -433,7 +438,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">🥒</span>
       <div class="brand-text">
-        <b>피클 비서실</b>
+        <b><span class="jy-badge">JY</span>피클 비서실</b>
         <small id="todayLine">오늘</small>
       </div>
     </div>
@@ -459,7 +464,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       <summary>📲 홈 화면에 앱처럼 설치하기</summary>
       <p>안드로이드 <b>크롬</b>에서 이 파일을 연 뒤 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 열려요. 지금은 기록이 이 기기의 브라우저(localStorage)에 저장되니, 두 사람이 같은 기록을 실시간으로 보려면 웹 주소로 배포하고 공유 저장소를 붙이는 다음 단계가 필요해요.</p>
     </details>
-    <p class="made">🥒 피클 비서실 · 지윤 ♥ 재영 · 만든 날 2026.12.01</p>
+    <p class="made">🥒 피클 비서실 · JY · 만든 날 2026.12.01</p>
   </footer>
 </div>
 

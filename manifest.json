@@ -1,8 +1,8 @@
 {
-  "name": "둘만의 피클 비서실",
-  "short_name": "피클비서실",
+  "name": "JY 피클 비서실",
+  "short_name": "JY 비서실",
   "id": "./",
-  "description": "지윤과 재영, 둘만의 다마고치 비서실. 독서·스테퍼·하루 목표·이번 주 목표를 함께 키워요.",
+  "description": "JY, 둘만의 다마고치 비서실. 독서·스테퍼·하루 목표·이번 주 목표를 함께 키워요.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
