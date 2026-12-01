@@ -270,8 +270,19 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .history[open] summary::before{content:"▾ "}
 .history summary b{color:#6C57B5}
 .history ul{list-style:none;margin:8px 0 0;padding:0}
-.history li{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px dashed #F4E9DA}
-.history li em{font-style:normal;color:#B09A86;font-size:11px}
+.history li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px dashed #F4E9DA}
+.history li>span{flex:1;min-width:0;word-break:break-word}
+.history li em{font-style:normal;color:#B09A86;font-size:11px;white-space:nowrap}
+.history li .del{flex:0 0 auto;font-size:14px;color:#D6C2AC;padding:0 2px}
+.history-top{display:flex;justify-content:flex-end;margin-top:12px;border-top:1.5px dashed #F0E2D0;padding-top:9px}
+.history-top .btn{min-height:36px;padding:6px 11px;font-size:11.5px;border-radius:11px;box-shadow:0 2px 0 #EAD8BF}
+.history-top+.history{margin-top:8px;border-top:0;padding-top:4px}
+.history-top.compact{justify-content:stretch;margin-top:8px;padding-top:7px}
+.history-top.compact .btn{width:100%;font-size:10.5px;padding:6px 4px;min-height:34px}
+.book-form .flabel{margin-top:9px}
+.book-form .flabel:first-child{margin-top:0}
+.book-form .input{margin-top:5px;min-height:44px}
+.book-form .tiny-note{margin:10px 0 0}
 .history .empty{font-size:11.5px;color:#B09A86;margin:8px 0 0}
 
 /* timer */
@@ -311,6 +322,10 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 }
 .check:active{transform:translateY(3px);box-shadow:none}
 .check.done{background:linear-gradient(180deg,#A7E7CD,#72CFAF);border-color:#5BBF9C;color:#fff;box-shadow:0 3px 0 #4FAF8E}
+.goal-row .btn.save{flex:0 0 auto;min-height:46px;padding:0 13px;font-size:12px;white-space:nowrap}
+.goal-btns{display:flex;align-items:stretch;gap:7px;margin-top:8px}
+.daily-check{flex:1 1 auto;min-width:0}
+.daily-check.done{background:#EAF8EE;border-color:#B9E4C4;color:#377C4B;box-shadow:0 3px 0 #CBE9D2}
 .goal-meta{font-size:11.5px;font-weight:700;color:#9A8474;margin-top:8px;min-height:17px}
 .goal-meta .ok{color:#3E8A62}
 .yesterday{margin-top:10px;padding:8px 10px;border-radius:11px;background:#FBF4E9;font-size:11px;color:#9A8474;font-weight:600;border:1.5px dashed #EFDFC9}
@@ -355,6 +370,10 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .col .week-head{margin-top:11px;font-size:10px}
 .col .btn.full{font-size:11.5px;padding:8px;min-height:42px}
 .col .goal-row .input{font-size:13px;min-height:42px}
+.col .goal-row .btn.save{min-height:42px;padding:0 10px;font-size:11px}
+.col .goal-btns{gap:6px;margin-top:7px}
+.col .goal-btns .btn{min-height:40px;font-size:11px;padding:7px 6px}
+.col .goal-btns .save{padding:7px 9px}
 .col .check{flex:0 0 42px;width:42px;height:42px;border-radius:12px;font-size:16px}
 .col .goal-meta{font-size:10px}
 .col .yesterday{font-size:10px;padding:6px 8px}
@@ -411,6 +430,9 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .modal-card h3{margin:0 0 8px;font-size:16px;letter-spacing:-.02em}
 .modal-card p{margin:0 0 16px;font-size:12.5px;color:#8E7867;line-height:1.6}
 .modal-card p b{color:#5C4A3E}
+#modalBody{margin:0 0 16px;font-size:12.5px;color:#8E7867;line-height:1.6}
+#modalBody b{color:#5C4A3E}
+#modalBody .tiny-note{margin:10px 0 0;text-align:left}
 .modal-actions{display:flex;gap:8px}
 .modal-actions .btn{flex:1;min-height:44px}
 .noscript{margin:20px;padding:16px;border:2px solid #F1DFC5;border-radius:16px;background:#FFFDF8;font-size:13px}
@@ -670,7 +692,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 <div class="modal" id="modal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <h3 id="modalTitle">확인</h3>
-    <p id="modalBody"></p>
+    <div id="modalBody"></div>
     <div class="modal-actions">
       <button type="button" class="btn ghost" data-modal="cancel">취소</button>
       <button type="button" class="btn primary" data-modal="ok">확인</button>
@@ -1011,6 +1033,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   var speechTimer = null;
   var toastTimer = null;
   var modalAction = null;
+  var modalValidate = null;
 
   function isStateObj(s){
     return !!(s && s.users && s.users.jiyun && s.users.jaeyoung);
@@ -1053,11 +1076,18 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         lastSeen: lp.lastSeen || todayKey(),
         lastPat:  lp.lastPat || ""
       };
-      u.items = Object.assign({ snack:0, drink:0, ribbon:0, bookmark:0 }, src.items || {});
-      ITEM_KEYS.forEach(function(key){ u.items[key] = Math.max(0, Math.floor(num(u.items[key], 0))); });
+      u.items = {};
+      ITEM_KEYS.forEach(function(key){ u.items[key] = Math.max(0, Math.floor(num((src.items || {})[key], 0))); });
       u.rewards = Object.assign({ readXpDate:"", readXp:0 }, src.rewards || {});
       u.reading = Object.assign({}, b.reading, src.reading || {});
       if (!Array.isArray(u.reading.history)) u.reading.history = [];
+      u.reading.history = u.reading.history.filter(function(x){ return x && typeof x === "object"; });
+      u.reading.history.forEach(function(x){
+        x.title = String(x.title || "");
+        x.finishedAt = /^\d{4}-\d{2}-\d{2}$/.test(String(x.finishedAt || "")) ? String(x.finishedAt) : todayKey();
+        x.pages = Math.max(0, Math.floor(num(x.pages, 0)));
+        if (!x.id) x.id = bookId(x.title, x.finishedAt);
+      });
       u.reading.title = String(u.reading.title || "");
       u.reading.total = Math.max(0, Math.floor(num(u.reading.total, 0)));
       u.reading.current = Math.max(0, Math.floor(num(u.reading.current, 0)));
@@ -1772,12 +1802,17 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   }
   function historyHTML(u){
     var h = state.users[u].reading.history;
+    var addBtn = '<div class="history-top"><button type="button" class="btn small ghost" data-act="book-add" data-u="'+u+'">➕ 지난 완독 추가</button></div>';
     if (!h.length){
-      return '<details class="history"><summary>완독 기록 <b>0권</b></summary><p class="empty">첫 완독을 기다리는 중이에요 🌱</p></details>';
+      return addBtn + '<details class="history" data-hist="'+u+'"><summary>완독 기록 <b>0권</b></summary><p class="empty">첫 완독을 기다리는 중이에요 🌱</p></details>';
     }
-    return '<details class="history"><summary>완독 기록 <b>'+h.length+'권</b></summary><ul>'
-      + h.slice(0,8).map(function(b){
-          return '<li><span>'+esc(b.title)+'</span><em>'+fmtShort(b.finishedAt)+'</em></li>';
+    var sorted = h.slice().sort(function(a,b){
+      return (String(b.finishedAt||"")+"\u0000"+String(b.title||"")).localeCompare(String(a.finishedAt||"")+"\u0000"+String(a.title||""));
+    });
+    return addBtn + '<details class="history" data-hist="'+u+'"><summary>완독 기록 <b>'+h.length+'권</b></summary><ul>'
+      + sorted.slice(0,30).map(function(b){
+          return '<li><span>'+esc(b.title)+'</span><em>'+fmtShort(b.finishedAt)+'</em>'
+            + '<button type="button" class="del" data-act="book-del" data-u="'+u+'" data-id="'+esc(b.id)+'" aria-label="완독 기록 삭제">×</button></li>';
         }).join("")
       + '</ul></details>';
   }
@@ -1821,7 +1856,9 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       +   '<button type="button" class="btn small '+(pct >= 100 ? "primary" : "ghost")+'" data-act="read-finish" data-u="'+u+'">'+(pct >= 100 ? "✅ 완독 기록하기" : "완독 체크")+'</button>'
       +   (compact ? "" : '<span class="read-xp" data-readxp="'+u+'">오늘 독서 XP '+readXpLeft(u)+' 남음</span>')
       + '</div>'
-      + (compact ? "" : historyHTML(u));
+      + (compact
+          ? '<div class="history-top compact"><button type="button" class="btn small ghost" data-act="book-add" data-u="'+u+'">➕ 지난 완독</button></div>'
+          : historyHTML(u));
   }
 
   function timerHTML(u){
@@ -1892,8 +1929,13 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     }
     return ''
       + '<div class="goal-row">'
-      +   '<input class="input" data-role="daily-text" data-u="'+u+'" value="'+esc(isToday ? d.text : "")+'" placeholder="예: 퇴근 후 30분 산책하기" maxlength="60">'
-      +   '<button type="button" class="check '+(done ? "done" : "")+'" data-act="daily-toggle" data-u="'+u+'" aria-label="오늘의 목표 완료">✓</button>'
+      +   '<input class="input" data-role="daily-text" data-u="'+u+'" value="'+esc(isToday ? d.text : "")+'" placeholder="예: 퇴근 후 30분 산책하기" maxlength="60" enterkeyhint="done">'
+      + '</div>'
+      + '<div class="goal-btns">'
+      +   '<button type="button" class="btn small ghost save" data-act="daily-save" data-u="'+u+'">저장</button>'
+      +   '<button type="button" class="btn small daily-check '+(done ? "done" : "")+'" data-act="daily-toggle" data-u="'+u+'">'
+      +     (done ? (compact ? "✅ 완료!" : "✅ 오늘 완료! (다시 누르면 취소)") : "완료 체크")
+      +   '</button>'
       + '</div>'
       + '<div class="goal-meta" data-daily-meta="'+u+'">'+dailyMeta(u)+'</div>'
       + (prev ? '<div class="yesterday">지난 목표 · '+esc(prev.text||"")+' <em>'+fmtShort(prev.date)+'</em> '+(prev.done ? "✅" : "")+'</div>' : '');
@@ -2203,7 +2245,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       if ((r.xp || 0) > 0) state.repeat.xpEver = num(state.repeat.xpEver, 0) + r.xp;
       if ((r.hearts || 0) > 0) state.repeat.heartsEver = num(state.repeat.heartsEver, 0) + r.hearts;
     }
-    if (r.item) us.items[r.item] = Math.max(0, (us.items[r.item] || 0) + 1);
+    if (r.item) us.items[r.item] = Math.max(0, (us.items[r.item] || 0) + (r.itemDelta || 1));
     return levelOf(us.xp).num > before;
   }
   function grant(who, r, logText, speech, emoji){
@@ -2223,7 +2265,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   }
   function revoke(who, r){
     var targets = Array.isArray(who) ? who : [who];
-    targets.forEach(function(k){ applyReward(k, { xp: -(r.xp||0), hearts: -(r.hearts||0), item: r.item ? 1 : null }); });
+    targets.forEach(function(k){ applyReward(k, { xp: -(r.xp||0), hearts: -(r.hearts||0), item: r.item || null, itemDelta: -1 }); });
     save();
     renderApp();
   }
@@ -2262,13 +2304,87 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         + " 기록하면 새 2주 주기가 시작돼요.",
       ok: "완독 저장"
     }, function(){
-      r.history.unshift({ title: title, finishedAt: todayKey(), pages: r.total });
+      r.history.unshift({ id: bookId(title, todayKey()), title: title, finishedAt: todayKey(), pages: r.total });
       r.title = "";
       r.current = 0;
       r.total = 0;
       r.cycleStart = todayKey();
       grant(u, REWARD.finish, "완독: " + title, pick(LINES.readDone), "📖");
+      openHistory(u);
       toast("완독 기록 완료! +"+REWARD.finish.xp+" XP · 새 주기 시작 🌱");
+    });
+  }
+  /* ========== 동작: 지난 완독 수기 추가 ========== */
+  function bookId(title, date){
+    var s = String(date||"") + "|" + String(title||"");
+    var h = 0;
+    for (var i=0;i<s.length;i++){ h = (h * 31 + s.charCodeAt(i)) | 0; }
+    return "b" + Math.abs(h).toString(36);
+  }
+  function addPastBookModal(u){
+    var t = todayKey();
+    confirmModal({
+      title: "지난 완독 추가",
+      body: '<div class="book-form">'
+        +   '<label class="flabel" for="bookTitle">책 제목</label>'
+        +   '<input class="input" id="bookTitle" maxlength="40" placeholder="예: 어린 왕자" enterkeyhint="done">'
+        +   '<label class="flabel" for="bookDate">완독 날짜</label>'
+        +   '<input class="input" type="date" id="bookDate" value="'+t+'" max="'+t+'" min="2000-01-01">'
+        +   '<p class="tiny-note">완독 1권으로 쳐서 🏡 가족 1마리 · 👑 황금 책갈피 +1 · ❤️ +'+REWARD.finish.hearts+' · +'+REWARD.finish.xp+' XP</p>'
+        + '</div>',
+      ok: "추가하기",
+      validate: function(){
+        var el = document.getElementById("bookTitle");
+        if (!el || !String(el.value || "").trim()){
+          toast("책 제목을 적어 주세요 📖");
+          if (el) el.focus();
+          return false;
+        }
+        return true;
+      }
+    }, function(){
+      var titleEl = document.getElementById("bookTitle");
+      var dateEl = document.getElementById("bookDate");
+      var title = String(titleEl ? titleEl.value : "").trim();
+      if (!title) return;
+      var date = (dateEl && /^\d{4}-\d{2}-\d{2}$/.test(dateEl.value)) ? dateEl.value : todayKey();
+      if (date > todayKey()) date = todayKey();
+      addPastBook(u, title, date);
+    });
+    setTimeout(function(){ var el = document.getElementById("bookTitle"); if (el) el.focus(); }, 60);
+  }
+  function addPastBook(u, title, date){
+    var us = state.users[u];
+    us.reading.history.push({ id: bookId(title, date), title: title, finishedAt: date, pages: 0, manual: true });
+    grant(u, REWARD.finish, "지난 완독 기록: " + title, pick(LINES.readDone), "📖");
+    openHistory(u);
+    toast("지난 완독 1권 추가! +"+REWARD.finish.xp+" XP · ❤️ +"+REWARD.finish.hearts+" · 👑 +1");
+  }
+  function openHistory(u){
+    var d = document.querySelector('details.history[data-hist="'+u+'"]');
+    if (d) d.open = true;
+  }
+  function delBook(u, id){
+    var us = state.users[u];
+    var idx = -1;
+    for (var i=0;i<us.reading.history.length;i++){
+      if (String(us.reading.history[i].id) === String(id)){ idx = i; break; }
+    }
+    if (idx < 0){ toast("그 기록을 찾지 못했어요"); return; }
+    var b = us.reading.history[idx];
+    confirmModal({
+      title: "완독 기록을 지울까요?",
+      body: "<b>"+esc(b.title)+"</b> ("+fmtShort(b.finishedAt)+") 기록을 지우고, 그때 받은 보상(+<b>"+REWARD.finish.xp+" XP · 하트 "+REWARD.finish.hearts+" · 황금 책갈피 1</b>)도 회수해요.",
+      ok: "지우기"
+    }, function(){
+      var now = state.users[u].reading.history;
+      var i2 = -1;
+      for (var i=0;i<now.length;i++){ if (String(now[i].id) === String(id)){ i2 = i; break; } }
+      if (i2 < 0){ toast("그 기록을 찾지 못했어요"); return; }
+      now.splice(i2, 1);
+      revoke(u, REWARD.finish);
+      openHistory(u);
+      toast("완독 기록을 지웠어요 · 보상도 함께 회수됐어요");
     });
   }
 
@@ -2310,10 +2426,40 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   }
 
   /* ========== 동작: 하루 목표 / 주간 목표 ========== */
+  function dailyInputEl(u){
+    return document.querySelector('input[data-role="daily-text"][data-u="'+u+'"]');
+  }
+  // 목표 '내용 저장'만 한다 — 완료 상태는 절대 건드리지 않는다(완료는 오직 daily-toggle 버튼으로만)
+  function saveDailyText(u){
+    var us = state.users[u];
+    var el = dailyInputEl(u);
+    var val = el ? el.value : String(us.daily.text || "");
+    var t = todayKey();
+    if (us.daily.date !== t){
+      us.daily = { date: t, text: val, done: false };
+    } else {
+      us.daily.text = val;
+    }
+    return String(us.daily.text || "").trim();
+  }
+  function refreshDailyMeta(u){
+    var meta = document.querySelector('[data-daily-meta="'+u+'"]');
+    if (meta) meta.innerHTML = dailyMeta(u);
+  }
+  function saveDaily(u){
+    var txt = saveDailyText(u);
+    save();
+    refreshDailyMeta(u);
+    toast(txt ? (state.users[u].daily.done ? "목표를 저장했어요 · 완료 상태는 그대로예요" : "목표를 저장했어요 · 아직 완료 전이에요 ✍️")
+              : "목표를 비웠어요");
+  }
   function toggleDaily(u){
+    var txt = saveDailyText(u);
     var d = state.users[u].daily;
-    if (d.date !== todayKey() || !String(d.text||"").trim()){
+    if (!txt){
       toast("오늘의 목표를 먼저 적어 주세요 ✍️");
+      var el = dailyInputEl(u);
+      if (el) el.focus();
       return;
     }
     if (!d.done){
@@ -2541,11 +2687,13 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     var okBtn = document.querySelector('#modal [data-modal="ok"]');
     okBtn.textContent = opts.ok || "확인";
     modalAction = cb || null;
+    modalValidate = opts.validate || null;
     document.getElementById("modal").hidden = false;
   }
   function closeModal(){
     document.getElementById("modal").hidden = true;
     modalAction = null;
+    modalValidate = null;
   }
   function xpText(n){
     n = Math.round(num(n, 0));
@@ -2579,6 +2727,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       + '<h4>🎁 실천하면 받는 보상</h4>'
       + '<table class="g-table"><tr><th>실천</th><th>XP</th><th>하트</th><th>아이템</th></tr>'+rewardRows+'</table>'
       + '<p class="g-note">독서 XP는 하루 3번(15 XP)까지. 체크를 취소하면 준 XP·하트·아이템은 다시 회수돼요.</p>'
+      + '<p class="g-note">하루 목표는 <b>저장</b>과 <b>완료 체크</b>가 따로예요. 적고 저장만 하면 <b>미완료</b>로 남고, 다 했을 때 <b>완료 체크</b> 버튼을 눌러야 보상이 들어와요.</p>'
       + '<h4>🎒 아이템</h4>'
       + '<table class="g-table"><tr><th>아이템</th><th>얻는 곳</th><th>쓰면</th></tr>'+itemRows+'</table>'
       + '<p class="g-note">보유 개수가 0이면 버튼이 잠겨요. 있을 때만 눌러서 쓸 수 있어요.</p>'
@@ -2588,6 +2737,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       + '<p>지윤 하트 + 재영 하트를 합친 숫자예요. 실천할 때마다 쌓여요.</p>'
       + '<h4>📚 독서 2주 주기</h4>'
       + '<p>첫 주기는 <b>2026-12-01 ~ 2026-12-13</b>. 그다음부터는 <b>월요일~일요일 2주(14일)</b> 단위로 새로 시작해요. 완독 기록은 따로 쌓이고, 처음엔 <b>0권</b>이에요.</p>'
+      + '<p class="g-note">예전에 읽은 책은 <b>➕ 지난 완독 추가</b> 버튼으로 제목·완독 날짜를 넣어 남길 수 있어요. 수기 추가도 완독 1권과 같은 보상(가족 1마리 · 황금 책갈피 +1 · 하트 +5 · '+REWARD.finish.xp+' XP)을 받고, 기록 옆 <b>×</b>로 지우면 보상도 함께 회수돼요.</p>'
       + '<h4>🎟️ 쿠폰 발행 기준</h4>'
       + '<table class="g-table"><tr><th>쿠폰</th><th>열리는 조건</th></tr>'
       + COUPON_DEFS.map(function(d){
@@ -2679,7 +2829,10 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     else if (act === "exercise-toggle") toggleExercise(u);
     else if (act === "timer-toggle") toggleTimer(u);
     else if (act === "timer-reset") resetTimer(u);
+    else if (act === "daily-save") saveDaily(u);
     else if (act === "daily-toggle") toggleDaily(u);
+    else if (act === "book-add") addPastBookModal(u);
+    else if (act === "book-del") delBook(u, btn.dataset.id);
     else if (act === "weekly-add") addWeekly(btn);
     else if (act === "weekly-toggle") toggleWeekly(btn.dataset.id);
     else if (act === "weekly-del") delWeekly(btn.dataset.id);
@@ -2716,6 +2869,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     var mb = e.target.closest("[data-modal]");
     if (mb){
       if (mb.dataset.modal === "ok"){
+        if (modalValidate && modalValidate() === false) return;
         var cb = modalAction;
         closeModal();
         if (cb) cb();
@@ -2751,6 +2905,17 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   });
 
   document.addEventListener("keydown", function(e){
+    if (e.key === "Enter" && e.target && e.target.dataset && e.target.dataset.role === "daily-text"){
+      e.preventDefault();
+      saveDaily(e.target.dataset.u);
+      return;
+    }
+    if (e.key === "Enter" && e.target && (e.target.id === "bookTitle" || e.target.id === "bookDate")){
+      e.preventDefault();
+      var okBtn = document.querySelector('#modal [data-modal="ok"]');
+      if (okBtn) okBtn.click();
+      return;
+    }
     if (e.key === "Enter" && e.target && e.target.dataset && e.target.dataset.role === "weekly-new"){
       e.preventDefault();
       var block = e.target.closest(".add-block");
