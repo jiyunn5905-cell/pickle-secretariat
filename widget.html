@@ -532,6 +532,7 @@
           else { load().catch(function(){}); return; }
         }
         render(); esTries = 0; setSync(true);
+        document.body.dataset.live = "sse";
       } catch(e){ load().catch(function(){}); }
     }
 
@@ -543,6 +544,7 @@
     es.onopen = function(){ esTries = 0; setSync(true); };
     es.onerror = function(){
       setSync(false);
+      document.body.dataset.live = "poll";
       esTries++;
       if (esTries > 8){ try { es.close(); } catch(e){} es = null; }
     };
