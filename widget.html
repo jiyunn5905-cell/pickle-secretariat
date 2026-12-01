@@ -20,9 +20,11 @@
 
     /* 모든 치수는 px 고정 (vh 단위 금지) */
     --hdr:22px;
-    --pad-x:11px;
-    --pad-y:9px;
+    --pad-x:12px;
+    --pad-y:10px;
     --gap:7px;
+    --row-h:21px;
+    --row-gap:6px;
     --f-lb:9.6px;
     --f-val:11px;
     --f-nm:12.5px;
@@ -41,10 +43,11 @@
     -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
     cursor:pointer;
   }
-  /* 4x2 위젯 카드: 높이 고정 196px — tall WebView(650~750px)에서도 늘어나지 않음 */
+  /* 4x2 위젯 카드: 높이 고정하지 않고 내용에 맞춰 약 147px로 감쌈
+     (tall WebView(650~750px)에서도 늘어나지 않게 auto) */
   .widget{
-    width:100%; max-width:420px; height:196px; min-height:196px; max-height:196px;
-    display:grid; grid-template-rows:var(--hdr) minmax(0,1fr);
+    width:100%; max-width:420px; height:auto;
+    display:grid; grid-template-rows:var(--hdr) auto;
     gap:var(--gap); overflow:hidden;
   }
 
@@ -82,14 +85,14 @@
   }
 
   /* ---------------- duo ---------------- */
-  .duo{display:grid; grid-template-columns:1fr 1fr; gap:var(--gap); min-height:0; height:100%;}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:var(--gap); align-items:stretch;}
   .cd{
-    min-width:0; min-height:0; height:100%; background:var(--card);
+    min-width:0; background:var(--card);
     border:1px solid var(--line); border-radius:12px;
     box-shadow:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.03);
     padding:var(--pad-y) var(--pad-x);
-    display:grid; grid-template-rows:auto minmax(0,1fr); gap:5px;
-    overflow:hidden;
+    display:grid; grid-template-rows:auto auto; gap:5px;
+    align-content:start; overflow:hidden;
   }
   .ch{display:flex; align-items:center; gap:5px; min-width:0; height:18px;}
   .av{
@@ -112,8 +115,8 @@
   }
   .tag.full{color:var(--ok); background:var(--ok-soft);}
 
-  .rows{display:grid; grid-template-rows:repeat(3,minmax(0,1fr)); min-height:0; overflow:hidden;}
-  .row{display:flex; align-items:center; gap:5px; min-width:0;}
+  .rows{display:grid; grid-template-rows:repeat(3,var(--row-h)); gap:var(--row-gap); overflow:hidden;}
+  .row{display:flex; align-items:center; gap:5px; min-width:0; height:var(--row-h);}
   .lb{
     flex:0 0 auto; width:29px; color:var(--ink3);
     font-size:var(--f-lb); font-weight:500; letter-spacing:-.2px; white-space:nowrap;
