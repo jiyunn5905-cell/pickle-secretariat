@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>추천템 모음 · 쿠팡 파트너스</title>
+  <meta name="description" content="이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다." />
+  <meta property="og:title" content="추천템 모음 ✨" />
+  <meta property="og:description" content="이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다." />
+  <meta name="theme-color" content="#faf7f2" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css" />
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-soft: #f3eee6;
+      --border: #e8e0d5;
+      --text: #1f1d1a;
+      --text-sub: #6b645c;
+      --text-muted: #9a9187;
+      --accent: #e0533c;
+      --accent-soft: #fdf0ed;
+      --accent-dark: #c43f2a;
+      --notice-bg: #fff6ea;
+      --notice-border: #f2d7b3;
+      --notice-text: #7a4c14;
+      --radius: 16px;
+      --shadow: 0 2px 12px rgba(31, 29, 26, 0.05);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 16px 64px;
+    }
+
+    /* 최상단 쿠팡 파트너스 경제적 이해관계(대가성) 문구 — 접힘 없이 즉시 노출 */
+    .disclosure-banner {
+      background: var(--notice-bg);
+      border: 1px solid var(--notice-border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      margin-bottom: 18px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--notice-text);
+      font-weight: 500;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    /* 헤더 */
+    .profile-header {
+      text-align: center;
+      padding: 6px 8px 18px;
+    }
+
+    .profile-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .profile-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .profile-bio {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+
+    /* 검색 & 카테고리 */
+    .controls {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(250, 247, 242, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 8px 0 10px;
+      margin-bottom: 6px;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0 36px 0 36px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.show { display: flex; }
+
+    .cat-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .cat-row::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .cat-chip.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #ffffff;
+    }
+
+    /* 품목 카드 리스트 */
+    .list-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 4px 2px 10px;
+    }
+
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .item-card:active {
+      transform: scale(0.985);
+    }
+
+    .item-card.is-hidden {
+      opacity: 0.55;
+      border-style: dashed;
+    }
+
+    .item-thumb {
+      width: 72px;
+      height: 72px;
+      flex: 0 0 72px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .item-body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .item-cat {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .item-hidden-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .item-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: keep-all;
+    }
+
+    .item-note {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin: 3px 0 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: keep-all;
+    }
+
+    .item-arrow {
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      padding: 7px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    /* 빈 상태 / 로딩 */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-sub);
+      font-size: 14px;
+    }
+
+    .empty-state .emoji {
+      font-size: 30px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* 하단 푸터 */
+    .footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .admin-toggle-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* 관리자 패널 */
+    .admin-panel {
+      display: none;
+      background: var(--surface);
+      border: 1.5px solid var(--text);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .admin-panel.open { display: block; }
+
+    .admin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .admin-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .admin-close {
+      border: none;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .admin-tip {
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .copy-btn {
+      flex: 0 0 auto;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .admin-section-divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    .item-admin-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mini-btn.danger {
+      color: #c43f2a;
+      border-color: #f0c5be;
+      background: #fdf4f2;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(31, 29, 26, 0.92);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 핀 입력 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+    }
+    .modal-box h3 { margin: 0 0 6px; font-size: 17px; font-weight: 800; }
+    .modal-box p { margin: 0 0 12px; font-size: 13px; color: var(--text-sub); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 쿠팡 파트너스 규정: 링크 모음 페이지 최상단에 경제적 이해관계 문구 상시 표시 -->
+    <div class="disclosure-banner" id="disclosureBanner">
+      이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+    </div>
+
+    <header class="profile-header">
+      <div class="profile-badge">COUPANG PARTNERS</div>
+      <h1 class="profile-title" id="pageTitle">추천템 모음 ✨</h1>
+      <p class="profile-bio" id="pageBio">직접 써보고 만족한 아이템만 차곡차곡 모았어요</p>
+    </header>
+
+    <!-- 관리자 모드 패널 -->
+    <section class="admin-panel" id="adminPanel" aria-label="품목 관리">
+      <div class="admin-head">
+        <h2>🛠️ 품목 추가 · 관리</h2>
+        <button class="admin-close" type="button" id="closeAdminBtn">닫기</button>
+      </div>
+
+      <div class="admin-tip">
+        <span>인스타 프로필 본문에도 대가성 문구를 꼭 함께 적어 주세요!</span>
+        <button class="copy-btn" type="button" id="copyDisclosureBtn">문구 복사</button>
+      </div>
+
+      <form class="form-grid" id="itemForm">
+        <input type="hidden" id="editItemId" value="" />
+        <div class="field">
+          <label for="fTitle">품목명 *</label>
+          <input id="fTitle" type="text" placeholder="예: 엔젤쿡 스탠드형 서큘레이터" required />
+        </div>
+        <div class="field">
+          <label for="fUrl">쿠팡 파트너스 링크 *</label>
+          <input id="fUrl" type="url" placeholder="https://link.coupang.com/a/..." required />
+        </div>
+        <div class="field">
+          <label for="fCat">카테고리</label>
+          <select id="fCat">
+            <option value="리빙·주방">리빙·주방</option>
+            <option value="뷰티·헤어">뷰티·헤어</option>
+            <option value="푸드">푸드</option>
+            <option value="패션·잡화">패션·잡화</option>
+            <option value="육아·기타">육아·기타</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fNote">한줄 추천 메모 (선택)</label>
+          <input id="fNote" type="text" placeholder="예: 가성비 최고! 요즘 매일 쓰는 템이에요" />
+        </div>
+        <div class="field">
+          <label for="fImg">썸네일 이미지 주소 (선택)</label>
+          <input id="fImg" type="url" placeholder="비워두면 깔끔한 기본 아이콘으로 표시돼요" />
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" type="submit" id="saveItemBtn">품목 추가하기</button>
+          <button class="btn-secondary" type="button" id="cancelEditBtn" style="display:none;">취소</button>
+        </div>
+      </form>
+
+      <hr class="admin-section-divider" />
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="fPageTitle">페이지 제목 설정</label>
+          <input id="fPageTitle" type="text" />
+        </div>
+        <div class="field">
+          <label for="fPageBio">한줄 소개 설정</label>
+          <input id="fPageBio" type="text" />
+        </div>
+        <div class="btn-row">
+          <button class="btn-secondary" type="button" id="saveMetaBtn" style="flex:1;">제목·소개 저장</button>
+          <button class="btn-secondary" type="button" id="logoutAdminBtn">잠금</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="searchInput" placeholder="찾으시는 상품명이나 키워드를 입력해 보세요" autocomplete="off" />
+        <button class="search-clear" type="button" id="searchClear" aria-label="검색어 지우기">✕</button>
+      </div>
+      <div class="cat-row" id="catRow"></div>
+    </div>
+
+    <div class="list-meta">
+      <span id="countLabel">불러오는 중…</span>
+      <span id="syncLabel"></span>
+    </div>
+
+    <main class="items-list" id="itemsList"></main>
+
+    <footer class="footer">
+      <span>쿠팡 파트너스 활동으로 일정액의 수수료를 제공받을 수 있습니다.</span>
+      <button class="admin-toggle-btn" type="button" id="openAdminBtn">품목 관리 (작성자용)</button>
+    </footer>
+  </div>
+
+  <!-- 관리자 잠금 해제 모달 -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-box">
+      <h3>🔒 작성자 확인</h3>
+      <p>품목을 추가·수정하려면 관리 암호를 입력해 주세요.</p>
+      <div class="form-grid">
+        <div class="field">
+          <input id="pinInput" type="password" placeholder="관리 암호 입력" autocomplete="current-password" />
+        </div>
+        <div class="btn-row">
+          <button class="btn-secondary" type="button" id="pinCancelBtn">취소</button>
+          <button class="btn-primary" type="button" id="pinConfirmBtn">확인</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const DB_URL = "https://jyjy-5703d-default-rtdb.firebaseio.com/picks.json";
+      const DISCLOSURE_TEXT = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+      // 기본 관리 암호 SHA-256 ("maxi2026")
+      const DEFAULT_PIN_HASH = "8bef778f1cfe013c6939266834322182f2740113b8e678869e9b842db322a14b";
+      const ADMIN_STORAGE_KEY = "maxi_picks_admin_unlocked_v1";
+
+      const CAT_ICONS = {
+        "리빙·주방": "🏡",
+        "뷰티·헤어": "💄",
+        "푸드": "🍽️",
+        "패션·잡화": "👜",
+        "육아·기타": "🧸"
+      };
+
+      let state = {
+        meta: {
+          title: "추천템 모음 ✨",
+          bio: "직접 써보고 만족한 아이템만 차곡차곡 모았어요"
+        },
+        items: []
+      };
+
+      let activeCat = "전체";
+      let searchQuery = "";
+      let isAdmin = false;
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      async function sha256(str) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      function normalizeUrl(url) {
+        const u = (url || "").trim();
+        if (!u) return "";
+        if (/^https?:\/\//i.test(u)) return u;
+        return "https://" + u;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      async function loadData() {
+        try {
+          const res = await fetch(DB_URL + "?t=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (data && typeof data === "object") {
+            if (data.meta) {
+              state.meta.title = data.meta.title || state.meta.title;
+              state.meta.bio = data.meta.bio || state.meta.bio;
+            }
+            if (Array.isArray(data.items)) {
+              state.items = data.items;
+            } else if (data.items && typeof data.items === "object") {
+              state.items = Object.values(data.items);
+            }
+          }
+          renderAll();
+        } catch (err) {
+          $("countLabel").textContent = "목록을 불러오지 못했어요. 새로고침해 주세요.";
+        }
+      }
+
+      async function saveData(toastMsg) {
+        $("syncLabel").textContent = "저장 중…";
+        try {
+          const payload = {
+            meta: state.meta,
+            items: state.items,
+            updatedAt: new Date().toISOString()
+          };
+          const res = await fetch(DB_URL, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          $("syncLabel").textContent = "저장됨";
+          renderAll();
+          if (toastMsg) showToast(toastMsg);
+        } catch (err) {
+          $("syncLabel").textContent = "저장 실패";
+          showToast("저장에 실패했어요. 네트워크를 확인해 주세요.");
+        }
+      }
+
+      function renderMeta() {
+        $("pageTitle").textContent = state.meta.title;
+        $("pageBio").textContent = state.meta.bio;
+        $("fPageTitle").value = state.meta.title;
+        $("fPageBio").value = state.meta.bio;
+        document.title = state.meta.title + " · 쿠팡 파트너스";
+      }
+
+      function renderCategories() {
+        const visibleItems = isAdmin ? state.items : state.items.filter((it) => !it.hidden);
+        const cats = ["전체"];
+        const order = ["리빙·주방", "뷰티·헤어", "푸드", "패션·잡화", "육아·기타"];
+        order.forEach((c) => {
+          if (visibleItems.some((it) => it.cat === c)) cats.push(c);
+        });
+        visibleItems.forEach((it) => {
+          if (it.cat && !cats.includes(it.cat)) cats.push(it.cat);
+        });
+
+        if (!cats.includes(activeCat)) activeCat = "전체";
+
+        $("catRow").innerHTML = cats.map((c) => (
+          `<button type="button" class="cat-chip ${c === activeCat ? "active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+        )).join("");
+
+        $("catRow").querySelectorAll(".cat-chip").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeCat = btn.dataset.cat;
+            renderCategories();
+            renderItems();
+          });
+        });
+      }
+
+      function renderItems() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = state.items.filter((it) => {
+          if (!isAdmin && it.hidden) return false;
+          if (activeCat !== "전체" && it.cat !== activeCat) return false;
+          if (q) {
+            const hay = ((it.title || "") + " " + (it.note || "") + " " + (it.cat || "")).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        $("countLabel").textContent = `총 ${filtered.length}개 추천템`;
+
+        if (filtered.length === 0) {
+          $("itemsList").innerHTML = `
+            <div class="empty-state">
+              <span class="emoji">${state.items.length === 0 ? "🛍️" : "🔎"}</span>
+              ${state.items.length === 0
+                ? "아직 등록된 추천템이 없어요.<br/>아래 <strong>품목 관리</strong>에서 첫 번째 쿠팡 링크를 추가해 보세요!"
+                : "조건에 맞는 상품이 없어요."}
+            </div>`;
+          return;
+        }
+
+        $("itemsList").innerHTML = filtered.map((it) => {
+          const idx = state.items.findIndex((x) => x.id === it.id);
+          const icon = CAT_ICONS[it.cat] || "🛒";
+          const thumbHtml = it.img
+            ? `<img src="${escapeHtml(it.img)}" alt="${escapeHtml(it.title)}" loading="lazy" onerror="this.parentNode.textContent='${icon}'" />`
+            : icon;
+
+          const adminControls = isAdmin ? `
+            <div class="item-admin-bar">
+              <button type="button" class="mini-btn" data-act="up" data-id="${escapeHtml(it.id)}" ${idx === 0 ? "disabled" : ""}>▲ 위로</button>
+              <button type="button" class="mini-btn" data-act="down" data-id="${escapeHtml(it.id)}" ${idx === state.items.length - 1 ? "disabled" : ""}>▼ 아래로</button>
+              <button type="button" class="mini-btn" data-act="edit" data-id="${escapeHtml(it.id)}">수정</button>
+              <button type="button" class="mini-btn" data-act="toggle" data-id="${escapeHtml(it.id)}">${it.hidden ? "공개하기" : "숨기기"}</button>
+              <button type="button" class="mini-btn danger" data-act="del" data-id="${escapeHtml(it.id)}">삭제</button>
+            </div>` : "";
+
+          return `
+            <div>
+              <a class="item-card ${it.hidden ? "is-hidden" : ""}" href="${escapeHtml(normalizeUrl(it.url))}" target="_blank" rel="noopener noreferrer">
+                <div class="item-thumb">${thumbHtml}</div>
+                <div class="item-body">
+                  <div class="item-top">
+                    <span class="item-cat">${escapeHtml(it.cat || "추천템")}</span>
+                    ${it.hidden ? '<span class="item-hidden-tag">비공개</span>' : ""}
+                  </div>
+                  <h3 class="item-title">${escapeHtml(it.title)}</h3>
+                  ${it.note ? `<p class="item-note">${escapeHtml(it.note)}</p>` : ""}
+                </div>
+                <span class="item-arrow">보러가기 ↗</span>
+              </a>
+              ${adminControls}
+            </div>`;
+        }).join("");
+
+        if (isAdmin) {
+          $("itemsList").querySelectorAll("[data-act]").forEach((btn) => {
+            btn.addEventListener("click", () => handleItemAction(btn.dataset.act, btn.dataset.id));
+          });
+        }
+      }
+
+      function renderAll() {
+        renderMeta();
+        renderCategories();
+        renderItems();
+        $("adminPanel").classList.toggle("open", isAdmin);
+        $("openAdminBtn").style.display = isAdmin ? "none" : "inline-block";
+      }
+
+      function handleItemAction(act, id) {
+        const idx = state.items.findIndex((x) => x.id === id);
+        if (idx === -1) return;
+
+        if (act === "up" && idx > 0) {
+          const tmp = state.items[idx - 1];
+          state.items[idx - 1] = state.items[idx];
+          state.items[idx] = tmp;
+          saveData("순서를 위로 옮겼어요");
+        } else if (act === "down" && idx < state.items.length - 1) {
+          const tmp = state.items[idx + 1];
+          state.items[idx + 1] = state.items[idx];
+          state.items[idx] = tmp;
+          saveData("순서를 아래로 옮겼어요");
+        } else if (act === "toggle") {
+          state.items[idx].hidden = !state.items[idx].hidden;
+          saveData(state.items[idx].hidden ? "숨김 처리했어요" : "다시 공개했어요");
+        } else if (act === "del") {
+          if (!confirm(`"${state.items[idx].title}" 항목을 삭제할까요?`)) return;
+          state.items.splice(idx, 1);
+          saveData("삭제했어요");
+        } else if (act === "edit") {
+          const it = state.items[idx];
+          $("editItemId").value = it.id;
+          $("fTitle").value = it.title || "";
+          $("fUrl").value = it.url || "";
+          $("fCat").value = it.cat || "리빙·주방";
+          $("fNote").value = it.note || "";
+          $("fImg").value = it.img || "";
+          $("saveItemBtn").textContent = "수정 내용 저장";
+          $("cancelEditBtn").style.display = "inline-block";
+          $("adminPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function resetForm() {
+        $("editItemId").value = "";
+        $("itemForm").reset();
+        $("saveItemBtn").textContent = "품목 추가하기";
+        $("cancelEditBtn").style.display = "none";
+      }
+
+      $("itemForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = $("fTitle").value.trim();
+        const url = normalizeUrl($("fUrl").value);
+        const cat = $("fCat").value;
+        const note = $("fNote").value.trim();
+        const img = normalizeUrl($("fImg").value);
+        if (!title || !url) return;
+
+        const editId = $("editItemId").value;
+        if (editId) {
+          const idx = state.items.findIndex((x) => x.id === editId);
+          if (idx !== -1) {
+            state.items[idx] = { ...state.items[idx], title, url, cat, note, img };
+          }
+          resetForm();
+          saveData("품목을 수정했어요");
+        } else {
+          const newItem = {
+            id: "p_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            title,
+            url,
+            cat,
+            note,
+            img,
+            hidden: false,
+            createdAt: new Date().toISOString()
+          };
+          state.items.unshift(newItem);
+          resetForm();
+          saveData("새 품목을 추가했어요");
+        }
+      });
+
+      $("cancelEditBtn").addEventListener("click", resetForm);
+
+      $("saveMetaBtn").addEventListener("click", () => {
+        state.meta.title = $("fPageTitle").value.trim() || "추천템 모음 ✨";
+        state.meta.bio = $("fPageBio").value.trim();
+        saveData("제목과 소개를 저장했어요");
+      });
+
+      $("copyDisclosureBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(DISCLOSURE_TEXT);
+          showToast("대가성 문구를 복사했어요");
+        } catch {
+          showToast("문구를 길게 눌러 복사해 주세요");
+        }
+      });
+
+      $("searchInput").addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        $("searchClear").classList.toggle("show", searchQuery.length > 0);
+        renderItems();
+      });
+
+      $("searchClear").addEventListener("click", () => {
+        searchQuery = "";
+        $("searchInput").value = "";
+        $("searchClear").classList.remove("show");
+        renderItems();
+      });
+
+      function openAdminIfUnlocked() {
+        if (localStorage.getItem(ADMIN_STORAGE_KEY) === "1") {
+          isAdmin = true;
+          renderAll();
+        } else {
+          $("pinModal").classList.add("open");
+          $("pinInput").value = "";
+          setTimeout(() => $("pinInput").focus(), 50);
+        }
+      }
+
+      $("openAdminBtn").addEventListener("click", openAdminIfUnlocked);
+      $("closeAdminBtn").addEventListener("click", () => {
+        isAdmin = false;
+        renderAll();
+      });
+      $("logoutAdminBtn").addEventListener("click", () => {
+        localStorage.removeItem(ADMIN_STORAGE_KEY);
+        isAdmin = false;
+        renderAll();
+        showToast("관리 모드를 잠갔어요");
+      });
+
+      $("pinCancelBtn").addEventListener("click", () => {
+        $("pinModal").classList.remove("open");
+      });
+
+      async function tryUnlock() {
+        const val = $("pinInput").value.trim();
+        if (!val) return;
+        const hash = await sha256(val);
+        if (hash === DEFAULT_PIN_HASH) {
+          localStorage.setItem(ADMIN_STORAGE_KEY, "1");
+          $("pinModal").classList.remove("open");
+          isAdmin = true;
+          renderAll();
+          showToast("관리 모드가 열렸어요");
+        } else {
+          showToast("암호가 맞지 않아요");
+          $("pinInput").select();
+        }
+      }
+
+      $("pinConfirmBtn").addEventListener("click", tryUnlock);
+      $("pinInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          tryUnlock();
+        }
+      });
+
+      // 초기 로드
+      if (new URLSearchParams(location.search).get("admin") === "1" && localStorage.getItem(ADMIN_STORAGE_KEY) === "1") {
+        isAdmin = true;
+      }
+      loadData();
+    })();
+  </script>
+</body>
+</html>
