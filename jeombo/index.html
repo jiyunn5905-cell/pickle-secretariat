@@ -758,6 +758,13 @@
         </div>
         <div id="pdfDetailBoxes"></div>
       </div>
+
+      <div class="card" style="margin-top:14px; border-top:4px solid var(--primary-dark);">
+        <div class="card-title">
+          <span>❓ 판독 중 확인·역질문 필요 항목</span>
+        </div>
+        <div id="pdfCheckList"></div>
+      </div>
     </div>
   </section>
 </div>
@@ -1344,23 +1351,32 @@ ${fixList}
     const awards = Object.values(awardByYear).sort((a, b) => b.score - a.score).slice(0, 2);
     const awardScore = awards.reduce((s, a) => s + a.score, 0);
 
-    // 4. 직무연수 (7. 연수이수) — 줄바꿈 대응: 날짜 쌍 앞뒤 문맥에서 직무연수 및 누계시간 추출
+    // 4. 직무연수 (7. 연수이수) — NEIS 표는 시작일·종료일·연도별누계가 서로 다른 줄에 찍히므로
+    //    '독립된 시작일'마다 행을 끊고, 그 행 안의 연도별연수시간누계(괄호 밖 X시간 Y분) 최대값을 그 학년도 총연수시간으로 본다.
+    //    (학년도는 3월~다음해 2월이라 1~2월 시작은 전 학년도로 귀속)
     const trText = (sections.training || []).join(' ').replace(/\s+/g, ' ');
     const trainingByYear = {};
-    const trDateRe = /(\d{4})\.(\d{2})\.(\d{2})\s*~\s*(\d{4})\.(\d{2})\.(\d{2})/g;
-    let tm;
-    while ((tm = trDateRe.exec(trText)) !== null) {
-      let ay = Number(tm[1]);
-      if (Number(tm[2]) <= 2) ay -= 1; // 1~2월은 전 학년도
-      const ctx = trText.slice(Math.max(0, tm.index - 140), Math.min(trText.length, tm.index + 220));
-      if (/기타\s*연수|자격\s*연수/.test(ctx) && !/직무\s*연수/.test(ctx)) continue;
-      const ctxNoParen = ctx.replace(/\([^)]*\)/g, ' ');
-      const hm = ctxNoParen.match(/(\d+)\s*시간\s*(\d+)\s*분/);
-      if (hm) {
-        const mins = Number(hm[1]) * 60 + Number(hm[2]);
-        if (!trainingByYear[ay] || mins > trainingByYear[ay].mins) {
-          trainingByYear[ay] = { year: ay, mins, label: `${hm[1]}시간 ${hm[2]}분` };
-        }
+    const trainingSpecialByYear = {};
+    const trStarts = [];
+    const trScanRe = /(\d{4})\.(\d{2})\.(\d{2})/g;
+    let ts;
+    while ((ts = trScanRe.exec(trText)) !== null) {
+      const before = ts.index > 0 ? trText.charAt(ts.index - 1) : '';
+      if (before === '~' || /[0-9]/.test(before)) continue; // 종료일(~)이거나 더 긴 숫자열의 일부
+      trStarts.push({ at: ts.index, end: ts.index + ts[0].length, year: Number(ts[1]), month: Number(ts[2]) });
+    }
+    for (let i = 0; i < trStarts.length; i++) {
+      const cur = trStarts[i];
+      const next = trStarts[i + 1];
+      let ay = cur.year;
+      if (cur.month <= 2) ay -= 1; // 1~2월은 전 학년도
+      const row = trText.slice(cur.end, next ? next.at : trText.length).replace(/\([^)]*\)/g, ' ');
+      if (/(?:^|\s)(?:자격|기타)(?=\s|$)/.test(row)) trainingSpecialByYear[ay] = true; // 연수구분이 자격·기타인 행이 있는 학년도(확인 카드용)
+      const hm = row.match(/(\d+)\s*시간(?:\s*(\d+)\s*분)?/);
+      if (!hm) continue;
+      const mins = Number(hm[1]) * 60 + (hm[2] ? Number(hm[2]) : 0);
+      if (!trainingByYear[ay] || mins > trainingByYear[ay].mins) {
+        trainingByYear[ay] = { year: ay, mins, label: `${hm[1]}시간 ${hm[2] ? Number(hm[2]) : 0}분` };
       }
     }
     const validTrainingYears = Object.values(trainingByYear)
@@ -1369,17 +1385,38 @@ ${fixList}
     const trainingYearsCount = Math.min(5, validTrainingYears.length);
     const trainingScore = trainingYearsCount * 0.5;
 
-    // 5. 연구·시범학교 (12. 가산점) — 줄바꿈 대응
+    // 5. 연구·시범학교 (12. 가산점) — 시작일('2024.03.01 ~')과 종료일, 항목명이 서로 다른 줄에 찍히므로
+    //    날짜 쌍마다 항목명과의 거리를 재어 가장 가까운 쌍을 그 연구·시범학교 실적으로 본다.
     const bonusText = (sections.bonus || []).join(' ').replace(/\s+/g, ' ');
     const resSchools = [];
-    const resRe = /연구[・·]시범학교[^0-9]{0,30}(\d{4}\.\d{2}\.\d{2})\s*~\s*(\d{4}\.\d{2}\.\d{2})(.{0,60})/g;
-    let rm;
-    while ((rm = resRe.exec(bonusText)) !== null) {
-      const s = rm[1].replace(/\./g, '-');
-      const e = rm[2].replace(/\./g, '-');
-      const mos = monthsBetween(s, e);
-      const isEdu = /교육부/.test(rm[3]);
-      resSchools.push({ start: s, end: e, months: mos, rate: isEdu ? 0.03 : 0.02, type: isEdu ? '교육부' : '도지정' });
+    const bonusPairs = [];
+    const bpRe = /(\d{4})\.(\d{2})\.(\d{2})\s*~/g;
+    let bp;
+    while ((bp = bpRe.exec(bonusText)) !== null) {
+      const tailStr = bonusText.slice(bp.index + bp[0].length, bp.index + bp[0].length + 160);
+      const em = tailStr.match(/(\d{4})\.(\d{2})\.(\d{2})/);
+      if (!em) continue;
+      bonusPairs.push({
+        s: bp.index,
+        ep: bp.index + bp[0].length + em.index + em[0].length,
+        start: `${bp[1]}-${bp[2]}-${bp[3]}`,
+        end: `${em[1]}-${em[2]}-${em[3]}`
+      });
+    }
+    const resLabelRe = /연구[\u30FB\u00B7\u318D]\s*시범학교/g;
+    let rl;
+    while ((rl = resLabelRe.exec(bonusText)) !== null) {
+      let best = null;
+      for (const p of bonusPairs) {
+        const d = (p.s <= rl.index && rl.index <= p.ep) ? 0 : Math.min(Math.abs(rl.index - p.s), Math.abs(rl.index - p.ep));
+        if (!best || d < best.d) best = { d, pair: p };
+      }
+      if (!best) continue;
+      const pr = best.pair;
+      if (resSchools.some(r => r.start === pr.start && r.end === pr.end)) continue;
+      const win = bonusText.slice(Math.max(0, pr.s - 70), Math.min(bonusText.length, pr.ep + 70));
+      const isEdu = /교육부/.test(win);
+      resSchools.push({ start: pr.start, end: pr.end, months: monthsBetween(pr.start, pr.end), rate: isEdu ? 0.03 : 0.02, type: isEdu ? '교육부' : '도지정' });
     }
 
     // 6. 보충기재 (17. 보충기재)
@@ -1483,6 +1520,7 @@ ${fixList}
       outLeaveIn5Yr, outNetMonths, outCareerScore,
       inHomeroomMos, inSubjMos, inSpecMos, inResMos, inActivityScore,
       awards, awardScore, degree, degreeLabel, validTrainingYears, trainingYearsCount, trainingScore, bonusScore,
+      trainingByYear, trainingSpecialByYear,
       mergedLeaves, suppItems, resSchools,
       inTotal: inCareerScore + inActivityScore + bonusScore,
       outTotal: outCareerScore + inActivityScore + bonusScore
@@ -1517,18 +1555,31 @@ ${fixList}
           • <strong>당겨쓰기:</strong> <span style="color:var(--ok);">타 학교 포함 이전 경력 당겨쓰기 가능</span>
         </div>`;
 
+      // 휴직 구간 사이 공백: 75~105일이면 복직·출산휴가(90일) 추정, 그 밖의 10일 이상 공백은 확인 필요
+      const gaps = [];
+      for (let i = 0; i < res.mergedLeaves.length - 1; i++) {
+        const a = res.mergedLeaves[i];
+        const b = res.mergedLeaves[i + 1];
+        const gapDays = Math.round((new Date(b.start) - new Date(a.end)) / 86400000) - 1;
+        if (gapDays <= 3) continue; // 연장으로 이어진 휴직
+        gaps.push({
+          idx: i,
+          days: gapDays,
+          start: new Date(new Date(a.end).getTime() + 86400000).toISOString().slice(0, 10),
+          end: new Date(new Date(b.start).getTime() - 86400000).toISOString().slice(0, 10),
+          isMaternity: gapDays >= 75 && gapDays <= 105,
+          needsCheck: gapDays >= 10
+        });
+      }
       const leaveParts = [];
       for (let i = 0; i < res.mergedLeaves.length; i++) {
         const lv = res.mergedLeaves[i];
         leaveParts.push(`• <strong>구간 ${i+1} (${lv.kind}, ${lv.start}~${lv.end}, ${lv.days}일):</strong> ${lv.isUnder1Yr ? '<span style="color:var(--ok);font-weight:700;">1년 미만 → 근무연한 포함(만기↑), 점수 0</span>' : '<span style="color:var(--red-circle);font-weight:700;">1년 이상 → 근무연한·점수 제외</span>'}`);
-        const nextLv = res.mergedLeaves[i + 1];
-        if (nextLv) {
-          const gapDays = Math.round((new Date(nextLv.start) - new Date(lv.end)) / 86400000) - 1;
-          if (gapDays >= 75 && gapDays <= 105) {
-            const gStart = new Date(new Date(lv.end).getTime() + 86400000).toISOString().slice(0, 10);
-            const gEnd = new Date(new Date(nextLv.start).getTime() - 86400000).toISOString().slice(0, 10);
-            leaveParts.push(`• <span style="color:var(--primary-dark);"><strong>↳ 사이 복직·출산휴가 추정 (${gStart}~${gEnd}, ${gapDays}일):</strong> 출산휴가(90일) 및 복직 기간은 <strong>정상 근무경력(산입)</strong>으로 인정되며, 앞뒤 육아휴직과 분리해 계산합니다.</span>`);
-          }
+        const g = gaps.find(x => x.idx === i);
+        if (g && g.isMaternity) {
+          leaveParts.push(`• <span style="color:var(--primary-dark);"><strong>↳ 사이 복직·출산휴가 추정 (${g.start}~${g.end}, ${g.days}일):</strong> 출산휴가(90일) 및 복직 기간은 <strong>정상 근무경력(산입)</strong>으로 인정되며, 앞뒤 육아휴직과 분리해 계산합니다.</span>`);
+        } else if (g && g.needsCheck) {
+          leaveParts.push(`• <span style="color:var(--primary-dark);"><strong>↳ 휴직 사이 공백 (${g.start}~${g.end}, ${g.days}일):</strong> 실제 복직 근무 기간인지, 다른 휴직·연가였는지 인사기록카드로 확인이 필요합니다.</span>`);
         }
       }
       const leaveHtml = leaveParts.length ? leaveParts.join('<br>') : '• 최근 경력에서 휴직 이력이 발견되지 않았습니다.';
@@ -1540,6 +1591,30 @@ ${fixList}
           • <strong>학위:</strong> ${res.degreeLabel} / <strong>포상:</strong> ${res.awards.map(a => `${a.date} ${a.name}(${a.score})`).join(', ') || '없음'}<br>
           • <strong>담임:</strong> ${fmtYM(res.inHomeroomMos)} · <strong>특수통합:</strong> ${fmtYM(res.inSpecMos)} · <strong>교과전담/교무행정:</strong> ${fmtYM(res.inSubjMos)} · <strong>연구시범학교:</strong> ${fmtYM(res.inResMos)}
         </div>`;
+
+      // 확인·역질문 필요 항목
+      const questions = [];
+      gaps.forEach(g => {
+        if (g.isMaternity || g.needsCheck) {
+          questions.push(`<strong>${g.start}~${g.end} 공백(${g.days}일)</strong>은(는) 출산휴가(90일) 또는 실제 복직 근무가 맞나요? (출산휴가·복직이면 <strong>경력 산입</strong>, 앞뒤 육아휴직은 별도 구간으로 계산됩니다.)`);
+        }
+      });
+      const trInfo = res.trainingByYear || {};
+      Object.keys(trInfo).map(Number).sort((a, b) => b - a).forEach(y => {
+        if (y < res.yr - 5 || y > res.yr - 1) return;
+        const info = trInfo[y];
+        const hasSpecial = !!(res.trainingSpecialByYear && res.trainingSpecialByYear[y]);
+        const nearLine = info.mins >= 3300 && info.mins <= 3900;
+        if (hasSpecial || nearLine) {
+          questions.push(`<strong>${y}학년도 연수</strong>에 ${hasSpecial ? '자격·기타연수가 포함돼 있어 ' : ''}직무연수만으로 60시간 이상인지 확인이 필요합니다. (추출 누계 ${info.label})`);
+        }
+      });
+      if (res.inTotalMonthsRaw >= 60 && res.inLeaveExcluded > 0) {
+        questions.push(`현임교에 휴직이 있어 <strong>현임교 내 이전 기간 당겨쓰기 가능 여부</strong>를 인사기록카드로 최종 확인하세요. (현임교 총 ${fmtYM(res.inTotalMonthsRaw)} 중 휴직 ${fmtYM(res.inLeaveExcluded)} 제외)`);
+      }
+      document.getElementById('pdfCheckList').innerHTML = questions.length
+        ? `<div class="callout" style="margin-top:0;"><strong>아래 항목은 자동 판독만으로 확정하기 어려워 확인이 필요합니다</strong>${questions.map((q, i) => `${i + 1}. ${q}`).join('<br>')}</div>`
+        : `<div class="callout ok" style="margin-top:0;"><strong>특이사항 없이 깔끔하게 판독되었습니다 ✅</strong>확인이 필요한 공백 · 연수 혼재 · 당겨쓰기 조건이 발견되지 않았습니다.</div>`;
     } catch (err) {
       pdfStatus.innerHTML = `<span style="color:var(--red-circle);">⚠️ PDF를 읽는 중 오류가 발생했습니다: ${err.message}</span>`;
     }
