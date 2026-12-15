@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>청주 초등 전보 길잡이</title>
+<style>
+  :root {
+    --bg: #f6f5f0;
+    --surface: #ffffff;
+    --surface-2: #efede6;
+    --surface-hover: #faf9f5;
+    --border: #e0ddd3;
+    --text: #1b2430;
+    --text-2: #525d6c;
+    --text-3: #838e9c;
+    --primary: #1e3a5f;
+    --primary-soft: #e8eff7;
+    --primary-text: #162c49;
+    --accent-hl: #fef08a;
+    --red-circle: #dc2626;
+    --red-soft: #fee2e2;
+    --blue-mark: #2563eb;
+    --blue-soft: #dbeafe;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --warn: #b45309;
+    --warn-soft: #fef3c7;
+    --shadow: 0 2px 10px rgba(27, 36, 48, 0.05);
+    --shadow-lg: 0 10px 28px rgba(27, 36, 48, 0.12);
+    --radius: 14px;
+    --radius-sm: 9px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161c;
+      --surface: #1a2029;
+      --surface-2: #232b36;
+      --surface-hover: #27303c;
+      --border: #2f3947;
+      --text: #eef2f6;
+      --text-2: #a9b4c2;
+      --text-3: #768291;
+      --primary: #5b8fd9;
+      --primary-soft: #1f2d42;
+      --primary-text: #93bbf3;
+      --accent-hl: #715e08;
+      --red-circle: #f87171;
+      --red-soft: #451a1a;
+      --blue-mark: #60a5fa;
+      --blue-soft: #1e3252;
+      --ok: #4ade80;
+      --ok-soft: #163322;
+      --warn: #fbbf24;
+      --warn-soft: #3d2c0b;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+  .app-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px 16px calc(36px + env(safe-area-inset-bottom));
+  }
+
+  .hero {
+    background: linear-gradient(135deg, var(--primary) 0%, #2a4d7a 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -30px; top: -30px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+    pointer-events: none;
+  }
+  .hero-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.16);
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+  }
+  .hero h1 { margin: 8px 0 4px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+  .hero p { margin: 0; font-size: 13.5px; opacity: 0.92; }
+
+  .tabs-wrap {
+    display: flex; gap: 6px;
+    overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-2);
+    padding: 10px 14px; border-radius: 12px;
+    font-size: 13.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .tab-btn:hover { background: var(--surface-hover); }
+  .tab-btn.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(30, 58, 95, 0.22);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 820px) {
+    .grid-2 { grid-template-columns: 1.05fr 0.95fr; }
+    .grid-2.equal { grid-template-columns: 1fr 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .card + .card { margin-top: 14px; }
+  .grid-2 > .card + .card { margin-top: 0; }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 16px; font-weight: 800; letter-spacing: -0.02em;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .card-sub { font-size: 13px; color: var(--text-2); margin: -6px 0 12px; }
+
+  .table-scroll {
+    overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  }
+  table.clean {
+    width: 100%; border-collapse: collapse; font-size: 13px; min-width: 480px;
+  }
+  table.clean th, table.clean td {
+    padding: 10px 11px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    text-align: left; vertical-align: top;
+  }
+  table.clean th:last-child, table.clean td:last-child { border-right: none; }
+  table.clean tr:last-child td { border-bottom: none; }
+  table.clean th { background: var(--surface-2); font-weight: 700; color: var(--text); }
+
+  .common-grid {
+    display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px;
+  }
+  @media (min-width: 640px) {
+    .common-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .common-box {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+  .common-box h4 { margin: 0 0 6px; font-size: 13.5px; color: var(--primary); }
+
+  .sec-tag {
+    display: inline-block; padding: 2px 7px; border-radius: 6px;
+    background: var(--primary-soft); color: var(--primary-text);
+    font-size: 11.5px; font-weight: 800; margin-right: 4px;
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 560px) {
+    .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  label.field {
+    display: flex; flex-direction: column; gap: 5px;
+    font-size: 12.5px; font-weight: 700; color: var(--text-2);
+  }
+  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    width: 100%; padding: 9px 11px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--bg); color: var(--text);
+    font-size: 13.5px; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 14px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 13.5px; font-weight: 700; cursor: pointer; text-decoration: none;
+    transition: all 0.14s ease;
+  }
+  .btn:hover { background: var(--surface-hover); }
+  .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .btn.sm { padding: 6px 10px; font-size: 12.5px; }
+  .btn.danger { color: var(--red-circle); border-color: var(--red-soft); background: var(--red-soft); }
+
+  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    padding: 7px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text-2);
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .callout {
+    padding: 12px 14px; border-radius: var(--radius-sm);
+    border-left: 4px solid var(--primary);
+    background: var(--primary-soft); font-size: 13px; margin-top: 10px;
+  }
+  .callout.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+  .callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .callout.danger { border-left-color: var(--red-circle); background: var(--red-soft); }
+  .callout strong { display: block; margin-bottom: 4px; font-size: 13.5px; }
+
+  .principle-list {
+    display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;
+  }
+  .principle-item {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .principle-item .p-head {
+    font-weight: 800; font-size: 13.5px; color: var(--primary); margin-bottom: 3px;
+  }
+
+  .period-row {
+    border: 1px solid var(--border); background: var(--bg);
+    border-radius: var(--radius-sm); padding: 10px; margin-bottom: 8px;
+  }
+  .period-row-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
+  }
+
+  .doc-mock {
+    border: 1.5px solid #94a3b8; border-radius: 10px;
+    background: var(--surface); padding: 12px; font-size: 12px; overflow-x: auto;
+  }
+  .doc-mock-header {
+    text-align: center; font-weight: 800; font-size: 14px;
+    margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  .mock-table { width: 100%; border-collapse: collapse; min-width: 540px; }
+  .mock-table th, .mock-table td { border: 1px solid #cbd5e1; padding: 6px 7px; vertical-align: middle; }
+  .mock-table th { background: var(--surface-2); font-weight: 700; text-align: center; }
+  .red-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid var(--red-circle); color: var(--red-circle);
+    font-weight: 800; font-size: 12px; background: rgba(220, 38, 38, 0.06);
+  }
+  .blue-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid var(--blue-mark); color: var(--blue-mark);
+    font-weight: 800; font-size: 12px; background: rgba(37, 99, 235, 0.06);
+  }
+  .hl-cell { background: var(--accent-hl) !important; }
+
+  .chk-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); background: var(--bg);
+    cursor: pointer; margin-bottom: 8px;
+  }
+  .chk-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+  .chk-item.done { opacity: 0.65; }
+  .chk-item.done .chk-title { text-decoration: line-through; }
+  .chk-title { font-weight: 700; font-size: 13.5px; }
+  .chk-desc { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+
+  .score-banner {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 14px;
+  }
+  .score-box {
+    background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 12px; text-align: center;
+  }
+  .score-box.total { background: var(--primary); color: #fff; }
+  .score-box .lbl { font-size: 11.5px; opacity: 0.85; font-weight: 600; }
+  .score-box .val { font-size: 19px; font-weight: 800; margin-top: 2px; }
+
+  details.sub-toggle {
+    margin-top: 8px; border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 8px 10px;
+  }
+  details.sub-toggle summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--primary); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="hero">
+    <div class="hero-top">
+      <span class="hero-badge" id="heroYearBadge">🏫 충청북도청주교육지원청 · 2027.3.1.자 기준</span>
+      <span class="hero-badge">교사 작성 안내 · 교감선생님 검토 겸용</span>
+    </div>
+    <h1>초등 전보서류 길잡이 &amp; 검토 도우미</h1>
+    <p>관내·관외 기준과 다자녀·중간복직 휴직 계산, 형광펜·번호 표기법, 년도별 점수 및 제출 서류까지 한곳에서 확인하세요.</p>
+  </header>
+
+  <nav class="tabs-wrap" role="tablist">
+    <button class="tab-btn active" data-tab="rules">📌 관내·관외 &amp; 휴직 계산</button>
+    <button class="tab-btn" data-tab="marking">🔴🟡 형광펜·번호 &amp; 체크리스트</button>
+    <button class="tab-btn" data-tab="calc">🧮 전보점수(연 단위)·오류 검토</button>
+    <button class="tab-btn" data-tab="vp">👔 사유별 서류 · 만기 · 공지 도우미</button>
+  </nav>
+
+  <!-- TAB 1: 관내·관외 & 휴직 기준 -->
+  <section id="tab-rules" class="panel active">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-title">
+        <span>⚖️ 관내전보 vs 관외전보 다른 점 (3가지)</span>
+        <select id="baseYearSelect" style="width:auto; padding:5px 10px; font-size:12.5px; font-weight:700;">
+          <option value="2027">2027. 3. 1.자 기준</option>
+          <option value="2028">2028. 3. 1.자 미리보기</option>
+          <option value="2029">2029. 3. 1.자 미리보기</option>
+        </select>
+      </div>
+      <p class="card-sub">관내와 관외는 아래 3가지만 다르고, 나머지 실적점·가산점·등재기한은 모두 공통 기준입니다.</p>
+      <div class="table-scroll">
+        <table class="clean">
+          <thead>
+            <tr>
+              <th style="width:18%">비교 항목</th>
+              <th style="width:41%">관내전보 (청주시 내 이동)</th>
+              <th style="width:41%">관외전보 (타 시·군 이동)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>① 근무경력 범위</strong></td>
+              <td><strong>현임교 근무연수만</strong> 반영<br>(년 12.00점 / 월 1.00점, 상한 5년 60.00점)</td>
+              <td><strong>최근 5년간 경력</strong> 반영<br>(타 시·군 포함, 휴직·파견 기간 제외 후 이전 경력 <strong>당겨쓰기</strong> 가능)</td>
+            </tr>
+            <tr>
+              <td><strong>② 희망지 기재</strong></td>
+              <td>일반희망: 2개 학교까지<br>학교만기·정원감축·유예: <strong>3개 필수</strong></td>
+              <td>희망 교육지원청(시·군) 단위 작성<br>(학교급 간 교류·국립전출은 별도 서식)</td>
+            </tr>
+            <tr>
+              <td><strong>③ 지역·우대 가산점</strong></td>
+              <td><strong>동지역 특별가산점</strong><br>(매년 인사계획에서 지정하는 소규모·비선호·통합 등 특별지원 대상 동지역 학교 근무 시 부여)</td>
+              <td><strong>벽지·오지 가산점 &amp; 우대가산점</strong><br>(도서벽지·접적·농어촌 근무 경력 및 보훈·국가유공자·봉양 등 우대 가산점)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="common-grid" id="commonRulesBox"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 class="card-title">
+          <span>🍼 다자녀 · 중간복직 휴직 경력 계산기</span>
+          <button class="btn sm" id="btnLoadLeaveExample">자녀 예시 넣기</button>
+        </h2>
+        <p class="card-sub">출산휴가와 첫째·둘째 육아휴직 사이에 복직 근무가 섞인 경우, 구간을 모두 추가해 보세요.</p>
+
+        <div id="leavePeriodsBox"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button class="btn sm primary" id="btnAddLeavePeriod">➕ 휴직·출산휴가 구간 추가</button>
+        </div>
+
+        <label class="field">
+          전보 발령일(3월 1일) 기준 휴직·파견 예정 여부
+          <select id="leaveFuture2">
+            <option value="no">아니오 (현재 근무 중 또는 복직 예정)</option>
+            <option value="yes">예 (발령일 기준 휴직·파견 예정)</option>
+          </select>
+        </label>
+
+        <div id="leavePeriodsResult"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📖 휴직 산정 대원칙 &amp; 사례 빠른 분석</h2>
+        <div class="principle-list">
+          <div class="principle-item">
+            <div class="p-head">1️⃣ 구간별 1년 미만 원칙 (육아휴직)</div>
+            1년 미만(364일 이하)은 현임교 근무연수에 <strong>산입</strong>되지만, 연장해 연속 1년 이상이 되면 <strong>전체 미산입</strong>됩니다.
+          </div>
+          <div class="principle-item">
+            <div class="p-head">2️⃣ 중간 복직 근무 &amp; 출산휴가(90일)</div>
+            첫째 휴직 후 <strong>복직해 근무</strong>하다 둘째로 다시 휴직하면 각각 별도 구간으로 봅니다. 또한 휴직 전후 <strong>출산휴가(90일)는 정상 근무경력</strong>이므로 육아휴직 1년 계산에서 빠집니다!
+          </div>
+          <div class="principle-item">
+            <div class="p-head">3️⃣ 휴직 중 점수 · 학위 · 직무연수</div>
+            휴직 기간 중 경력점·담임 등 실적점은 <strong>0점</strong>입니다. (단, <strong>관외전보</strong> 계획에는 육아휴직 중 취득한 <strong>원격·야간대학원 학위</strong> 및 <strong>직무연수 실적점</strong> 예외 인정이 명시돼 있으며, 일반 주간대학원 학위는 불가합니다. 관내는 공문상 단서가 없으니 교육지원청 기준 확인을 권장합니다.)
+          </div>
+          <div class="principle-item">
+            <div class="p-head">4️⃣ 경력점 당겨쓰기</div>
+            최근 5년 내 휴직으로 제외된 개월 수만큼 그 직전 근무경력 기간의 점수를 <strong>당겨쓸 수</strong> 있습니다.
+          </div>
+        </div>
+
+        <label class="field">
+          내 사례 날짜 적어 바로 계산해 보기
+          <textarea id="leaveCaseInput" rows="3" placeholder="예: 21.3.1~22.4.30 휴직, 24.5.9~26.6.1 휴직 (날짜를 넣으면 자동으로 기간을 계산해 드려요)"></textarea>
+        </label>
+        <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn sm primary" id="btnParseCase">🔍 내 사례 자동 계산</button>
+          <button class="btn sm" id="btnSelectCase">📄 입력문 전체 선택</button>
+        </div>
+        <div id="parsedCaseResult"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 형광펜·번호 표기법 + 분리된 체크리스트 -->
+  <section id="tab-marking" class="panel">
+    <div class="callout warn" style="margin-top:0; margin-bottom:14px;">
+      <strong>💡 직무연수 수강 꿀팁: "15시간 이상 굵직한 연수로 들으세요!"</strong>
+      매년 60시간을 채울 때 2시간·3시간짜리 자투리 연수를 여러 개 합치면 형광펜 칠할 행이 너무 많아지고 시간 계산도 번거롭습니다. 가급적 <strong>15시간~30시간 이상 굵직한 연수 2~4개</strong>로 채우는 게 계산도 편하고 실수도 줄어듭니다!
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🔴🟡 직무연수(60시간) 형광펜 &amp; 빨간 동그라미 표기 시뮬레이터</span>
+        <div class="pill-group">
+          <button class="pill" id="btnShowWrong">❌ 흔한 반려 실수</button>
+          <button class="pill active" id="btnShowRight">✅ 올바른 표기법</button>
+        </div>
+      </div>
+      <p class="card-sub" id="markingDesc"></p>
+
+      <div class="doc-mock">
+        <div class="doc-mock-header">NEIS 인사기록카드 출력물 [연수] 예시 (학년도 합계 60시간 이상 → 0.5점 인정)</div>
+        <table class="mock-table">
+          <thead>
+            <tr>
+              <th style="width:54px">표기</th>
+              <th>연수 이수번호</th>
+              <th>연수 과정명</th>
+              <th>연수구분</th>
+              <th>연수기간(시간수)</th>
+              <th>직무연관</th>
+              <th>연도별연수시간누계</th>
+            </tr>
+          </thead>
+          <tbody id="trainingMockBody"></tbody>
+        </table>
+      </div>
+
+      <div id="markingCallout" class="callout ok"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h2 class="card-title">🔢 전보조서 빨간 동그라미 번호 순서</h2>
+      <p class="card-sub">전보조서 좌측 번호와 나이스 인사기록카드 좌측 번호가 <strong>1:1로 정확히 일치</strong>해야 합니다.</p>
+      <div class="table-scroll">
+        <table class="clean">
+          <thead>
+            <tr>
+              <th>순서</th>
+              <th>표기 색상</th>
+              <th>번호 예시</th>
+              <th>인사기록카드 대조 위치</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 근무경력환산점</strong></td>
+              <td><span class="red-num">1</span> 빨강</td>
+              <td>① ~ ⑤</td>
+              <td>경력란 (현임교 / 최근 5년 시·군 경력)</td>
+            </tr>
+            <tr>
+              <td><strong>2. 교육활동경력환산점</strong></td>
+              <td><span class="red-num">6</span> 빨강</td>
+              <td>⑥ ~ ⑮</td>
+              <td>담임·전담·부장·연구시범학교 등</td>
+            </tr>
+            <tr>
+              <td><strong>3. 가산점</strong></td>
+              <td><span class="red-num">16</span> 빨강</td>
+              <td>⑯ ~ ㉒</td>
+              <td>포상·학위·연구실적·직무연수(60시간↑)</td>
+            </tr>
+            <tr>
+              <td><strong>4. 기타 증빙자료</strong></td>
+              <td><span class="blue-num">1</span> 파랑</td>
+              <td>①, ②…</td>
+              <td>사실확인서, 보훈증명서, 다자녀 등 별첨 서류</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2 equal" style="margin-top:14px;">
+      <div class="card">
+        <h2 class="card-title">
+          <span>👩‍🏫 교사 제출 전 체크리스트</span>
+          <button class="btn sm" data-reset="teacher">초기화</button>
+        </h2>
+        <div id="teacherChecklistBox"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">
+          <span>👔 검토자(교감·인사담당) 체크리스트</span>
+          <button class="btn sm" data-reset="vp">초기화</button>
+        </h2>
+        <div id="vpChecklistBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: 년도 단위 점수 계산 & 오류 검토 -->
+  <section id="tab-calc" class="panel">
+    <div class="score-banner">
+      <div class="score-box"><div class="lbl">근무경력환산점</div><div class="val mono" id="sumCareer">0.000</div></div>
+      <div class="score-box"><div class="lbl">교육활동경력점</div><div class="val mono" id="sumActivity">0.000</div></div>
+      <div class="score-box"><div class="lbl">가산점 (실적 포함)</div><div class="val mono" id="sumBonus">0.000</div></div>
+      <div class="score-box total"><div class="lbl">예상 총점</div><div class="val mono" id="sumTotal">0.000</div></div>
+    </div>
+
+    <div id="calcWarnings"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 class="card-title">1️⃣ 근무경력 &amp; 교육활동경력 (년 단위)</h2>
+        <p class="card-sub">보통 학년도 단위(1년 = 12개월)로 자동 계산됩니다. 중간 발령이나 휴직이 있을 때만 아래 세부 월 조정을 여세요.</p>
+        <div class="form-grid cols-2">
+          <label class="field">
+            전보 구분
+            <select id="calcScope">
+              <option value="in">관내전보 (현임교 기준)</option>
+              <option value="out">관외전보 (최근 5년 기준)</option>
+            </select>
+          </label>
+          <label class="field">
+            인정 근무년수 (년 / 상한 5년)
+            <input type="number" id="cYears" value="5" min="0" max="5" step="1">
+          </label>
+        </div>
+
+        <details class="sub-toggle">
+          <summary>⚙️ 중간 발령·휴직 월수 세부 조정 (해당 시만 열기)</summary>
+          <div class="form-grid cols-2" style="margin-top:8px;">
+            <label class="field">추가 잔여 개월 (+)<input type="number" id="cMonths" value="0" min="0" max="11"></label>
+            <label class="field">제외 휴직·파견 개월 (-)<input type="number" id="cExcludeMonths" value="0" min="0" max="60"></label>
+          </div>
+        </details>
+
+        <h3 style="font-size:14px; margin:16px 0 8px;">교육활동경력 (년 수 입력 → 월 자동 환산)</h3>
+        <div class="form-grid cols-2">
+          <label class="field">담임교사 (년 · 연 0.24점)<input type="number" id="yHomeroom" value="4" min="0" max="5" step="0.5"></label>
+          <label class="field">특수통합학급 담임 (년 · 연 0.12점)<input type="number" id="ySpecialHomeroom" value="3" min="0" max="5" step="0.5"></label>
+          <label class="field">교과전담/교무행정팀 (년 · 연 0.36점)<input type="number" id="ySubject" value="1" min="0" max="5" step="0.5"></label>
+          <label class="field">부장교사 - 동지역 (년 · 연 0.36점)<input type="number" id="yHeadDong" value="0" min="0" max="5" step="0.5"></label>
+          <label class="field">부장교사 - 읍면 18학급↑ (년 · 연 0.24점)<input type="number" id="yHeadEup" value="0" min="0" max="5" step="0.5"></label>
+          <label class="field">연구·시범학교 도지정 (년 · 연 0.24점)<input type="number" id="yResearchSchoolDo" value="2" min="0" max="5" step="0.5"></label>
+          <label class="field">연구·시범학교 교육부 (년 · 연 0.36점)<input type="number" id="yResearchSchoolEdu" value="0" min="0" max="5" step="0.5"></label>
+          <label class="field">복식학급 담당 (년 · 연 0.36점)<input type="number" id="yMultiGrade" value="0" min="0" max="5" step="0.5"></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">2️⃣ 가산점 (포상 · 학위 · 직무연수 등)</h2>
+        <div class="form-grid cols-2">
+          <label class="field">
+            포상 1 (경력 내 최대 2개)
+            <select id="bAward1">
+              <option value="0">없음</option>
+              <option value="0.125" selected>교육장·직속기관장 표창 (0.125)</option>
+              <option value="0.25">교육감 표창 (0.25)</option>
+              <option value="0.5">장관 표창 (0.5)</option>
+              <option value="0.75">국무총리 표창 (0.75)</option>
+              <option value="1.0">대통령 표창 (1.0)</option>
+              <option value="1.25">훈장·포장·모범공무원 (1.25)</option>
+            </select>
+          </label>
+          <label class="field">
+            포상 2 (다른 연도 최상위 1개)
+            <select id="bAward2">
+              <option value="0" selected>없음</option>
+              <option value="0.125">교육장·직속기관장 표창 (0.125)</option>
+              <option value="0.25">교육감 표창 (0.25)</option>
+              <option value="0.5">장관 표창 (0.5)</option>
+              <option value="0.75">국무총리 표창 (0.75)</option>
+              <option value="1.0">대통령 표창 (1.0)</option>
+              <option value="1.25">훈장·포장·모범공무원 (1.25)</option>
+            </select>
+          </label>
+          <label class="field">
+            학위 취득 (최상위 1개만 인정)
+            <select id="bDegree">
+              <option value="0">없음</option>
+              <option value="1.0" selected>석사학위 취득 (1.000)</option>
+              <option value="2.0">박사학위 취득 (2.000)</option>
+            </select>
+          </label>
+          <label class="field">
+            직무연수 60시간↑ 인정 연수 (최대 5년)
+            <input type="number" id="bTrainingYears" value="5" min="0" max="10">
+          </label>
+          <label class="field">
+            연구대회 실적점 합계 (최대 2개)
+            <input type="number" id="bResearchPts" value="0" min="0" max="2" step="0.125">
+          </label>
+          <label class="field">
+            기타 가산점 (동지역·벽지·우대)
+            <input type="number" id="bRegionEtc" value="0" min="0" max="10" step="0.025">
+          </label>
+        </div>
+
+        <h3 style="font-size:14px; margin:16px 0 8px;">🔴 전보조서 번호 배정 미리보기</h3>
+        <div id="numberPreview" class="callout" style="margin-top:0;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: 사유별 제출 서류 · 만기 판정 · 교직원 공지 도우미 -->
+  <section id="tab-excel" class="panel" style="display:none;"></section>
+  <section id="tab-vp" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2 class="card-title">📁 전보 사유별 필수 제출 서류 안내기</h2>
+        <p class="card-sub">사유를 고르면 교사가 챙겨야 할 구비서류와 주의사항을 바로 확인하고 안내할 수 있습니다.</p>
+        <label class="field">
+          전보 사유 선택
+          <select id="reasonSelect">
+            <option value="normal">일반 희망 전보</option>
+            <option value="expired">학교만기 · 지역만기 전보</option>
+            <option value="multi_child">우선전보 - 다자녀 양육 (만 19세 미만 3자녀↑ 등)</option>
+            <option value="couple">우선전보 - 교원부부 합류</option>
+            <option value="parent">우선전보 - 노부모 봉양</option>
+            <option value="defer">전보 유예 신청</option>
+          </select>
+        </label>
+        <div id="reasonDocsResult"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">⏳ 청주시 학교만기 · 지역만기(7/9/12년) 판정기</h2>
+        <p class="card-sub">현임교·청주시 근무연수를 넣으면 만기 대상인지, 유예 가능 여부까지 바로 확인합니다.</p>
+        <div class="form-grid cols-2">
+          <label class="field">현재 학교 지역
+            <select id="mRegion"><option value="dong">동 지역 (청주 시내)</option><option value="eup">읍·면 지역</option></select>
+          </label>
+          <label class="field">현임교 근무년수 (년, 1년 미만 육아휴직 포함)<input type="number" id="mSchoolYrs" value="5" min="0" max="15"></label>
+          <label class="field">동지역 누적 근무년수 (년)<input type="number" id="mDongYrs" value="5" min="0" max="15"></label>
+          <label class="field">청주시 통산 근무년수 (년)<input type="number" id="mTotalYrs" value="5" min="0" max="20"></label>
+        </div>
+        <div id="maturityResult"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-title">
+        <span>📢 교직원 메신저 공지문 (전체 선택 후 복사)</span>
+        <button class="btn sm primary" id="btnCopyNotice">📄 문구 전체 선택</button>
+      </div>
+      <p class="card-sub">교감선생님이 학교 메신저나 안내방에 그대로 붙여넣어 공유하실 수 있는 요약 안내문입니다.</p>
+      <textarea id="vpNoticeText" rows="8" readonly></textarea>
+      <div id="copyNoticeMsg" style="font-size:12.5px; color:var(--ok); margin-top:6px;"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    };
+  });
+
+  // ---------------- TAB 1: 공통 기준 연도별 갱신 ----------------
+  const baseYearSelect = document.getElementById('baseYearSelect');
+  function renderCommonRules() {
+    const yr = Number(baseYearSelect.value);
+    const prevYr = yr - 1;
+    document.getElementById('heroYearBadge').textContent = `🏫 충청북도청주교육지원청 · ${yr}.3.1.자 기준`;
+    document.getElementById('commonRulesBox').innerHTML = `
+      <div class="common-box">
+        <h4>🏅 관내·관외 공통 실적·가산점</h4>
+        • <strong>교육활동경력:</strong> 담임(월 0.02), 교과전담/교무행정팀(월 0.03), 부장(동0.03/읍면0.02), 연구학교(교육부0.03/도0.02) — <em>동일 기간 부장/전담 중복 불가</em><br>
+        • <strong>가산점:</strong> 포상(연 최상위 1개, 총 2개), 연구실적(총 2개), 학위(최상위 1개), 직무연수(학년도별 60시간↑ 0.5점, 최대 5년 2.5점)
+      </div>
+      <div class="common-box">
+        <h4>🗓️ 관내·관외 공통 나이스(NEIS) 등재 기한</h4>
+        • <span class="sec-tag">${prevYr}.12.31.까지</span> 포상 · 연구실적 · 체육특기 · 학위 취득<br>
+        • <span class="sec-tag">제출일 현재</span> 직무연수 실적(60시간↑)은 전보조서 제출일 기준 나이스 등재분만 인정<br>
+        • <span class="sec-tag">${yr}.2.28.까지</span> 연구시범학교 · 전담 · 복식 · 순회 · 급식 근무실적
+      </div>
+    `;
+
+    // Update notice text too
+    document.getElementById('vpNoticeText').value = `[${yr}.3.1.자 초등 전보서류 작성 및 제출 안내]
+
+1. 나이스 출력: 인사기록카드는 '4쪽 모아찍기 · 단면 인쇄'로 출력해 주세요.
+2. 번호 및 형광펜: 전보조서 순서(근무경력 → 교육활동경력 → 가산점)대로 좌측에 빨간 동그라미 번호를 매기고, 인사기록카드에도 동일 번호 + 노란 형광펜을 표시해 주세요. (기타 증빙은 파란 번호)
+3. 직무연수(60시간↑): 학년도별 누계 칸만 칠하지 마시고, 60시간을 채우는 해당 연수 행 전체(이수번호~누계)에 형광펜을 칠해 주세요.
+4. 나이스 등재 기한: 포상·연구·학위는 ${prevYr}.12.31.까지, 직무연수는 제출일 현재 등재분만 인정됩니다.
+5. 표식: 서류 우측 상단에 비닐 포스트잇으로 학교명·성명을 붙여 제출해 주세요.`;
+  }
+  baseYearSelect.onchange = renderCommonRules;
+  renderCommonRules();
+
+  // ---------------- TAB 1: 다자녀·중간복직 휴직 계산기 ----------------
+  let leavePeriods = JSON.parse(localStorage.getItem('jeombo_leave_periods') || 'null') || [
+    { type: 'childcare', start: '2021-03-01', end: '2022-04-30' },
+    { type: 'maternity', start: '2024-02-09', end: '2024-05-08' },
+    { type: 'childcare', start: '2024-05-09', end: '2026-06-01' }
+  ];
+  function saveLeavePeriods() { localStorage.setItem('jeombo_leave_periods', JSON.stringify(leavePeriods)); }
+
+  function calcDaysMonths(s, e) {
+    if (!s || !e) return { days: 0, approxMonths: 0 };
+    const d1 = new Date(s + 'T00:00:00');
+    const d2 = new Date(e + 'T00:00:00');
+    const days = Math.max(0, Math.round((d2 - d1) / 86400000) + 1);
+    return { days, approxMonths: +(days / 30.4375).toFixed(1) };
+  }
+
+  function renderLeavePeriods() {
+    const box = document.getElementById('leavePeriodsBox');
+    box.innerHTML = leavePeriods.map((p, idx) => {
+      const { days, approxMonths } = calcDaysMonths(p.start, p.end);
+      return `<div class="period-row">
+        <div class="period-row-head">
+          <strong style="font-size:13px;">구간 ${idx + 1} (${days}일 · 약 ${approxMonths}개월)</strong>
+          <button class="btn sm danger" data-del-period="${idx}">삭제</button>
+        </div>
+        <div class="form-grid cols-3">
+          <label class="field">구분
+            <select data-pidx="${idx}" data-pkey="type">
+              <option value="childcare" ${p.type==='childcare'?'selected':''}>육아휴직</option>
+              <option value="maternity" ${p.type==='maternity'?'selected':''}>출산휴가(90일)</option>
+              <option value="general" ${p.type==='general'?'selected':''}>일반·질병휴직</option>
+              <option value="admin_dispatch" ${p.type==='admin_dispatch'?'selected':''}>행정기관 파견</option>
+            </select>
+          </label>
+          <label class="field">시작일<input type="date" data-pidx="${idx}" data-pkey="start" value="${p.start}"></label>
+          <label class="field">종료일<input type="date" data-pidx="${idx}" data-pkey="end" value="${p.end}"></label>
+        </div>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('[data-del-period]').forEach(btn => {
+      btn.onclick = () => { leavePeriods.splice(Number(btn.dataset.delPeriod), 1); saveLeavePeriods(); renderLeavePeriods(); };
+    });
+    box.querySelectorAll('[data-pidx]').forEach(el => {
+      el.onchange = () => { leavePeriods[Number(el.dataset.pidx)][el.dataset.pkey] = el.value; saveLeavePeriods(); renderLeavePeriods(); };
+    });
+    evaluateLeavePeriods();
+  }
+
+  function evaluateLeavePeriods() {
+    const future = document.getElementById('leaveFuture2').value === 'yes';
+    let html = '';
+    if (future) {
+      html += `<div class="callout danger"><strong>🚫 발령일 기준 휴직·파견 예정: 내신서 제출 불가</strong>지역·학교 만기자도 현임교에서 휴직·파견 처리해야 합니다.</div>`;
+    }
+    if (leavePeriods.length === 0) { document.getElementById('leavePeriodsResult').innerHTML = html; return; }
+
+    let excludedDays = 0;
+    const details = leavePeriods.map((p, idx) => {
+      const { days, approxMonths } = calcDaysMonths(p.start, p.end);
+      if (p.type === 'maternity') return `• <strong>구간 ${idx+1} (출산휴가, ${days}일):</strong> <span style="color:var(--ok); font-weight:700;">근무경력·점수 모두 인정</span> (육아휴직 1년 산정에서 제외)`;
+      if (p.type === 'admin_dispatch') return `• <strong>구간 ${idx+1} (동일지역 행정기관 파견, ${days}일):</strong> <span style="color:var(--ok); font-weight:700;">현임교 경력·점수 모두 산입</span>`;
+      if (p.type === 'childcare') {
+        if (days < 365) return `• <strong>구간 ${idx+1} (육아휴직 ${days}일 · 약 ${approxMonths}개월):</strong> 1년 미만이므로 <span style="color:var(--ok); font-weight:700;">현임교 근무연한 산입</span> (경력·실적점은 0점, 연속 연장 시 합산 365일↑면 전체 미산입)`;
+        excludedDays += days;
+        return `• <strong>구간 ${idx+1} (육아휴직 ${days}일 · 약 ${approxMonths}개월):</strong> 1년 이상이므로 <span style="color:var(--red-circle); font-weight:700;">현임교 근무경력 및 점수 전부 미산입</span>`;
+      }
+      excludedDays += days;
+      return `• <strong>구간 ${idx+1} (일반·질병휴직 ${days}일):</strong> <span style="color:var(--red-circle); font-weight:700;">근무경력 및 점수 전부 미산입</span>`;
+    });
+
+    const excludedMonths = Math.round(excludedDays / 30.4375);
+    html += `<div class="callout ok"><strong>📊 구간별 판정 결과 (제외 기간 합계 약 ${excludedMonths}개월)</strong>
+      ${details.join('<br>')}<br><br>
+      <strong>💡 중간 복직 &amp; 점수 계산:</strong> 구간 사이 실제 복직 근무 월수는 100% 산입되며, 제외된 약 ${excludedMonths}개월만큼 <strong>이전 경력기간 점수를 당겨쓸 수</strong> 있습니다.
+    </div>`;
+    document.getElementById('leavePeriodsResult').innerHTML = html;
+  }
+
+  document.getElementById('btnAddLeavePeriod').onclick = () => {
+    leavePeriods.push({ type: 'childcare', start: '2025-03-01', end: '2025-12-31' });
+    saveLeavePeriods(); renderLeavePeriods();
+  };
+  document.getElementById('btnLoadLeaveExample').onclick = () => {
+    leavePeriods = [
+      { type: 'childcare', start: '2021-03-01', end: '2022-04-30' },
+      { type: 'maternity', start: '2024-02-09', end: '2024-05-08' },
+      { type: 'childcare', start: '2024-05-09', end: '2026-06-01' }
+    ];
+    saveLeavePeriods(); renderLeavePeriods();
+  };
+  document.getElementById('leaveFuture2').onchange = evaluateLeavePeriods;
+  renderLeavePeriods();
+
+  // Case parser (standalone, no external account needed!)
+  function parseDateStr(str) {
+    const m = str.match(/(\d{2,4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+    if (!m) return null;
+    let y = Number(m[1]); if (y < 100) y += 2000;
+    const mo = String(Number(m[2])).padStart(2, '0');
+    const da = String(Number(m[3])).padStart(2, '0');
+    return `${y}-${mo}-${da}`;
+  }
+  document.getElementById('btnParseCase').onclick = () => {
+    const txt = document.getElementById('leaveCaseInput').value.trim();
+    const out = document.getElementById('parsedCaseResult');
+    if (!txt) { out.innerHTML = `<div class="callout warn">날짜가 포함된 사례를 입력해 주세요.</div>`; return; }
+    const ranges = [...txt.matchAll(/(\d{2,4}[.\-\/]\d{1,2}[.\-\/]\d{1,2})\s*[~\-부터]+\s*(\d{2,4}[.\-\/]\d{1,2}[.\-\/]\d{1,2})/g)];
+    if (!ranges.length) {
+      out.innerHTML = `<div class="callout warn">날짜 범위(예: 21.3.1~22.4.30)를 찾지 못했습니다. 위 '휴직·출산휴가 구간 추가'로 직접 날짜를 골라보실 수도 있어요.</div>`;
+      return;
+    }
+    const items = ranges.map((r, i) => {
+      const s = parseDateStr(r[1]), e = parseDateStr(r[2]);
+      const { days, approxMonths } = calcDaysMonths(s, e);
+      const isUnder = days < 365;
+      return `• <strong>구간 ${i+1} (${s} ~ ${e}):</strong> ${days}일(약 ${approxMonths}개월) → ${isUnder ? '<span style="color:var(--ok);font-weight:700;">1년 미만 (근무연한 산입 가능, 점수 0)</span>' : '<span style="color:var(--red-circle);font-weight:700;">1년 이상 (근무연한·점수 미산입)</span>'}`;
+    });
+    out.innerHTML = `<div class="callout ok"><strong>🔍 입력하신 날짜 자동 분석</strong>${items.join('<br>')}<br><br>※ 앞부분에 출산휴가(90일)가 섞여 있다면 출산휴가 날짜만큼을 빼고 육아휴직 일수만 365일 미만인지 따로 확인하세요!</div>`;
+  };
+  document.getElementById('btnSelectCase').onclick = () => {
+    leaveCaseInput.focus();
+    leaveCaseInput.select();
+  };
+
+  // ---------------- TAB 2: 형광펜·번호 표기법 ----------------
+  const mockRows = [
+    { id: '단재교-원격-2022-990', title: '학생들과 만들어가는 안전한 학교', hours: '15시간 0분', acc: '65시간 48분', isLast: true },
+    { id: '단재교-원격-2022-989', title: '(교원) 적극행정의 이해', hours: '3시간 0분', acc: '50시간 48분', isLast: false },
+    { id: '단재교-원격-2022-988', title: '저작권, 초등 수업으로 들어오다', hours: '15시간 0분', acc: '47시간 48분', isLast: false },
+    { id: '단재교-원격-2022-987', title: '미술, 저작권에 말을 걸다', hours: '15시간 0분', acc: '32시간 48분', isLast: false },
+    { id: '단재교-원격-2022-986', title: '(교원) 마음을 읽으면 생명이 보인다', hours: '6시간 0분', acc: '15시간 48분', isLast: false },
+    { id: '단재교-원격-2022-985', title: '교육과정 속 악기지도법(봉워커)', hours: '3시간 0분', acc: '7시간 0분', isLast: false },
+    { id: '단재교-원격-2022-984', title: '4대 폭력예방 통합교육 (2022.04.)', hours: '4시간 0분', acc: '4시간 0분', isLast: false }
+  ];
+  let showRight = true;
+  function renderTrainingMock() {
+    const tbody = document.getElementById('trainingMockBody');
+    tbody.innerHTML = mockRows.map(r => {
+      if (!showRight) {
+        return `<tr>
+          <td style="text-align:center;">${r.isLast ? '<span class="red-num">22</span>' : ''}</td>
+          <td class="mono" style="font-size:11px;">${r.id}</td>
+          <td>${r.title}</td>
+          <td style="text-align:center;">직무연수</td>
+          <td>2022학년도 (${r.hours})</td>
+          <td style="text-align:center;">Y</td>
+          <td class="${r.isLast ? 'hl-cell' : ''}"><strong>${r.acc}</strong></td>
+        </tr>`;
+      }
+      return `<tr>
+        <td style="text-align:center;"><span class="red-num">22</span></td>
+        <td class="mono hl-cell" style="font-size:11px;">${r.id}</td>
+        <td class="hl-cell">${r.title}</td>
+        <td class="hl-cell" style="text-align:center;">직무연수</td>
+        <td class="hl-cell">2022학년도 (${r.hours})</td>
+        <td class="hl-cell" style="text-align:center;">Y</td>
+        <td class="hl-cell"><strong>${r.acc}</strong></td>
+      </tr>`;
+    }).join('');
+
+    const desc = document.getElementById('markingDesc');
+    const callout = document.getElementById('markingCallout');
+    if (showRight) {
+      desc.innerHTML = '<strong>✅ 올바른 표기:</strong> 60시간 이상을 채우는 데 포함된 연수 행들의 <strong>연수 이수번호 ~ 연도별연수시간누계까지 행 전체를 통으로 노란 형광펜</strong>으로 칠하고, 좌측에 <strong>동일한 빨간 동그라미 번호(㉒)</strong>를 나란히 기입합니다.';
+      callout.className = 'callout ok';
+      callout.innerHTML = '<strong>✅ 올바른 표기 완료!</strong>각 연수 이수번호·직무연수 여부·시간이 한 행씩 통째로 연결되어 60시간 이상임이 즉시 확인됩니다.';
+    } else {
+      desc.innerHTML = '<strong>❌ 흔한 반려 실수:</strong> 마지막 연수의 "연도별연수시간누계" 한 칸에만 형광펜과 번호를 표시한 경우입니다.';
+      callout.className = 'callout danger';
+      callout.innerHTML = '<strong>⚠️ 반려 사유!</strong>누계 칸에만 칠하면 중간에 자율·자격연수가 섞였는지 확인할 수 없어 반려됩니다. 반드시 <strong>연수이수번호~누계까지 행 전체</strong>에 형광펜을 칠하세요.';
+    }
+  }
+  document.getElementById('btnShowWrong').onclick = () => {
+    showRight = false;
+    document.getElementById('btnShowWrong').classList.add('active');
+    document.getElementById('btnShowRight').classList.remove('active');
+    renderTrainingMock();
+  };
+  document.getElementById('btnShowRight').onclick = () => {
+    showRight = true;
+    document.getElementById('btnShowRight').classList.add('active');
+    document.getElementById('btnShowWrong').classList.remove('active');
+    renderTrainingMock();
+  };
+  renderTrainingMock();
+
+  const TEACHER_CHECKS = [
+    { id: 't1', title: '인사기록카드 4쪽 모아찍기 · 단면 인쇄', desc: '양면 인쇄 금지! 모아찍기 단면 출력 후 정렬해 제출' },
+    { id: 't2', title: '전보조서 ↔ 인사기록카드 빨간 번호(①②③) 일치', desc: '근무경력 → 교육활동경력 → 가산점 순 빨간 동그라미, 기타 증빙은 파란 번호' },
+    { id: 't3', title: '직무연수(60시간↑) 이수번호~누계 행 전체 형광펜', desc: '자격·자율연수 제외하고 직무연수 합산 60시간 이상인 연수 행 전체 칠하기' },
+    { id: 't4', title: '비닐 포스트잇 표식 & 본인 서명', desc: '종이 대신 비닐 포스트잇 부착 (예: OO초 홍OO), 전보조서 본인란 서명 확인' }
+  ];
+  const VP_CHECKS = [
+    { id: 'v1', title: '학교장 사본 증명(원본대조필 간인) 확인', desc: '인사기록카드 출력물 간인 및 대조자·확인자 서명 날인 점검' },
+    { id: 'v2', title: '나이스 등재 기한(12.31. / 제출일 / 2.28.) 대조', desc: '포상·연구·학위(12.31까지) vs 직무연수(제출일 현재) vs 근무실적(2.28까지)' },
+    { id: 'v3', title: '중복 불가 실적 & 상한선 교차 검증', desc: '부장교사 vs 교과전담 중복 여부, 포상/연구 각 2개·직무연수 2.5점 상한 확인' },
+    { id: 'v4', title: '보충기재란 & 휴직예정자 여부 확인', desc: '22.3.1. 이후 전담교사 보충기재 확인, 3.1.자 휴직예정자 내신 제외' }
+  ];
+
+  function renderChecklists() {
+    const draw = (boxId, list) => {
+      const box = document.getElementById(boxId);
+      box.innerHTML = list.map(item => {
+        const checked = localStorage.getItem('jeombo_chk_' + item.id) === '1';
+        return `<label class="chk-item ${checked ? 'done' : ''}">
+          <input type="checkbox" data-chk="${item.id}" ${checked ? 'checked' : ''}>
+          <div><div class="chk-title">${item.title}</div><div class="chk-desc">${item.desc}</div></div>
+        </label>`;
+      }).join('');
+      box.querySelectorAll('input[type="checkbox"]').forEach(el => {
+        el.onchange = () => { localStorage.setItem('jeombo_chk_' + el.dataset.chk, el.checked ? '1' : '0'); renderChecklists(); };
+      });
+    };
+    draw('teacherChecklistBox', TEACHER_CHECKS);
+    draw('vpChecklistBox', VP_CHECKS);
+  }
+  document.querySelectorAll('[data-reset]').forEach(btn => {
+    btn.onclick = () => {
+      (btn.dataset.reset === 'teacher' ? TEACHER_CHECKS : VP_CHECKS).forEach(c => localStorage.removeItem('jeombo_chk_' + c.id));
+      renderChecklists();
+    };
+  });
+  renderChecklists();
+
+  // ---------------- TAB 3: 년도 단위 점수 계산 & 오류 검토 ----------------
+  const calcIds = ['calcScope', 'cYears', 'cMonths', 'cExcludeMonths', 'yHomeroom', 'ySpecialHomeroom', 'ySubject', 'yHeadDong', 'yHeadEup', 'yResearchSchoolDo', 'yResearchSchoolEdu', 'yMultiGrade', 'bAward1', 'bAward2', 'bDegree', 'bTrainingYears', 'bResearchPts', 'bRegionEtc'];
+  function updateScoreCalc() {
+    const scope = document.getElementById('calcScope').value;
+    const y = Math.max(0, Number(document.getElementById('cYears').value) || 0);
+    const m = Math.max(0, Number(document.getElementById('cMonths').value) || 0);
+    const ex = Math.max(0, Number(document.getElementById('cExcludeMonths').value) || 0);
+
+    const netMonths = Math.max(0, Math.min(60, y * 12 + m - ex));
+    const careerScore = Math.min(60, netMonths * 1.0);
+
+    const hr = (Number(document.getElementById('yHomeroom').value) || 0) * 12;
+    const shr = (Number(document.getElementById('ySpecialHomeroom').value) || 0) * 12;
+    const subj = (Number(document.getElementById('ySubject').value) || 0) * 12;
+    const hd = (Number(document.getElementById('yHeadDong').value) || 0) * 12;
+    const he = (Number(document.getElementById('yHeadEup').value) || 0) * 12;
+    const rDo = (Number(document.getElementById('yResearchSchoolDo').value) || 0) * 12;
+    const rEdu = (Number(document.getElementById('yResearchSchoolEdu').value) || 0) * 12;
+    const mg = (Number(document.getElementById('yMultiGrade').value) || 0) * 12;
+
+    const activityScore = hr * 0.02 + shr * 0.01 + subj * 0.03 + hd * 0.03 + he * 0.02 + rDo * 0.02 + rEdu * 0.03 + mg * 0.03;
+
+    const aw1 = Number(document.getElementById('bAward1').value) || 0;
+    const aw2 = Number(document.getElementById('bAward2').value) || 0;
+    const deg = Number(document.getElementById('bDegree').value) || 0;
+    const trYears = Math.max(0, Number(document.getElementById('bTrainingYears').value) || 0);
+    const trScore = Math.min(2.5, trYears * 0.5);
+    const resPts = Number(document.getElementById('bResearchPts').value) || 0;
+    const regEtc = Number(document.getElementById('bRegionEtc').value) || 0;
+
+    const bonusScore = aw1 + aw2 + deg + trScore + resPts + regEtc;
+    const total = careerScore + activityScore + bonusScore;
+
+    document.getElementById('sumCareer').textContent = careerScore.toFixed(3);
+    document.getElementById('sumActivity').textContent = activityScore.toFixed(3);
+    document.getElementById('sumBonus').textContent = bonusScore.toFixed(3);
+    document.getElementById('sumTotal').textContent = total.toFixed(3);
+
+    const warns = [];
+    if (scope === 'in' && y * 12 + m > 60) warns.push('관내전보 근무경력은 현임교 최대 5년(60.000점)까지만 반영됩니다.');
+    if (subj > 0 && (hd > 0 || he > 0)) warns.push('교과전담 교사와 부장교사 근무실적은 동일 기간 중복 인정이 불가합니다(유리한 것 1개만 적용).');
+    if (rDo > 0 && rEdu > 0) warns.push('연구·실험·시범학교 근무실적은 동일 기간 내 중복 시 유리한 것 하나만 평정합니다.');
+    if (trYears > 5) warns.push('직무연수는 5년(상한 2.500점)까지 반영됩니다.');
+    if (resPts > 2.0) warns.push('연구실적은 1년에 최상위 1개씩, 경력기간 내 최대 2개까지만 인정됩니다.');
+    document.getElementById('calcWarnings').innerHTML = warns.length ? `<div class="callout warn" style="margin-bottom:14px;"><strong>⚠️ 검토 주의 항목</strong>${warns.map(w => '• ' + w).join('<br>')}</div>` : '';
+
+    let n = 1; const lines = [];
+    const careerRows = Math.max(1, Math.ceil(netMonths / 12));
+    lines.push(`<strong>근무경력:</strong> ① ~ ${careerRows}번 (${careerRows}개 행)`);
+    n += careerRows;
+    const actCount = (rEdu>0?Math.ceil(rEdu/12):0)+(rDo>0?Math.ceil(rDo/12):0)+(subj>0?Math.ceil(subj/12):0)+(hd+he>0?1:0)+(hr>0?Math.ceil(hr/12):0)+(shr>0?Math.ceil(shr/12):0);
+    if (actCount > 0) { lines.push(`<strong>교육활동경력:</strong> ${n}번 ~ ${n + actCount - 1}번 (총 ${actCount}개 항목)`); n += actCount; }
+    const trCnt = Math.min(5, trYears);
+    const bCount = (aw1>0?1:0)+(aw2>0?1:0)+(deg>0?1:0)+(resPts>0?1:0)+trCnt;
+    if (bCount > 0) { lines.push(`<strong>가산점:</strong> ${n}번 ~ ${n + bCount - 1}번 (포상·학위·연구·직무연수 ${trCnt}개 연도)`); }
+    document.getElementById('numberPreview').innerHTML = lines.join('<br>');
+  }
+  calcIds.forEach(id => { const el = document.getElementById(id); el.addEventListener('input', updateScoreCalc); el.addEventListener('change', updateScoreCalc); });
+  updateScoreCalc();
+
+  // ---------------- TAB 4: 사유별 서류 · 만기 판정 · 공지 복사 ----------------
+  const REASON_DOCS = {
+    normal: { title: '일반 희망 전보', docs: ['전보내신서(전보조서) 1부 (나이스 출력 및 본인 서명)', '나이스 인사기록카드 출력물 1부 (4쪽 모아찍기 · 단면 인쇄 · 원본대조필 간인)', '기타 가산점 증빙서류 (해당 시 파란 번호 부여)'] },
+    expired: { title: '학교만기 · 지역만기 전보', docs: ['전보내신서(전보조서) 1부 (희망지 3개교/2개 시군 필수 기재)', '나이스 인사기록카드 출력물 1부 (원본대조필 간인)', '만기자도 발령일(3.1) 기준 휴직·파견 예정이면 내신서 미제출'] },
+    multi_child: { title: '우선전보 - 다자녀 양육', docs: ['전보내신서 및 인사기록카드 (일반전보와 동일)', '우선전보 신청서 1부', '주민등록등본 또는 가족관계증명서 (자녀 연령·세대 구성 확인용)'] },
+    couple: { title: '우선전보 - 교원부부 합류', docs: ['전보내신서 및 인사기록카드', '우선전보 신청서 1부', '배우자 재직증명서 (소속 학교·지역 확인용)', '주민등록등본 또는 가족관계증명서'] },
+    parent: { title: '우선전보 - 노부모 봉양', docs: ['전보내신서 및 인사기록카드', '우선전보 신청서 1부', '주민등록등본 (동일 세대 봉양 기간 확인) 및 가족관계증명서'] },
+    defer: { title: '전보 유예 신청', docs: ['전보 유예원 1부', '전보내신서(전보조서) 1부 (유예 미확정 시 대비 희망지 3개 필수 입력!)', '유예 사유 증빙서류 (지역만기 잔여 1년 미만·정년 1년 6개월 이내 등)'] }
+  };
+  function updateReasonDocs() {
+    const info = REASON_DOCS[document.getElementById('reasonSelect').value];
+    document.getElementById('reasonDocsResult').innerHTML = `<div class="callout ok"><strong>📄 ${info.title} 제출 서류</strong>${info.docs.map(d => '• ' + d).join('<br>')}</div>`;
+  }
+  document.getElementById('reasonSelect').onchange = updateReasonDocs;
+  updateReasonDocs();
+
+  function updateMaturity() {
+    const reg = document.getElementById('mRegion').value;
+    const sy = Number(document.getElementById('mSchoolYrs').value) || 0;
+    const dy = Number(document.getElementById('mDongYrs').value) || 0;
+    const ty = Number(document.getElementById('mTotalYrs').value) || 0;
+
+    const msgs = [];
+    if (sy >= 5) msgs.push(`• <strong>현임교 ${sy}년:</strong> 학교만기(5년) 대상입니다. 희망지 3개를 반드시 기재하세요.`);
+    else msgs.push(`• <strong>현임교 ${sy}년:</strong> 학교만기(5년)까지 ${5 - sy}년 남았습니다.`);
+
+    if (reg === 'dong' && dy >= 7) msgs.push(`• <strong>동지역 ${dy}년:</strong> 청주 동지역 만기(7년 초과) 대상입니다.`);
+    if (reg === 'eup' && sy >= 9) msgs.push(`• <strong>읍면지역 ${sy}년:</strong> 읍·면 지역 만기(9년 초과) 여부 확인이 필요합니다.`);
+    if (ty >= 12) msgs.push(`• <strong>청주 통산 ${ty}년:</strong> 통산 지역만기(12년 초과) 대상입니다.`);
+
+    if (dy === 6 || ty === 11) {
+      msgs.push(`• <strong>💡 전보유예 참고:</strong> 지역만기 제한기간 만료 1년 미만인 경우 유예 신청 검토가 가능합니다.`);
+    }
+    document.getElementById('maturityResult').innerHTML = `<div class="callout" style="margin-top:12px;"><strong>⏳ 만기 판정 결과</strong>${msgs.join('<br>')}</div>`;
+  }
+  ['mRegion', 'mSchoolYrs', 'mDongYrs', 'mTotalYrs'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', updateMaturity); el.addEventListener('change', updateMaturity);
+  });
+  updateMaturity();
+
+  document.getElementById('btnCopyNotice').onclick = () => {
+    const ta = document.getElementById('vpNoticeText');
+    ta.focus();
+    ta.select();
+    document.getElementById('copyNoticeMsg').textContent = '✅ 전체 선택되었습니다! 길게 누르거나 Ctrl+C로 복사해 붙여넣으세요.';
+  };
+})();
+</script>
+</body>
+</html>
