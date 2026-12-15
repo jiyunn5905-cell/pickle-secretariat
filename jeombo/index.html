@@ -967,14 +967,15 @@ ${fixList}
     const tbody = document.getElementById('trainingMockBody');
     tbody.innerHTML = mockRows.map(r => {
       if (!showRight) {
+        const hl = r.isLast ? 'hl-cell' : '';
         return `<tr>
           <td style="text-align:center;">${r.isLast ? '<span class="red-num">22</span>' : ''}</td>
-          <td class="mono" style="font-size:11px;">${r.id}</td>
-          <td>${r.title}</td>
-          <td style="text-align:center;">직무연수</td>
-          <td>2022학년도 (${r.hours})</td>
-          <td style="text-align:center;">Y</td>
-          <td class="${r.isLast ? 'hl-cell' : ''}"><strong>${r.acc}</strong></td>
+          <td class="mono ${hl}" style="font-size:11px;">${r.id}</td>
+          <td class="${hl}">${r.title}</td>
+          <td class="${hl}" style="text-align:center;">직무연수</td>
+          <td class="${hl}">2022학년도 (${r.hours})</td>
+          <td class="${hl}" style="text-align:center;">Y</td>
+          <td class="${hl}"><strong>${r.acc}</strong></td>
         </tr>`;
       }
       return `<tr>
@@ -995,9 +996,9 @@ ${fixList}
       callout.className = 'callout ok';
       callout.innerHTML = '<strong>✅ 올바른 표기 완료!</strong>각 연수 이수번호·직무연수 여부·시간이 한 행씩 통째로 연결되어 60시간 이상임이 즉시 확인됩니다.';
     } else {
-      desc.innerHTML = '<strong>❌ 흔한 반려 실수:</strong> 마지막 연수의 "연도별연수시간누계" 한 칸에만 형광펜과 번호를 표시한 경우입니다.';
+      desc.innerHTML = '<strong>❌ 흔한 반려 실수:</strong> 60시간을 넘긴 <strong>마지막 1줄(연수이수번호~누계 전체 1행)만</strong> 형광펜과 번호를 표시하고, 앞선 연수 줄들을 빼먹은 경우입니다.';
       callout.className = 'callout danger';
-      callout.innerHTML = '<strong>⚠️ 반려 사유!</strong>누계 칸에만 칠하면 중간에 자율·자격연수가 섞였는지 확인할 수 없어 반려됩니다. 반드시 <strong>연수이수번호~누계까지 행 전체</strong>에 형광펜을 칠하세요.';
+      callout.innerHTML = '<strong>⚠️ 반려 사유!</strong>마지막 1줄(15시간)만 칠하면 나머지 45시간 이상이 직무연수인지 확인할 수 없어 반려됩니다. 반드시 60시간을 채우는 데 포함된 <strong>해당 연수 여러 줄 전부</strong>에 형광펜과 빨간 번호를 표시하세요.';
     }
   }
   document.getElementById('btnShowWrong').onclick = () => {
