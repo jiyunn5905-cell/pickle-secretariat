@@ -416,8 +416,8 @@
             휴직 기간 중 경력점·담임 등 실적점은 <strong>0점</strong>입니다. (단, <strong>관외전보</strong> 계획에는 육아휴직 중 취득한 <strong>원격·야간대학원 학위</strong> 및 <strong>직무연수 실적점</strong> 예외 인정이 명시돼 있으며, 일반 주간대학원 학위는 불가합니다. 관내는 공문상 단서가 없으니 교육지원청 기준 확인을 권장합니다.)
           </div>
           <div class="principle-item">
-            <div class="p-head">4️⃣ 경력점 당겨쓰기</div>
-            최근 5년 내 휴직으로 제외된 개월 수만큼 그 직전 근무경력 기간의 점수를 <strong>당겨쓸 수</strong> 있습니다.
+            <div class="p-head">4️⃣ 경력점 당겨쓰기 (관내 vs 관외 차이!)</div>
+            <strong>관외전보</strong>는 타 학교 포함 최근 5년을 인정하므로 이전 학교 점수도 당겨쓸 수 있지만, <strong>관내전보</strong>는 <strong>현임교 근무기간 안에서만</strong> 당겨쓸 수 있어 현임교 5년 미만이면 이전 학교 점수를 끌어올 수 없습니다. (※ 현임교 경력점 만점이 되는 해까지 근무 가능)
           </div>
         </div>
 
@@ -892,18 +892,19 @@ ${fixList}
       if (p.type === 'maternity') return `• <strong>구간 ${idx+1} (출산휴가, ${days}일):</strong> <span style="color:var(--ok); font-weight:700;">근무경력·점수 모두 인정</span> (육아휴직 1년 산정에서 제외)`;
       if (p.type === 'admin_dispatch') return `• <strong>구간 ${idx+1} (동일지역 행정기관 파견, ${days}일):</strong> <span style="color:var(--ok); font-weight:700;">현임교 경력·점수 모두 산입</span>`;
       if (p.type === 'childcare') {
-        if (days < 365) return `• <strong>구간 ${idx+1} (육아휴직 ${days}일 · 약 ${approxMonths}개월):</strong> 1년 미만이므로 <span style="color:var(--ok); font-weight:700;">현임교 근무연한 산입</span> (경력·실적점은 0점, 연속 연장 시 합산 365일↑면 전체 미산입)`;
+        if (days < 365) return `• <strong>구간 ${idx+1} (육아휴직 ${days}일 · 약 ${approxMonths}개월):</strong> 1년 미만이므로 <span style="color:var(--ok); font-weight:700;">현임교 근무연한(5년)에 포함</span> (만기 빨리 도달 · 점수는 0점, 연속 연장 시 합산 365일↑면 전체 미산입)`;
         excludedDays += days;
-        return `• <strong>구간 ${idx+1} (육아휴직 ${days}일 · 약 ${approxMonths}개월):</strong> 1년 이상이므로 <span style="color:var(--red-circle); font-weight:700;">현임교 근무경력 및 점수 전부 미산입</span>`;
+        return `• <strong>구간 ${idx+1} (육아휴직 ${days}일 · 약 ${approxMonths}개월):</strong> 1년 이상이므로 <span style="color:var(--red-circle); font-weight:700;">근무연한(5년)에서 제외 · 점수 미산입</span> (제외된 만큼 현임교 더 근무 가능)`;
       }
       excludedDays += days;
-      return `• <strong>구간 ${idx+1} (일반·질병휴직 ${days}일):</strong> <span style="color:var(--red-circle); font-weight:700;">근무경력 및 점수 전부 미산입</span>`;
+      return `• <strong>구간 ${idx+1} (일반·질병휴직 ${days}일):</strong> <span style="color:var(--red-circle); font-weight:700;">근무연한(5년)에서 제외 · 점수 미산입</span> (제외된 만큼 현임교 더 근무 가능)`;
     });
 
     const excludedMonths = Math.round(excludedDays / 30.4375);
     html += `<div class="callout ok"><strong>📊 구간별 판정 결과 (제외 기간 합계 약 ${excludedMonths}개월)</strong>
       ${details.join('<br>')}<br><br>
-      <strong>💡 중간 복직 &amp; 점수 계산:</strong> 구간 사이 실제 복직 근무 월수는 100% 산입되며, 제외된 약 ${excludedMonths}개월만큼 <strong>이전 경력기간 점수를 당겨쓸 수</strong> 있습니다.
+      <strong>🏫 학교 만기(5년) 기준:</strong> '연한에 포함(산입)'이면 쉬는 기간도 5년에 채워져 <strong>더 남고 싶을 땐 불리(빨리 이동) / 빨리 옮기고 싶을 땐 유리</strong>합니다.<br>
+      <strong>💡 점수 당겨쓰기:</strong> <strong>관외전보</strong>는 이전 학교 경력 포함 약 ${excludedMonths}개월을 당겨쓸 수 있고, <strong>관내전보</strong>는 <strong>현임교 근무기간 안에서만</strong> 당겨쓸 수 있습니다.
     </div>`;
     document.getElementById('leavePeriodsResult').innerHTML = html;
   }
