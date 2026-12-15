@@ -1270,6 +1270,18 @@ ${fixList}
     return Math.max(1, mos);
   }
 
+  function fmtYM(totalMonths) {
+    const m = Math.max(0, Math.round(totalMonths));
+    return `${Math.floor(m / 12)}년 ${m % 12}개월`;
+  }
+
+  function overlapMonths(s1, e1, s2, e2) {
+    const s = s1 > s2 ? s1 : s2;
+    const e = e1 < e2 ? e1 : e2;
+    if (s > e) return 0;
+    return monthsBetween(s, e);
+  }
+
   function parseNeisPdf(lines) {
     // 인쇄 머리글("용성초등학교/2026.12.15 12:27/IP/이름")과 쪽번호는 표 행에 섞여 들어오므로 먼저 걷어낸다
     lines = lines.filter(ln => !/^\d+\s*\/\s*\d+$/.test(ln.trim()) && !/\/\s*\d{4}\.\d{2}\.\d{2}\s+\d{2}:\d{2}\s*\//.test(ln));
@@ -1313,7 +1325,7 @@ ${fixList}
     else if (/석사/.test(eduText) && !/예정/.test(eduText)) { degree = 1.0; degreeLabel = '석사학위 (1.000점)'; }
 
     // 3. 포상 (9. 포상)
-    const awardLines = (sections.award || []).join('\n');
+    const awardLines = (sections.award || []).join(' ');
     const awardMatches = [...awardLines.matchAll(/(\d{4}\.\d{2}\.\d{2})\s+([^\s]+표창|훈장|포장|모범공무원)/g)];
     const awardByYear = {};
     const awardScoreMap = t => {
@@ -1332,18 +1344,19 @@ ${fixList}
     const awards = Object.values(awardByYear).sort((a, b) => b.score - a.score).slice(0, 2);
     const awardScore = awards.reduce((s, a) => s + a.score, 0);
 
-    // 4. 직무연수 (7. 연수이수)
-    const trText = (sections.training || []).join('\n');
-    const trBlocks = trText.split(/(?=\d{4}\.\d{2}\.\d{2}\s*~\s*\d{4}\.\d{2}\.\d{2}|직무\s*연수)/);
+    // 4. 직무연수 (7. 연수이수) — 줄바꿈 대응: 날짜 쌍 앞뒤 문맥에서 직무연수 및 누계시간 추출
+    const trText = (sections.training || []).join(' ').replace(/\s+/g, ' ');
     const trainingByYear = {};
-    const trRows = (sections.training || []);
-    for (let i = 0; i < trRows.length; i++) {
-      const row = trRows[i] + ' ' + (trRows[i + 1] || '');
-      const dm = row.match(/(\d{4})\.(\d{2})\.\d{2}/);
-      const hm = row.match(/(\d+)\s*시간\s*(\d+)\s*분/);
-      if (dm && hm) {
-        let ay = Number(dm[1]);
-        if (Number(dm[2]) <= 2) ay -= 1; // 1~2월은 전 학년도
+    const trDateRe = /(\d{4})\.(\d{2})\.(\d{2})\s*~\s*(\d{4})\.(\d{2})\.(\d{2})/g;
+    let tm;
+    while ((tm = trDateRe.exec(trText)) !== null) {
+      let ay = Number(tm[1]);
+      if (Number(tm[2]) <= 2) ay -= 1; // 1~2월은 전 학년도
+      const ctx = trText.slice(Math.max(0, tm.index - 140), Math.min(trText.length, tm.index + 220));
+      if (/기타\s*연수|자격\s*연수/.test(ctx) && !/직무\s*연수/.test(ctx)) continue;
+      const ctxNoParen = ctx.replace(/\([^)]*\)/g, ' ');
+      const hm = ctxNoParen.match(/(\d+)\s*시간\s*(\d+)\s*분/);
+      if (hm) {
         const mins = Number(hm[1]) * 60 + Number(hm[2]);
         if (!trainingByYear[ay] || mins > trainingByYear[ay].mins) {
           trainingByYear[ay] = { year: ay, mins, label: `${hm[1]}시간 ${hm[2]}분` };
@@ -1356,14 +1369,18 @@ ${fixList}
     const trainingYearsCount = Math.min(5, validTrainingYears.length);
     const trainingScore = trainingYearsCount * 0.5;
 
-    // 5. 연구·시범학교 (12. 가산점)
-    const bonusText = (sections.bonus || []).join('\n');
-    const resSchoolMatches = [...bonusText.matchAll(/연구[・·]시범학교[^\n]*?(\d{4}\.\d{2}\.\d{2})\s*~\s*(\d{4}\.\d{2}\.\d{2})([^\n]*)/g)];
-    const resSchools = resSchoolMatches.map(m => {
-      const mos = monthsBetween(m[1], m[2]);
-      const isEdu = /교육부/.test(m[3]);
-      return { start: m[1].replace(/\./g, '-'), end: m[2].replace(/\./g, '-'), months: mos, rate: isEdu ? 0.03 : 0.02, type: isEdu ? '교육부' : '도지정' };
-    });
+    // 5. 연구·시범학교 (12. 가산점) — 줄바꿈 대응
+    const bonusText = (sections.bonus || []).join(' ').replace(/\s+/g, ' ');
+    const resSchools = [];
+    const resRe = /연구[・·]시범학교[^0-9]{0,30}(\d{4}\.\d{2}\.\d{2})\s*~\s*(\d{4}\.\d{2}\.\d{2})(.{0,60})/g;
+    let rm;
+    while ((rm = resRe.exec(bonusText)) !== null) {
+      const s = rm[1].replace(/\./g, '-');
+      const e = rm[2].replace(/\./g, '-');
+      const mos = monthsBetween(s, e);
+      const isEdu = /교육부/.test(rm[3]);
+      resSchools.push({ start: s, end: e, months: mos, rate: isEdu ? 0.03 : 0.02, type: isEdu ? '교육부' : '도지정' });
+    }
 
     // 6. 보충기재 (17. 보충기재)
     const suppText = (sections.supp || []).join('\n');
@@ -1382,12 +1399,11 @@ ${fixList}
     }
 
     // 7. 경력 & 휴직 (16. 경력)
-    const careerText = (sections.career || []).join('\n');
+    const careerText = (sections.career || []).join(' ').replace(/\s+/g, ' ');
     const cRows = careerText.split(/(?=\d{4}\.\d{2}\.\d{2}\s*~)/);
     const leavesRaw = [];
     const homerooms = [];
     const schoolStarts = [];
-    // 나이스 표는 종료일이 시작일과 다른 줄에 찍히므로, 행 묶음 안의 날짜를 모두 모아 시작/종료를 정한다
     const schoolShort = schoolMatch ? currentSchool.replace(/(초등학교|중학교|고등학교|유치원)$/, '') : '';
 
     for (const r of cRows) {
@@ -1397,7 +1413,7 @@ ${fixList}
       const endRaw = allDates.slice(1).find(d => d > allDates[0]);
       const e = endRaw ? endRaw.replace(/\./g, '-') : cutoffDate;
       const mentionsSchool = schoolShort && r.includes(schoolShort);
-      if (mentionsSchool && !/휴직|파견|전출|면직/.test(r)) {
+      if (mentionsSchool && /(?:부처내\)?전보|전보|신규|임용)/.test(r) && !/조직명칭변경|휴직|파견|전출|면직/.test(r)) {
         schoolStarts.push(s);
       }
       if (/육아휴직|휴직연장|질병휴직|일반휴직/.test(r)) {
@@ -1407,7 +1423,7 @@ ${fixList}
         homerooms.push({ start: s, end: e, school: mentionsSchool ? currentSchool : '이전학교' });
       }
     }
-    const currentSchoolStart = schoolStarts.length ? schoolStarts.sort()[0] : fiveYrStart;
+    const currentSchoolStart = schoolStarts.length ? schoolStarts.sort().slice(-1)[0] : fiveYrStart;
 
     // 연속 휴직 병합 (3일 이내 간격은 연장으로 병합)
     leavesRaw.sort((a, b) => a.start.localeCompare(b.start));
@@ -1428,25 +1444,35 @@ ${fixList}
 
     // 현임교 경력 계산 (관내)
     const inTotalMonthsRaw = monthsBetween(currentSchoolStart, cutoffDate);
-    const inLeaveExcluded = mergedLeaves
-      .filter(lv => lv.end >= currentSchoolStart)
-      .reduce((s, lv) => s + lv.months, 0);
+    const inLeaveExcluded = mergedLeaves.reduce((s, lv) => s + overlapMonths(lv.start, lv.end, currentSchoolStart, cutoffDate), 0);
     const inNetMonths = Math.max(0, Math.min(60, inTotalMonthsRaw - inLeaveExcluded));
     const inCanPullBack = inTotalMonthsRaw >= 60;
     const inCareerScore = inNetMonths * 1.0;
 
-    // 관외 최근 5년 경력 계산
-    const outLeaveIn5Yr = mergedLeaves
-      .filter(lv => lv.end >= fiveYrStart)
-      .reduce((s, lv) => s + lv.months, 0);
-    const outNetMonths = 60; // 최근 5년 내 휴직 제외분은 이전 경력 당겨쓰기 가능(임용 후 5년 이상 기준)
-    const outCareerScore = Math.min(60, outNetMonths * 1.0);
+    // 관외 최근 5년 경력 계산 (최초 임용일 기준 총 재직 월수에서 휴직 제외)
+    const firstHire = cRows.map(r => r.match(/(\d{4}\.\d{2}\.\d{2})/)).filter(Boolean).map(m => m[1].replace(/\./g, '-')).sort()[0] || fiveYrStart;
+    const totalCareerRaw = monthsBetween(firstHire, cutoffDate);
+    const totalLeaveMos = mergedLeaves.reduce((s, lv) => s + lv.months, 0);
+    const outNetMonths = Math.max(0, Math.min(60, totalCareerRaw - totalLeaveMos));
+    const outLeaveIn5Yr = mergedLeaves.reduce((s, lv) => s + overlapMonths(lv.start, lv.end, fiveYrStart, cutoffDate), 0);
+    const outCareerScore = outNetMonths * 1.0;
 
-    // 교육활동경력 계산 (현임교 기준)
-    const inHomeroomMos = homerooms.filter(h => h.start >= currentSchoolStart).reduce((s, h) => s + monthsBetween(h.start, h.end), 0);
-    const inSubjMos = suppItems.filter(i => i.role === '교과전담/교무행정' && i.start >= currentSchoolStart).reduce((s, i) => s + i.months, 0);
-    const inSpecMos = suppItems.filter(i => i.role === '특수통합학급 담임' && i.start >= currentSchoolStart).reduce((s, i) => s + i.months, 0);
-    const inResMos = resSchools.filter(r => r.start >= currentSchoolStart).reduce((s, r) => s + r.months, 0);
+    // 교육활동경력 계산 (현임교 기준 - 휴직 겹치는 달 차감)
+    const calcActMonths = (items, winStart, winEnd) => {
+      return items.reduce((sum, it) => {
+        const base = overlapMonths(it.start, it.end, winStart, winEnd);
+        if (!base) return sum;
+        const ws = it.start > winStart ? it.start : winStart;
+        const we = it.end < winEnd ? it.end : winEnd;
+        const lvOverlap = mergedLeaves.reduce((ls, lv) => ls + overlapMonths(lv.start, lv.end, ws, we), 0);
+        return sum + Math.max(0, base - lvOverlap);
+      }, 0);
+    };
+
+    const inHomeroomMos = calcActMonths(homerooms, currentSchoolStart, cutoffDate);
+    const inSubjMos = calcActMonths(suppItems.filter(i => i.role === '교과전담/교무행정'), currentSchoolStart, cutoffDate);
+    const inSpecMos = calcActMonths(suppItems.filter(i => i.role === '특수통합학급 담임'), currentSchoolStart, cutoffDate);
+    const inResMos = calcActMonths(resSchools, currentSchoolStart, cutoffDate);
 
     const inActivityScore = inHomeroomMos * 0.02 + inSubjMos * 0.03 + inSpecMos * 0.01 + inResMos * 0.02;
     const bonusScore = awardScore + degree + trainingScore;
@@ -1454,7 +1480,7 @@ ${fixList}
     return {
       currentSchool, currentSchoolStart, yr,
       inTotalMonthsRaw, inLeaveExcluded, inNetMonths, inCanPullBack, inCareerScore,
-      outLeaveIn5Yr, outCareerScore,
+      outLeaveIn5Yr, outNetMonths, outCareerScore,
       inHomeroomMos, inSubjMos, inSpecMos, inResMos, inActivityScore,
       awards, awardScore, degree, degreeLabel, validTrainingYears, trainingYearsCount, trainingScore, bonusScore,
       mergedLeaves, suppItems, resSchools,
@@ -1476,7 +1502,7 @@ ${fixList}
       document.getElementById('pdfInResult').innerHTML = `
         <div style="font-size:26px; font-weight:800; color:var(--primary); margin-bottom:8px;">${res.inTotal.toFixed(3)}점</div>
         <div style="font-size:13.5px; line-height:1.7;">
-          • <strong>근무경력:</strong> ${res.inCareerScore.toFixed(3)}점 (${res.inNetMonths}개월 인정)<br>
+          • <strong>근무경력:</strong> ${res.inCareerScore.toFixed(3)}점 (${fmtYM(res.inNetMonths)} 인정)<br>
           • <strong>교육활동경력:</strong> ${res.inActivityScore.toFixed(3)}점<br>
           • <strong>가산점:</strong> ${res.bonusScore.toFixed(3)}점<br>
           • <strong>당겨쓰기:</strong> ${res.inCanPullBack ? '현임교 5년 이상(현임교 내 가능)' : '<span style="color:var(--red-circle);">현임교 5년 미만(불가)</span>'}
@@ -1485,22 +1511,34 @@ ${fixList}
       document.getElementById('pdfOutResult').innerHTML = `
         <div style="font-size:26px; font-weight:800; color:var(--ok); margin-bottom:8px;">${res.outTotal.toFixed(3)}점</div>
         <div style="font-size:13.5px; line-height:1.7;">
-          • <strong>근무경력:</strong> ${res.outCareerScore.toFixed(3)}점 (최근 5년 + 이전 경력 당겨쓰기 반영)<br>
-          • <strong>교육활동경력:</strong> ${res.inActivityScore.toFixed(3)}점 (+ 이전 5년 내 실적 추가 가능)<br>
+          • <strong>근무경력:</strong> ${res.outCareerScore.toFixed(3)}점 (${fmtYM(res.outNetMonths)} 인정${res.outLeaveIn5Yr > 0 ? ', 휴직분 당겨쓰기 반영' : ''})<br>
+          • <strong>교육활동경력:</strong> ${res.inActivityScore.toFixed(3)}점 (${res.outLeaveIn5Yr > 0 ? '당겨쓴 기간 실적 별도 가산' : '현임교 실적 동일'})<br>
           • <strong>가산점:</strong> ${res.bonusScore.toFixed(3)}점 (+ 벽지·우대가산점 별도)<br>
           • <strong>당겨쓰기:</strong> <span style="color:var(--ok);">타 학교 포함 이전 경력 당겨쓰기 가능</span>
         </div>`;
 
-      const leaveHtml = res.mergedLeaves.length
-        ? res.mergedLeaves.map((lv, i) => `• <strong>구간 ${i+1} (${lv.kind}, ${lv.start}~${lv.end}, ${lv.days}일):</strong> ${lv.isUnder1Yr ? '<span style="color:var(--ok);font-weight:700;">1년 미만 → 근무연한 포함(만기↑), 점수 0</span>' : '<span style="color:var(--red-circle);font-weight:700;">1년 이상 → 근무연한·점수 제외</span>'}`).join('<br>')
-        : '• 최근 경력에서 휴직 이력이 발견되지 않았습니다.';
+      const leaveParts = [];
+      for (let i = 0; i < res.mergedLeaves.length; i++) {
+        const lv = res.mergedLeaves[i];
+        leaveParts.push(`• <strong>구간 ${i+1} (${lv.kind}, ${lv.start}~${lv.end}, ${lv.days}일):</strong> ${lv.isUnder1Yr ? '<span style="color:var(--ok);font-weight:700;">1년 미만 → 근무연한 포함(만기↑), 점수 0</span>' : '<span style="color:var(--red-circle);font-weight:700;">1년 이상 → 근무연한·점수 제외</span>'}`);
+        const nextLv = res.mergedLeaves[i + 1];
+        if (nextLv) {
+          const gapDays = Math.round((new Date(nextLv.start) - new Date(lv.end)) / 86400000) - 1;
+          if (gapDays >= 75 && gapDays <= 105) {
+            const gStart = new Date(new Date(lv.end).getTime() + 86400000).toISOString().slice(0, 10);
+            const gEnd = new Date(new Date(nextLv.start).getTime() - 86400000).toISOString().slice(0, 10);
+            leaveParts.push(`• <span style="color:var(--primary-dark);"><strong>↳ 사이 복직·출산휴가 추정 (${gStart}~${gEnd}, ${gapDays}일):</strong> 출산휴가(90일) 및 복직 기간은 <strong>정상 근무경력(산입)</strong>으로 인정되며, 앞뒤 육아휴직과 분리해 계산합니다.</span>`);
+          }
+        }
+      }
+      const leaveHtml = leaveParts.length ? leaveParts.join('<br>') : '• 최근 경력에서 휴직 이력이 발견되지 않았습니다.';
 
       document.getElementById('pdfDetailBoxes').innerHTML = `
         <div class="callout" style="margin-top:0;"><strong>🍼 자동 추출된 휴직 구간</strong>${leaveHtml}</div>
         <div class="callout ok"><strong>📋 자동 추출된 가산점 · 보충기재 · 연구학교</strong>
-          • <strong>직무연수(60시간↑):</strong> ${res.trainingYearsCount}개 학년도 인정 (${res.trainingScore.toFixed(3)}점) — ${res.validTrainingYears.map(t => `${t.year}년(${t.label})`).join(', ') || '없음'}<br>
+          • <strong>직무연수(60시간↑):</strong> ${res.trainingYearsCount}개 학년도 인정 (${res.trainingScore.toFixed(3)}점) — ${res.validTrainingYears.map(t => `${t.year}학년도(${t.label})`).join(', ') || '없음'}<br>
           • <strong>학위:</strong> ${res.degreeLabel} / <strong>포상:</strong> ${res.awards.map(a => `${a.date} ${a.name}(${a.score})`).join(', ') || '없음'}<br>
-          • <strong>담임:</strong> ${res.inHomeroomMos}개월 · <strong>특수통합:</strong> ${res.inSpecMos}개월 · <strong>교과전담/교무행정:</strong> ${res.inSubjMos}개월 · <strong>연구시범학교:</strong> ${res.inResMos}개월
+          • <strong>담임:</strong> ${fmtYM(res.inHomeroomMos)} · <strong>특수통합:</strong> ${fmtYM(res.inSpecMos)} · <strong>교과전담/교무행정:</strong> ${fmtYM(res.inSubjMos)} · <strong>연구시범학교:</strong> ${fmtYM(res.inResMos)}
         </div>`;
     } catch (err) {
       pdfStatus.innerHTML = `<span style="color:var(--red-circle);">⚠️ PDF를 읽는 중 오류가 발생했습니다: ${err.message}</span>`;
