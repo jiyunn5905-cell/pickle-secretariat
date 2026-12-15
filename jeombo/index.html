@@ -761,9 +761,20 @@
 
       <div class="card" style="margin-top:14px; border-top:4px solid var(--primary-dark);">
         <div class="card-title">
-          <span>❓ 판독 중 확인·역질문 필요 항목</span>
+          <span>❓ 판독 중 확인·역질문 답변하기</span>
+          <span id="pdfAnswerBadge" style="font-size:12px; color:var(--primary-dark); font-weight:700;"></span>
         </div>
+        <p class="card-sub" style="margin-bottom:10px;">각 항목의 답변을 누르면 <strong>위 관내·관외 예상 점수와 아래 수정 칸이 즉시 다시 계산</strong>됩니다.</p>
         <div id="pdfCheckList"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px; border-top:4px solid var(--ok);">
+        <div class="card-title">
+          <span>✏️ 추출 항목 · 점수 직접 수정하기</span>
+          <button class="btn sm" id="btnResetPdfEdit">🔄 원판독으로 되돌리기</button>
+        </div>
+        <p class="card-sub" style="margin-bottom:12px;">역질문 답변 외에 빠졌거나 다르게 읽힌 경력·가산점이 있다면 숫자를 직접 고쳐 최종 점수를 맞출 수 있습니다.</p>
+        <div id="pdfEditGrid" class="common-grid" style="margin-top:0;"></div>
       </div>
     </div>
   </section>
@@ -1515,17 +1526,249 @@ ${fixList}
     const bonusScore = awardScore + degree + trainingScore;
 
     return {
-      currentSchool, currentSchoolStart, yr,
+      currentSchool, currentSchoolStart, yr, cutoffDate, firstHire,
       inTotalMonthsRaw, inLeaveExcluded, inNetMonths, inCanPullBack, inCareerScore,
       outLeaveIn5Yr, outNetMonths, outCareerScore,
       inHomeroomMos, inSubjMos, inSpecMos, inResMos, inActivityScore,
       awards, awardScore, degree, degreeLabel, validTrainingYears, trainingYearsCount, trainingScore, bonusScore,
       trainingByYear, trainingSpecialByYear,
-      mergedLeaves, suppItems, resSchools,
+      mergedLeaves, suppItems, resSchools, homerooms,
       inTotal: inCareerScore + inActivityScore + bonusScore,
       outTotal: outCareerScore + inActivityScore + bonusScore
     };
   }
+
+  let rawPdfBase = null;
+  let pdfGaps = [];
+  let pdfQuestionDefs = [];
+  let pdfAnswers = {};
+  let pdfManualEdit = null;
+
+  function computePdfState(useManual) {
+    if (!rawPdfBase) return null;
+    const base = rawPdfBase;
+
+    // 1. 역질문 답변 기반 휴직 목록 재구성
+    const leaves = base.mergedLeaves.map(lv => ({ ...lv }));
+    pdfGaps.forEach(g => {
+      if (pdfAnswers['gap_' + g.idx] === 'exclude') {
+        leaves.push({
+          start: g.start,
+          end: g.end,
+          kind: '확인된 별도 휴직·제외',
+          days: g.days,
+          months: monthsBetween(g.start, g.end),
+          isUnder1Yr: g.days < 365
+        });
+      }
+    });
+    leaves.sort((a, b) => a.start.localeCompare(b.start));
+
+    const inLeaveExcluded = leaves.reduce((s, lv) => s + overlapMonths(lv.start, lv.end, base.currentSchoolStart, base.cutoffDate), 0);
+    const inNetMonthsAuto = Math.max(0, Math.min(60, base.inTotalMonthsRaw - inLeaveExcluded));
+    const totalCareerRaw = monthsBetween(base.firstHire, base.cutoffDate);
+    const totalLeaveMos = leaves.reduce((s, lv) => s + lv.months, 0);
+    const outNetMonthsAuto = Math.max(0, Math.min(60, totalCareerRaw - totalLeaveMos));
+    const fiveYrStart = `${base.yr - 5}-03-01`;
+    const outLeaveIn5Yr = leaves.reduce((s, lv) => s + overlapMonths(lv.start, lv.end, fiveYrStart, base.cutoffDate), 0);
+
+    const calcAct = (items) => items.reduce((sum, it) => {
+      const bMos = overlapMonths(it.start, it.end, base.currentSchoolStart, base.cutoffDate);
+      if (!bMos) return sum;
+      const ws = it.start > base.currentSchoolStart ? it.start : base.currentSchoolStart;
+      const we = it.end < base.cutoffDate ? it.end : base.cutoffDate;
+      const lvOv = leaves.reduce((ls, lv) => ls + overlapMonths(lv.start, lv.end, ws, we), 0);
+      return sum + Math.max(0, bMos - lvOv);
+    }, 0);
+
+    const inHomeroomMosAuto = calcAct(base.homerooms);
+    const inSubjMosAuto = calcAct(base.suppItems.filter(i => i.role === '교과전담/교무행정'));
+    const inSpecMosAuto = calcAct(base.suppItems.filter(i => i.role === '특수통합학급 담임'));
+    const inResMosAuto = calcAct(base.resSchools);
+
+    // 2. 연수 답변 반영
+    const trMap = new Map(base.validTrainingYears.map(t => [t.year, t]));
+    Object.keys(base.trainingByYear || {}).map(Number).forEach(y => {
+      if (y < base.yr - 5 || y > base.yr - 1) return;
+      const ans = pdfAnswers['train_' + y];
+      if (ans === 'include') trMap.set(y, base.trainingByYear[y]);
+      else if (ans === 'exclude') trMap.delete(y);
+    });
+    const validTrainingYears = [...trMap.values()].sort((a, b) => b.year - a.year);
+    const trainingYearsCountAuto = Math.min(5, validTrainingYears.length);
+
+    // 3. 수동 수정이 있으면 우선, 없으면 답변 반영 자동 값 사용
+    const m = useManual && pdfManualEdit ? pdfManualEdit : null;
+    const inNetMonths = m ? m.inNetMonths : inNetMonthsAuto;
+    const outNetMonths = m ? m.outNetMonths : outNetMonthsAuto;
+    const inHomeroomMos = m ? m.inHomeroomMos : inHomeroomMosAuto;
+    const inSubjMos = m ? m.inSubjMos : inSubjMosAuto;
+    const inSpecMos = m ? m.inSpecMos : inSpecMosAuto;
+    const inResMos = m ? m.inResMos : inResMosAuto;
+    const trainingYearsCount = m ? m.trainingYearsCount : trainingYearsCountAuto;
+    const degree = m ? m.degree : base.degree;
+    const awardScore = m ? m.awardScore : base.awardScore;
+
+    const inCareerScore = inNetMonths * 1.0;
+    const outCareerScore = outNetMonths * 1.0;
+    const inActivityScore = inHomeroomMos * 0.02 + inSubjMos * 0.03 + inSpecMos * 0.01 + inResMos * 0.02;
+    const trainingScore = trainingYearsCount * 0.5;
+    const bonusScore = awardScore + degree + trainingScore;
+
+    return {
+      ...base,
+      mergedLeaves: leaves,
+      inLeaveExcluded, inNetMonths, inCareerScore,
+      outLeaveIn5Yr, outNetMonths, outCareerScore,
+      inHomeroomMos, inSubjMos, inSpecMos, inResMos, inActivityScore,
+      validTrainingYears, trainingYearsCount, trainingScore,
+      degree, awardScore, bonusScore,
+      inTotal: inCareerScore + inActivityScore + bonusScore,
+      outTotal: outCareerScore + inActivityScore + bonusScore
+    };
+  }
+
+  function renderPdfResults(res) {
+    lastPdfCalcState = res;
+    const isModified = !!pdfManualEdit || Object.keys(pdfAnswers).some(k => {
+      const v = pdfAnswers[k];
+      return v && v !== 'default';
+    });
+    const badgeHtml = isModified ? ' <span style="font-size:12px; background:var(--primary-soft); color:var(--primary-dark); padding:2px 8px; border-radius:999px; font-weight:700; vertical-align:middle;">수정 반영됨</span>' : '';
+
+    document.getElementById('pdfInResult').innerHTML = `
+      <div style="font-size:26px; font-weight:800; color:var(--primary); margin-bottom:8px;">${res.inTotal.toFixed(3)}점${badgeHtml}</div>
+      <div style="font-size:13.5px; line-height:1.7;">
+        • <strong>근무경력:</strong> ${res.inCareerScore.toFixed(3)}점 (${fmtYM(res.inNetMonths)} 인정)<br>
+        • <strong>교육활동경력:</strong> ${res.inActivityScore.toFixed(3)}점<br>
+        • <strong>가산점:</strong> ${res.bonusScore.toFixed(3)}점<br>
+        • <strong>당겨쓰기:</strong> ${res.inCanPullBack ? '현임교 5년 이상(현임교 내 가능)' : '<span style="color:var(--red-circle);">현임교 5년 미만(불가)</span>'}
+      </div>`;
+
+    document.getElementById('pdfOutResult').innerHTML = `
+      <div style="font-size:26px; font-weight:800; color:var(--ok); margin-bottom:8px;">${res.outTotal.toFixed(3)}점${badgeHtml}</div>
+      <div style="font-size:13.5px; line-height:1.7;">
+        • <strong>근무경력:</strong> ${res.outCareerScore.toFixed(3)}점 (${fmtYM(res.outNetMonths)} 인정${res.outLeaveIn5Yr > 0 ? ', 휴직분 당겨쓰기 반영' : ''})<br>
+        • <strong>교육활동경력:</strong> ${res.inActivityScore.toFixed(3)}점 (${res.outLeaveIn5Yr > 0 ? '당겨쓴 기간 실적 별도 가산' : '현임교 실적 동일'})<br>
+        • <strong>가산점:</strong> ${res.bonusScore.toFixed(3)}점 (+ 벽지·우대가산점 별도)<br>
+        • <strong>당겨쓰기:</strong> <span style="color:var(--ok);">타 학교 포함 이전 경력 당겨쓰기 가능</span>
+      </div>`;
+
+    const leaveParts = [];
+    for (let i = 0; i < rawPdfBase.mergedLeaves.length; i++) {
+      const lv = rawPdfBase.mergedLeaves[i];
+      leaveParts.push(`• <strong>구간 ${i+1} (${lv.kind}, ${lv.start}~${lv.end}, ${lv.days}일):</strong> ${lv.isUnder1Yr ? '<span style="color:var(--ok);font-weight:700;">1년 미만 → 근무연한 포함(만기↑), 점수 0</span>' : '<span style="color:var(--red-circle);font-weight:700;">1년 이상 → 근무연한·점수 제외</span>'}`);
+      const g = pdfGaps.find(x => x.idx === i);
+      if (g && (g.isMaternity || g.needsCheck)) {
+        const gAns = pdfAnswers['gap_' + g.idx];
+        const tag = gAns === 'exclude'
+          ? '<span style="color:var(--red-circle);font-weight:700;">[답변: 별도 휴직으로 제외 반영]</span>'
+          : '<span style="color:var(--ok);font-weight:700;">[출산휴가·복직: 경력 산입]</span>';
+        leaveParts.push(`• <span style="color:var(--primary-dark);"><strong>↳ 휴직 사이 공백 (${g.start}~${g.end}, ${g.days}일):</strong></span> ${tag}`);
+      }
+    }
+    const leaveHtml = leaveParts.length ? leaveParts.join('<br>') : '• 최근 경력에서 휴직 이력이 발견되지 않았습니다.';
+
+    document.getElementById('pdfDetailBoxes').innerHTML = `
+      <div class="callout" style="margin-top:0;"><strong>🍼 자동 추출된 휴직 구간</strong>${leaveHtml}</div>
+      <div class="callout ok"><strong>📋 반영된 가산점 · 보충기재 · 연구학교</strong>
+        • <strong>직무연수(60시간↑):</strong> ${res.trainingYearsCount}개 학년도 인정 (${res.trainingScore.toFixed(3)}점)${res.validTrainingYears.length ? ' — ' + res.validTrainingYears.map(t => `${t.year}학년도(${t.label})`).join(', ') : ''}<br>
+        • <strong>학위:</strong> ${res.degree >= 2 ? '박사(2.0)' : res.degree >= 1 ? '석사(1.0)' : '없음(0)'} / <strong>포상:</strong> ${res.awardScore.toFixed(2)}점${res.awards.length ? ' (' + res.awards.map(a => `${a.date} ${a.name}`).join(', ') + ')' : ''}<br>
+        • <strong>담임:</strong> ${fmtYM(res.inHomeroomMos)} · <strong>특수통합:</strong> ${fmtYM(res.inSpecMos)} · <strong>교과전담/교무행정:</strong> ${fmtYM(res.inSubjMos)} · <strong>연구시범학교:</strong> ${fmtYM(res.inResMos)}
+      </div>`;
+  }
+
+  function renderPdfEditPanel(res) {
+    const grid = document.getElementById('pdfEditGrid');
+    grid.innerHTML = `
+      <div class="field"><label>관내 근무경력 인정 (개월 · 최대 60)</label><input type="number" id="peInNet" min="0" max="60" value="${res.inNetMonths}"></div>
+      <div class="field"><label>관외 최근 5년 인정 (개월 · 최대 60)</label><input type="number" id="peOutNet" min="0" max="60" value="${res.outNetMonths}"></div>
+      <div class="field"><label>담임 경력 (개월 · 월 0.02)</label><input type="number" id="peHomeroom" min="0" max="60" value="${res.inHomeroomMos}"></div>
+      <div class="field"><label>특수통합학급 담임 (개월 · 월 0.01)</label><input type="number" id="peSpec" min="0" max="60" value="${res.inSpecMos}"></div>
+      <div class="field"><label>교과전담·교무행정 (개월 · 월 0.03)</label><input type="number" id="peSubj" min="0" max="60" value="${res.inSubjMos}"></div>
+      <div class="field"><label>연구·시범학교 (개월 · 월 0.02)</label><input type="number" id="peRes" min="0" max="60" value="${res.inResMos}"></div>
+      <div class="field"><label>직무연수 60시간↑ 학년도 수 (최대 5)</label><input type="number" id="peTrain" min="0" max="5" value="${res.trainingYearsCount}"></div>
+      <div class="field"><label>학위 가산점</label>
+        <select id="peDegree">
+          <option value="0"${res.degree === 0 ? ' selected' : ''}>없음 (0점)</option>
+          <option value="1"${res.degree === 1 ? ' selected' : ''}>석사 (1.0점)</option>
+          <option value="2"${res.degree === 2 ? ' selected' : ''}>박사 (2.0점)</option>
+        </select>
+      </div>
+      <div class="field"><label>포상 가산점 (점 · 최대 2.0)</label><input type="number" id="peAward" min="0" max="2" step="0.25" value="${res.awardScore}"></div>
+    `;
+    ['peInNet', 'peOutNet', 'peHomeroom', 'peSpec', 'peSubj', 'peRes', 'peTrain', 'peDegree', 'peAward'].forEach(id => {
+      const el = document.getElementById(id);
+      const onChg = () => {
+        pdfManualEdit = {
+          inNetMonths: Math.max(0, Math.min(60, Number(document.getElementById('peInNet').value) || 0)),
+          outNetMonths: Math.max(0, Math.min(60, Number(document.getElementById('peOutNet').value) || 0)),
+          inHomeroomMos: Math.max(0, Math.min(60, Number(document.getElementById('peHomeroom').value) || 0)),
+          inSpecMos: Math.max(0, Math.min(60, Number(document.getElementById('peSpec').value) || 0)),
+          inSubjMos: Math.max(0, Math.min(60, Number(document.getElementById('peSubj').value) || 0)),
+          inResMos: Math.max(0, Math.min(60, Number(document.getElementById('peRes').value) || 0)),
+          trainingYearsCount: Math.max(0, Math.min(5, Number(document.getElementById('peTrain').value) || 0)),
+          degree: Number(document.getElementById('peDegree').value) || 0,
+          awardScore: Math.max(0, Math.min(2, Number(document.getElementById('peAward').value) || 0))
+        };
+        renderPdfResults(computePdfState(true));
+      };
+      el.addEventListener('input', onChg);
+      el.addEventListener('change', onChg);
+    });
+  }
+
+  function renderPdfQuestions() {
+    const box = document.getElementById('pdfCheckList');
+    const badge = document.getElementById('pdfAnswerBadge');
+    if (!pdfQuestionDefs.length) {
+      badge.textContent = '';
+      box.innerHTML = `<div class="callout ok" style="margin-top:0;"><b>특이사항 없이 깔끔하게 판독되었습니다 ✅</b><div style="margin-top:6px;">확인이 필요한 공백 · 연수 혼재 · 당겨쓰기 조건이 발견되지 않았습니다. 아래 직접 수정 칸에서 세부 숫자만 확인하세요.</div></div>`;
+      return;
+    }
+    const answeredCnt = pdfQuestionDefs.filter(q => pdfAnswers[q.key]).length;
+    badge.textContent = `${answeredCnt} / ${pdfQuestionDefs.length} 답변 완료`;
+
+    box.innerHTML = pdfQuestionDefs.map((q, i) => {
+      const cur = pdfAnswers[q.key];
+      const btns = q.options.map(opt => {
+        const active = cur === opt.val ? ' primary' : '';
+        return `<button type="button" class="btn sm${active}" data-qkey="${q.key}" data-qval="${opt.val}">${opt.label}</button>`;
+      }).join('');
+      return `
+        <div style="padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); margin-bottom:10px;">
+          <div style="font-size:13.5px; line-height:1.6;"><b>${i + 1}.</b> ${q.html}</div>
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">${btns}</div>
+        </div>`;
+    }).join('');
+
+    box.querySelectorAll('button[data-qkey]').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.qkey;
+        const v = btn.dataset.qval;
+        pdfAnswers[k] = v;
+        if (v === 'focus_edit') {
+          document.getElementById('pdfEditGrid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        pdfManualEdit = null; // 역질문 답변 변경 시 답변 기준으로 재산정 후 수정 칸 동기화
+        const updated = computePdfState(false);
+        renderPdfResults(updated);
+        renderPdfEditPanel(updated);
+        renderPdfQuestions();
+      };
+    });
+  }
+
+  document.getElementById('btnResetPdfEdit').onclick = () => {
+    if (!rawPdfBase) return;
+    pdfAnswers = {};
+    pdfManualEdit = null;
+    pdfQuestionDefs.forEach(q => { if (q.defaultVal) pdfAnswers[q.key] = q.defaultVal; });
+    const resetRes = computePdfState(false);
+    renderPdfResults(resetRes);
+    renderPdfEditPanel(resetRes);
+    renderPdfQuestions();
+  };
 
   async function handlePdfFile(file) {
     pdfStatus.textContent = `⏳ "${file.name}" 분석 중입니다...`;
@@ -1533,36 +1776,21 @@ ${fixList}
       const buf = await file.arrayBuffer();
       const { numPages, lines } = await extractPdfLines(buf);
       const res = parseNeisPdf(lines);
-      lastPdfCalcState = res;
+      rawPdfBase = res;
+      pdfAnswers = {};
+      pdfManualEdit = null;
+
       pdfStatus.innerHTML = `✅ <strong>${file.name}</strong> (${numPages}쪽) 분석 완료! 소속: <strong>${res.currentSchool}</strong> (현임교 시작 ${res.currentSchoolStart})`;
       document.getElementById('pdfAnalysisOutput').style.display = 'block';
 
-      document.getElementById('pdfInResult').innerHTML = `
-        <div style="font-size:26px; font-weight:800; color:var(--primary); margin-bottom:8px;">${res.inTotal.toFixed(3)}점</div>
-        <div style="font-size:13.5px; line-height:1.7;">
-          • <strong>근무경력:</strong> ${res.inCareerScore.toFixed(3)}점 (${fmtYM(res.inNetMonths)} 인정)<br>
-          • <strong>교육활동경력:</strong> ${res.inActivityScore.toFixed(3)}점<br>
-          • <strong>가산점:</strong> ${res.bonusScore.toFixed(3)}점<br>
-          • <strong>당겨쓰기:</strong> ${res.inCanPullBack ? '현임교 5년 이상(현임교 내 가능)' : '<span style="color:var(--red-circle);">현임교 5년 미만(불가)</span>'}
-        </div>`;
-
-      document.getElementById('pdfOutResult').innerHTML = `
-        <div style="font-size:26px; font-weight:800; color:var(--ok); margin-bottom:8px;">${res.outTotal.toFixed(3)}점</div>
-        <div style="font-size:13.5px; line-height:1.7;">
-          • <strong>근무경력:</strong> ${res.outCareerScore.toFixed(3)}점 (${fmtYM(res.outNetMonths)} 인정${res.outLeaveIn5Yr > 0 ? ', 휴직분 당겨쓰기 반영' : ''})<br>
-          • <strong>교육활동경력:</strong> ${res.inActivityScore.toFixed(3)}점 (${res.outLeaveIn5Yr > 0 ? '당겨쓴 기간 실적 별도 가산' : '현임교 실적 동일'})<br>
-          • <strong>가산점:</strong> ${res.bonusScore.toFixed(3)}점 (+ 벽지·우대가산점 별도)<br>
-          • <strong>당겨쓰기:</strong> <span style="color:var(--ok);">타 학교 포함 이전 경력 당겨쓰기 가능</span>
-        </div>`;
-
       // 휴직 구간 사이 공백: 75~105일이면 복직·출산휴가(90일) 추정, 그 밖의 10일 이상 공백은 확인 필요
-      const gaps = [];
+      pdfGaps = [];
       for (let i = 0; i < res.mergedLeaves.length - 1; i++) {
         const a = res.mergedLeaves[i];
         const b = res.mergedLeaves[i + 1];
         const gapDays = Math.round((new Date(b.start) - new Date(a.end)) / 86400000) - 1;
         if (gapDays <= 3) continue; // 연장으로 이어진 휴직
-        gaps.push({
+        pdfGaps.push({
           idx: i,
           days: gapDays,
           start: new Date(new Date(a.end).getTime() + 86400000).toISOString().slice(0, 10),
@@ -1571,32 +1799,22 @@ ${fixList}
           needsCheck: gapDays >= 10
         });
       }
-      const leaveParts = [];
-      for (let i = 0; i < res.mergedLeaves.length; i++) {
-        const lv = res.mergedLeaves[i];
-        leaveParts.push(`• <strong>구간 ${i+1} (${lv.kind}, ${lv.start}~${lv.end}, ${lv.days}일):</strong> ${lv.isUnder1Yr ? '<span style="color:var(--ok);font-weight:700;">1년 미만 → 근무연한 포함(만기↑), 점수 0</span>' : '<span style="color:var(--red-circle);font-weight:700;">1년 이상 → 근무연한·점수 제외</span>'}`);
-        const g = gaps.find(x => x.idx === i);
-        if (g && g.isMaternity) {
-          leaveParts.push(`• <span style="color:var(--primary-dark);"><strong>↳ 사이 복직·출산휴가 추정 (${g.start}~${g.end}, ${g.days}일):</strong> 출산휴가(90일) 및 복직 기간은 <strong>정상 근무경력(산입)</strong>으로 인정되며, 앞뒤 육아휴직과 분리해 계산합니다.</span>`);
-        } else if (g && g.needsCheck) {
-          leaveParts.push(`• <span style="color:var(--primary-dark);"><strong>↳ 휴직 사이 공백 (${g.start}~${g.end}, ${g.days}일):</strong> 실제 복직 근무 기간인지, 다른 휴직·연가였는지 인사기록카드로 확인이 필요합니다.</span>`);
-        }
-      }
-      const leaveHtml = leaveParts.length ? leaveParts.join('<br>') : '• 최근 경력에서 휴직 이력이 발견되지 않았습니다.';
 
-      document.getElementById('pdfDetailBoxes').innerHTML = `
-        <div class="callout" style="margin-top:0;"><strong>🍼 자동 추출된 휴직 구간</strong>${leaveHtml}</div>
-        <div class="callout ok"><strong>📋 자동 추출된 가산점 · 보충기재 · 연구학교</strong>
-          • <strong>직무연수(60시간↑):</strong> ${res.trainingYearsCount}개 학년도 인정 (${res.trainingScore.toFixed(3)}점) — ${res.validTrainingYears.map(t => `${t.year}학년도(${t.label})`).join(', ') || '없음'}<br>
-          • <strong>학위:</strong> ${res.degreeLabel} / <strong>포상:</strong> ${res.awards.map(a => `${a.date} ${a.name}(${a.score})`).join(', ') || '없음'}<br>
-          • <strong>담임:</strong> ${fmtYM(res.inHomeroomMos)} · <strong>특수통합:</strong> ${fmtYM(res.inSpecMos)} · <strong>교과전담/교무행정:</strong> ${fmtYM(res.inSubjMos)} · <strong>연구시범학교:</strong> ${fmtYM(res.inResMos)}
-        </div>`;
-
-      // 확인·역질문 필요 항목 (callout 안 strong은 블록으로 떨어지므로 <b>로 인라인 처리)
-      const questions = [];
-      gaps.forEach(g => {
+      // 확인·역질문 필요 항목 정의 (답변 시 즉시 점수 반영)
+      pdfQuestionDefs = [];
+      pdfGaps.forEach(g => {
         if (g.isMaternity || g.needsCheck) {
-          questions.push(`<b>${g.start}~${g.end} 공백(${g.days}일)</b>은(는) 출산휴가(90일) 또는 실제 복직 근무가 맞나요? (출산휴가·복직이면 <b>경력 산입</b>, 앞뒤 육아휴직은 별도 구간으로 계산됩니다.)`);
+          const key = 'gap_' + g.idx;
+          pdfAnswers[key] = 'include'; // 기본: 출산휴가·복직(경력 산입)
+          pdfQuestionDefs.push({
+            key,
+            defaultVal: 'include',
+            html: `<b>${g.start}~${g.end} 공백(${g.days}일)</b>은(는) 출산휴가(90일) 또는 실제 복직 근무가 맞나요?`,
+            options: [
+              { val: 'include', label: '✅ 출산휴가·복직 맞음 (경력 산입)' },
+              { val: 'exclude', label: '➖ 별도 휴직·제외 기간 (점수 차감)' }
+            ]
+          });
         }
       });
       const trInfo = res.trainingByYear || {};
@@ -1606,15 +1824,38 @@ ${fixList}
         const hasSpecial = !!(res.trainingSpecialByYear && res.trainingSpecialByYear[y]);
         const nearLine = info.mins >= 3300 && info.mins <= 3900;
         if (hasSpecial || nearLine) {
-          questions.push(`<b>${y}학년도 연수</b>에 ${hasSpecial ? '자격·기타연수가 포함돼 있어 ' : ''}직무연수만으로 60시간 이상인지 확인이 필요합니다. (추출 누계 ${info.label})`);
+          const key = 'train_' + y;
+          const defVal = info.mins >= 3600 ? 'include' : 'exclude';
+          pdfAnswers[key] = defVal;
+          pdfQuestionDefs.push({
+            key,
+            defaultVal: defVal,
+            html: `<b>${y}학년도 연수</b>에 ${hasSpecial ? '자격·기타연수가 포함돼 있어 ' : ''}직무연수만으로 60시간 이상인지 확인이 필요합니다. (추출 누계 ${info.label})`,
+            options: [
+              { val: 'include', label: '✅ 직무연수 60시간↑ 맞음 (+0.5점)' },
+              { val: 'exclude', label: '➖ 60시간 미만 · 제외 (-0.5점)' }
+            ]
+          });
         }
       });
       if (res.inTotalMonthsRaw >= 60 && res.inLeaveExcluded > 0) {
-        questions.push(`현임교에 휴직이 있어 <b>현임교 내 이전 기간 당겨쓰기 가능 여부</b>를 인사기록카드로 최종 확인하세요. (현임교 총 ${fmtYM(res.inTotalMonthsRaw)} 중 휴직 ${fmtYM(res.inLeaveExcluded)} 제외)`);
+        const key = 'pull_in';
+        pdfAnswers[key] = 'default';
+        pdfQuestionDefs.push({
+          key,
+          defaultVal: 'default',
+          html: `현임교에 휴직이 있어 <b>현임교 내 이전 기간 당겨쓰기 반영 여부</b>를 확인해 주세요. (현임교 총 ${fmtYM(res.inTotalMonthsRaw)} 중 휴직 ${fmtYM(res.inLeaveExcluded)} 제외 → 현재 ${fmtYM(res.inNetMonths)} 반영)`,
+          options: [
+            { val: 'confirm', label: '✅ 휴직 제외 실근무 인정 맞음' },
+            { val: 'focus_edit', label: '✏️ 아래에서 개월 수 직접 수정' }
+          ]
+        });
       }
-      document.getElementById('pdfCheckList').innerHTML = questions.length
-        ? `<div class="callout" style="margin-top:0;"><b>아래 항목은 자동 판독만으로 확정하기 어려워 확인이 필요합니다</b>${questions.map((q, i) => `<div style="margin-top:8px; line-height:1.65;">${i + 1}. ${q}</div>`).join('')}</div>`
-        : `<div class="callout ok" style="margin-top:0;"><b>특이사항 없이 깔끔하게 판독되었습니다 ✅</b><div style="margin-top:6px;">확인이 필요한 공백 · 연수 혼재 · 당겨쓰기 조건이 발견되지 않았습니다.</div></div>`;
+
+      const curRes = computePdfState(false);
+      renderPdfResults(curRes);
+      renderPdfEditPanel(curRes);
+      renderPdfQuestions();
     } catch (err) {
       pdfStatus.innerHTML = `<span style="color:var(--red-circle);">⚠️ PDF를 읽는 중 오류가 발생했습니다: ${err.message}</span>`;
     }
