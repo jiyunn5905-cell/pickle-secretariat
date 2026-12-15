@@ -677,12 +677,42 @@
 
     <div class="card" style="margin-top:14px;">
       <div class="card-title">
-        <span>📢 교직원 메신저 공지문 (전체 선택 후 복사)</span>
-        <button class="btn sm primary" id="btnCopyNotice">📄 문구 전체 선택</button>
+        <span>📢 교직원 메신저 공지문 · 수정 안내 생성기</span>
+        <div class="pill-group">
+          <button class="pill active" data-notice="submit">1️⃣ 제출 안내문</button>
+          <button class="pill" data-notice="survey">2️⃣ 사전 조사</button>
+          <button class="pill" data-notice="fix">3️⃣ 수정 요청</button>
+        </div>
       </div>
-      <p class="card-sub">교감선생님이 학교 메신저나 안내방에 그대로 붙여넣어 공유하실 수 있는 요약 안내문입니다.</p>
+      <p class="card-sub">상황을 고르고 마감일이나 수정 항목을 체크하면 바로 복사해 보낼 수 있는 문구가 완성됩니다.</p>
+
+      <div id="noticeSubmitOpts" class="form-grid cols-2" style="margin-bottom:10px;">
+        <label class="field">학교 제출 마감일시<input type="text" id="nDeadline" value="12월 ○일(○) 16:00까지"></label>
+        <label class="field">제출처<input type="text" id="nPlace" value="교감실"></label>
+      </div>
+
+      <div id="noticeFixOpts" style="display:none; margin-bottom:10px;">
+        <div style="font-size:12.5px; font-weight:700; color:var(--text-2); margin-bottom:6px;">보완이 필요한 항목을 체크하세요:</div>
+        <div class="pill-group" id="fixReasonChips">
+          <button class="pill" data-fix="직무연수(60시간↑) 이수번호~누계 행 전체 형광펜 및 동일 빨간 번호">직무연수 형광펜</button>
+          <button class="pill" data-fix="인사기록카드 4쪽 모아찍기·단면 인쇄 재출력">단면/모아찍기</button>
+          <button class="pill" data-fix="전보조서와 인사기록카드 빨간 번호(①②③) 일치">빨간 번호 일치</button>
+          <button class="pill" data-fix="교과전담/교무행정지원팀 보충기재란 확인">보충기재 확인</button>
+          <button class="pill" data-fix="학교만기·유예 대상자 희망지 3개 필수 기재">희망지 3개</button>
+          <button class="pill" data-fix="전보조서 본인 서명 및 비닐 포스트잇 부착">서명·포스트잇</button>
+        </div>
+      </div>
+
       <textarea id="vpNoticeText" rows="8" readonly></textarea>
-      <div id="copyNoticeMsg" style="font-size:12.5px; color:var(--ok); margin-top:6px;"></div>
+      <div style="margin-top:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button class="btn sm primary" id="btnCopyNotice">📄 문구 전체 선택</button>
+        <span id="copyNoticeMsg" style="font-size:12.5px; color:var(--ok);"></span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h2 class="card-title">🗓️ 교감선생님 · 인사담당자 핵심 일정 체크</h2>
+      <div class="common-grid" id="vpTimelineBox" style="margin-top:0;"></div>
     </div>
   </section>
 </div>
@@ -701,6 +731,49 @@
 
   // ---------------- TAB 1: 공통 기준 연도별 갱신 ----------------
   const baseYearSelect = document.getElementById('baseYearSelect');
+  let noticeMode = 'submit';
+  const selectedFixes = new Set(['직무연수(60시간↑) 이수번호~누계 행 전체 형광펜 및 동일 빨간 번호']);
+
+  function updateVpNotice() {
+    const yr = Number(baseYearSelect.value);
+    const prevYr = yr - 1;
+    const dl = document.getElementById('nDeadline').value.trim() || '마감일';
+    const pl = document.getElementById('nPlace').value.trim() || '교감실';
+    const box = document.getElementById('vpNoticeText');
+
+    if (noticeMode === 'submit') {
+      box.value = `[${yr}.3.1.자 초등 전보서류 작성 및 제출 안내]
+
+선생님, ${yr}.3.1.자 전보서류는 아래 기준에 맞춰 ${dl} ${pl}로 제출해 주세요.
+
+1. 출력 방식: 나이스 인사기록카드 '4쪽 모아찍기 · 단면 인쇄' (양면 X)
+2. 번호 및 형광펜: 전보조서 순서(근무경력 → 교육활동경력 → 가산점)대로 좌측 빨간 동그라미 번호, 인사기록카드에도 동일 번호 + 노란 형광펜 (기타 증빙은 파란 번호)
+3. 직무연수(60시간↑): 누계 칸만 칠하지 마시고, 60시간을 채우는 해당 연수 행 전체(이수번호~누계)에 형광펜을 칠해 주세요.
+4. 나이스 등재 기한: 포상·연구·학위는 ${prevYr}.12.31.까지, 직무연수는 제출일 현재 등재분만 인정됩니다.
+5. 표식: 우측 상단에 비닐 포스트잇으로 학교명·성명을 붙여 주세요.`;
+    } else if (noticeMode === 'survey') {
+      box.value = `[${yr}.3.1.자 전보 · 유예 대상자 사전 확인 안내]
+
+내년도(${yr}.3.1.자) 전보와 관련해 아래에 해당하시는 선생님께서는 ${dl}까지 ${pl}로 미리 말씀해 주세요.
+
+• 학교만기(5년) 또는 지역만기(동 7년 / 읍면 9년 / 통산 12년) 대상자
+• 우선전보 신청 희망자 (다자녀·교원부부·노부모 봉양·질병 등)
+• 전보 유예 희망자 (유예 시에도 유예 미확정 대비 희망지 3곳 작성 필요)
+• ${yr}.3.1.자 휴직 또는 파견 예정자 (만기자라도 전보내신서 미제출 대상)
+
+※ 육아휴직·일반휴직 이력이 있어 경력 계산이 헷갈리시는 분은 편하게 문의해 주세요.`;
+    } else {
+      const fixList = selectedFixes.size ? [...selectedFixes].map((f, i) => `${i + 1}) ${f}`).join('\n') : '1) 확인이 필요한 부분을 보완해 주세요.';
+      box.value = `[전보서류 보완 안내]
+
+선생님, 제출해 주신 전보서류 잘 살펴보았습니다. 아래 부분만 확인해 보완해 주시면 바로 다음 절차 진행하겠습니다 😊
+
+${fixList}
+
+수정 후 ${pl}로 다시 전달 부탁드립니다. 감사합니다!`;
+    }
+  }
+
   function renderCommonRules() {
     const yr = Number(baseYearSelect.value);
     const prevYr = yr - 1;
@@ -718,17 +791,41 @@
         • <span class="sec-tag">${yr}.2.28.까지</span> 연구시범학교 · 전담 · 복식 · 순회 · 급식 근무실적
       </div>
     `;
-
-    // Update notice text too
-    document.getElementById('vpNoticeText').value = `[${yr}.3.1.자 초등 전보서류 작성 및 제출 안내]
-
-1. 나이스 출력: 인사기록카드는 '4쪽 모아찍기 · 단면 인쇄'로 출력해 주세요.
-2. 번호 및 형광펜: 전보조서 순서(근무경력 → 교육활동경력 → 가산점)대로 좌측에 빨간 동그라미 번호를 매기고, 인사기록카드에도 동일 번호 + 노란 형광펜을 표시해 주세요. (기타 증빙은 파란 번호)
-3. 직무연수(60시간↑): 학년도별 누계 칸만 칠하지 마시고, 60시간을 채우는 해당 연수 행 전체(이수번호~누계)에 형광펜을 칠해 주세요.
-4. 나이스 등재 기한: 포상·연구·학위는 ${prevYr}.12.31.까지, 직무연수는 제출일 현재 등재분만 인정됩니다.
-5. 표식: 서류 우측 상단에 비닐 포스트잇으로 학교명·성명을 붙여 제출해 주세요.`;
+    document.getElementById('vpTimelineBox').innerHTML = `
+      <div class="common-box">
+        <h4>1️⃣ 12월 사전 점검 · 나이스 등재</h4>
+        • 만기자·유예자·우선전보·휴직예정자 사전 파악<br>
+        • <strong>${prevYr}.12.31. 마감:</strong> 포상·연구실적·학위 취득 등재 확인
+      </div>
+      <div class="common-box">
+        <h4>2️⃣ 서류 취합 · 대조 · 발령 기준</h4>
+        • <strong>제출일 현재:</strong> 직무연수 60시간↑ 등재분 확인 + 원본대조필 간인<br>
+        • <strong>${yr}.2.28. 마감:</strong> 전담·연구학교·복식·순회 등 근무실적 인정
+      </div>
+    `;
+    updateVpNotice();
   }
   baseYearSelect.onchange = renderCommonRules;
+  document.querySelectorAll('[data-notice]').forEach(btn => {
+    btn.onclick = () => {
+      noticeMode = btn.dataset.notice;
+      document.querySelectorAll('[data-notice]').forEach(b => b.classList.toggle('active', b.dataset.notice === noticeMode));
+      document.getElementById('noticeSubmitOpts').style.display = noticeMode === 'fix' ? 'none' : 'grid';
+      document.getElementById('noticeFixOpts').style.display = noticeMode === 'fix' ? 'block' : 'none';
+      updateVpNotice();
+    };
+  });
+  document.querySelectorAll('[data-fix]').forEach(btn => {
+    if (selectedFixes.has(btn.dataset.fix)) btn.classList.add('active');
+    btn.onclick = () => {
+      if (selectedFixes.has(btn.dataset.fix)) selectedFixes.delete(btn.dataset.fix);
+      else selectedFixes.add(btn.dataset.fix);
+      btn.classList.toggle('active');
+      updateVpNotice();
+    };
+  });
+  document.getElementById('nDeadline').oninput = updateVpNotice;
+  document.getElementById('nPlace').oninput = updateVpNotice;
   renderCommonRules();
 
   // ---------------- TAB 1: 다자녀·중간복직 휴직 계산기 ----------------
