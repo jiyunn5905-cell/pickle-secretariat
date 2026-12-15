@@ -1384,24 +1384,28 @@ ${fixList}
     const cRows = careerText.split(/(?=\d{4}\.\d{2}\.\d{2}\s*~)/);
     const leavesRaw = [];
     const homerooms = [];
-    let currentSchoolStart = null;
+    const schoolStarts = [];
+    // 나이스 표는 종료일이 시작일과 다른 줄에 찍히므로, 행 묶음 안의 날짜를 모두 모아 시작/종료를 정한다
+    const schoolShort = schoolMatch ? currentSchool.replace(/(초등학교|중학교|고등학교|유치원)$/, '') : '';
 
     for (const r of cRows) {
-      const dm = r.match(/(\d{4}\.\d{2}\.\d{2})\s*~\s*(\d{4}\.\d{2}\.\d{2})?/);
-      if (!dm) continue;
-      const s = dm[1].replace(/\./g, '-');
-      const e = dm[2] ? dm[2].replace(/\./g, '-') : cutoffDate;
-      if (/전보|신규|임용/.test(r) && currentSchool && r.includes(currentSchool)) {
-        if (!currentSchoolStart || s < currentSchoolStart) currentSchoolStart = s;
+      const allDates = [...r.matchAll(/(\d{4}\.\d{2}\.\d{2})/g)].map(m => m[1]);
+      if (!allDates.length) continue;
+      const s = allDates[0].replace(/\./g, '-');
+      const endRaw = allDates.slice(1).find(d => d > allDates[0]);
+      const e = endRaw ? endRaw.replace(/\./g, '-') : cutoffDate;
+      const mentionsSchool = schoolShort && r.includes(schoolShort);
+      if (mentionsSchool && !/휴직|파견|전출|면직/.test(r)) {
+        schoolStarts.push(s);
       }
       if (/육아휴직|휴직연장|질병휴직|일반휴직/.test(r)) {
         leavesRaw.push({ start: s, end: e, kind: /육아|휴직연장/.test(r) ? '육아휴직' : '일반·질병휴직' });
       }
       if (/담임교사/.test(r) && !/통합/.test(r)) {
-        homerooms.push({ start: s, end: e, school: r.includes(currentSchool) ? currentSchool : '이전학교' });
+        homerooms.push({ start: s, end: e, school: mentionsSchool ? currentSchool : '이전학교' });
       }
     }
-    if (!currentSchoolStart) currentSchoolStart = fiveYrStart;
+    const currentSchoolStart = schoolStarts.length ? schoolStarts.sort()[0] : fiveYrStart;
 
     // 연속 휴직 병합 (3일 이내 간격은 연장으로 병합)
     leavesRaw.sort((a, b) => a.start.localeCompare(b.start));
