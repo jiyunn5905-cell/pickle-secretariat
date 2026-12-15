@@ -1403,7 +1403,7 @@ ${fixList}
         end: `${em[1]}-${em[2]}-${em[3]}`
       });
     }
-    const resLabelRe = /연구[\u30FB\u00B7\u318D]\s*시범학교/g;
+    const resLabelRe = /연구\s*[\u30FB\u00B7\u318D]\s*시범학교/g;
     let rl;
     while ((rl = resLabelRe.exec(bonusText)) !== null) {
       let best = null;
