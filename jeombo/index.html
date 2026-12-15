@@ -1592,11 +1592,11 @@ ${fixList}
           • <strong>담임:</strong> ${fmtYM(res.inHomeroomMos)} · <strong>특수통합:</strong> ${fmtYM(res.inSpecMos)} · <strong>교과전담/교무행정:</strong> ${fmtYM(res.inSubjMos)} · <strong>연구시범학교:</strong> ${fmtYM(res.inResMos)}
         </div>`;
 
-      // 확인·역질문 필요 항목
+      // 확인·역질문 필요 항목 (callout 안 strong은 블록으로 떨어지므로 <b>로 인라인 처리)
       const questions = [];
       gaps.forEach(g => {
         if (g.isMaternity || g.needsCheck) {
-          questions.push(`<strong>${g.start}~${g.end} 공백(${g.days}일)</strong>은(는) 출산휴가(90일) 또는 실제 복직 근무가 맞나요? (출산휴가·복직이면 <strong>경력 산입</strong>, 앞뒤 육아휴직은 별도 구간으로 계산됩니다.)`);
+          questions.push(`<b>${g.start}~${g.end} 공백(${g.days}일)</b>은(는) 출산휴가(90일) 또는 실제 복직 근무가 맞나요? (출산휴가·복직이면 <b>경력 산입</b>, 앞뒤 육아휴직은 별도 구간으로 계산됩니다.)`);
         }
       });
       const trInfo = res.trainingByYear || {};
@@ -1606,15 +1606,15 @@ ${fixList}
         const hasSpecial = !!(res.trainingSpecialByYear && res.trainingSpecialByYear[y]);
         const nearLine = info.mins >= 3300 && info.mins <= 3900;
         if (hasSpecial || nearLine) {
-          questions.push(`<strong>${y}학년도 연수</strong>에 ${hasSpecial ? '자격·기타연수가 포함돼 있어 ' : ''}직무연수만으로 60시간 이상인지 확인이 필요합니다. (추출 누계 ${info.label})`);
+          questions.push(`<b>${y}학년도 연수</b>에 ${hasSpecial ? '자격·기타연수가 포함돼 있어 ' : ''}직무연수만으로 60시간 이상인지 확인이 필요합니다. (추출 누계 ${info.label})`);
         }
       });
       if (res.inTotalMonthsRaw >= 60 && res.inLeaveExcluded > 0) {
-        questions.push(`현임교에 휴직이 있어 <strong>현임교 내 이전 기간 당겨쓰기 가능 여부</strong>를 인사기록카드로 최종 확인하세요. (현임교 총 ${fmtYM(res.inTotalMonthsRaw)} 중 휴직 ${fmtYM(res.inLeaveExcluded)} 제외)`);
+        questions.push(`현임교에 휴직이 있어 <b>현임교 내 이전 기간 당겨쓰기 가능 여부</b>를 인사기록카드로 최종 확인하세요. (현임교 총 ${fmtYM(res.inTotalMonthsRaw)} 중 휴직 ${fmtYM(res.inLeaveExcluded)} 제외)`);
       }
       document.getElementById('pdfCheckList').innerHTML = questions.length
-        ? `<div class="callout" style="margin-top:0;"><strong>아래 항목은 자동 판독만으로 확정하기 어려워 확인이 필요합니다</strong>${questions.map((q, i) => `${i + 1}. ${q}`).join('<br>')}</div>`
-        : `<div class="callout ok" style="margin-top:0;"><strong>특이사항 없이 깔끔하게 판독되었습니다 ✅</strong>확인이 필요한 공백 · 연수 혼재 · 당겨쓰기 조건이 발견되지 않았습니다.</div>`;
+        ? `<div class="callout" style="margin-top:0;"><b>아래 항목은 자동 판독만으로 확정하기 어려워 확인이 필요합니다</b>${questions.map((q, i) => `<div style="margin-top:8px; line-height:1.65;">${i + 1}. ${q}</div>`).join('')}</div>`
+        : `<div class="callout ok" style="margin-top:0;"><b>특이사항 없이 깔끔하게 판독되었습니다 ✅</b><div style="margin-top:6px;">확인이 필요한 공백 · 연수 혼재 · 당겨쓰기 조건이 발견되지 않았습니다.</div></div>`;
     } catch (err) {
       pdfStatus.innerHTML = `<span style="color:var(--red-circle);">⚠️ PDF를 읽는 중 오류가 발생했습니다: ${err.message}</span>`;
     }
