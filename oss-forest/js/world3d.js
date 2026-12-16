@@ -992,7 +992,7 @@ function addVillage(opts) {
   };
 
   members.forEach((m, i) => {
-    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const a = (i / n) * Math.PI * 2 + Math.PI / 2;
     const cx = Math.cos(a) * R, cz = Math.sin(a) * R;
     const th = (C && C.theme(m.theme || "meadow")) || { grass: "#79B96B", grass2: "#63A257" };
     const place = yardFrame(a);
@@ -1128,7 +1128,7 @@ function addVillage(opts) {
   labels.push({ id: "lake", text: "🎣 힐링캠프 호수", x: lakePos.x, y: 1.8, z: lakePos.z, cls: "spot", action: "lake" });
 
   state.villageSpots = members.map((m, i) => {
-    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const a = (i / n) * Math.PI * 2 + Math.PI / 2;
     return { id: m.id, x: Math.cos(a) * R, z: Math.sin(a) * R };
   });
   setupLabels(labels, (action, id) => {
