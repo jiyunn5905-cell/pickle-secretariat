@@ -557,7 +557,7 @@
     h.push("</div>");
     if (nxt) {
       var canUp = pts >= nxt.cost;
-      h.push('<button class="btn block ' + (canUp ? "" : "ghost") + '" style="margin-top:12px" data-act="house:upgrade"' + (canUp ? "" : " disabled") + ">' +
+      h.push('<button class="btn block ' + (canUp ? "" : "ghost") + '" style="margin-top:12px" data-act="house:upgrade"' + (canUp ? "" : " disabled") + ">" +
         (canUp ? "🏡 「" + esc(nxt.name) + "」 단계로 올리기 · " + nxt.cost.toLocaleString() + "P" : "🏡 「" + esc(nxt.name) + "」 · 포인트 " + (nxt.cost - pts).toLocaleString() + "P 더 필요해요") + "</button>");
     }
     h.push("</section>");
