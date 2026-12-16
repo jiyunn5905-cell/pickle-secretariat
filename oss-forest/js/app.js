@@ -907,10 +907,12 @@
     root.hidden = false;
     var me = S.me();
     var sy = window.scrollY;
-    var active = document.activeElement;
-    var keep = null;
-    if (active && active.id && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) {
-      keep = { id: active.id, v: active.value, s: active.selectionStart, e: active.selectionEnd };
+    var fields = [];
+    var nodes = root.querySelectorAll("input, textarea");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!el.id) continue;
+      fields.push({ id: el.id, v: el.value, s: el.selectionStart, e: el.selectionEnd, focused: el === document.activeElement });
     }
     if (me && ui.tab === "feed") captureDraft();
 
@@ -919,6 +921,7 @@
       modalRoot.innerHTML = "";
       ui.modal = null;
       document.getElementById("boot").hidden = true;
+      restoreFields(fields);
       return;
     }
     var body;
@@ -932,14 +935,21 @@
     document.getElementById("boot").hidden = true;
     window.scrollTo(0, sy);
 
-    if (keep) {
-      var n = document.getElementById(keep.id);
-      if (n) {
-        n.value = keep.v;
-        try { n.focus(); n.setSelectionRange(keep.s, keep.e); } catch (err) { }
+    restoreFields(fields);
+
+    if (ui.modal) renderModal();
+  }
+
+  function restoreFields(fields) {
+    for (var i = 0; i < fields.length; i++) {
+      var f = fields[i];
+      var n = document.getElementById(f.id);
+      if (!n) continue;
+      if (n.value !== f.v) n.value = f.v;
+      if (f.focused) {
+        try { n.focus(); n.setSelectionRange(f.s, f.e); } catch (err) { }
       }
     }
-    if (ui.modal) renderModal();
   }
 
   /* ---------- 동작 ---------- */

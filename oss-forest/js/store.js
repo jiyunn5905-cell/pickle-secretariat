@@ -105,6 +105,11 @@
   function nid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function isObj(o) { return o && typeof o === "object" && !Array.isArray(o); }
+  function stable(v) {
+    if (v === null || typeof v !== "object") return JSON.stringify(v);
+    if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+    return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + stable(v[k]); }).join(",") + "}";
+  }
   function num(n) { return typeof n === "number" && isFinite(n) ? n : 0; }
   function dayKey(ts) {
     var d = new Date(ts);
@@ -271,8 +276,7 @@
   function handleIncoming(remote) {
     if (!isObj(remote)) return;
     if (num(remote.rev) < num(Store.state.rev)) return;
-    var a = JSON.stringify(remote), b = JSON.stringify(Store.state);
-    if (a === b) return;
+    if (stable(remote) === stable(Store.state)) return;
     if (isTyping() && Date.now() - Store._typingAt < 1500) { Store._pending = remote; return; }
     applyRemote(remote);
     var now = Date.now();
