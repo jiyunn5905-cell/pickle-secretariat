@@ -948,13 +948,7 @@ function addVillage(opts) {
     const pad = mesh(new THREE.CylinderGeometry(1.35, 1.45, 0.1, 20), mat(i % 2 ? "#DEE9D6" : "#E7E0CE"), x, 0.03, z);
     state.scene.add(pad);
     state.dynamic.push(pad);
-    // 이름 라벨 (집 위에 둥실)
-    const label = makeLabel(m.name || "", "name");
-    label.position.set(x, 3.05 * (0.74 + (m.house >= 5 ? 0.12 : 0)), z);
-    label.scale.set(2.5, 0.62, 1);
-    label.userData.houseId = m.id;
-    state.scene.add(label);
-    state.dynamic.push(label);
+    // 집 이름은 아래 목록·버튼에서 확인 (3D 라벨은 생략)
     if (m.isMe) {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.05, 6, 28), new THREE.MeshBasicMaterial({ color: "#F2C14E", transparent: true, opacity: 0.7 }));
       ring.rotation.x = Math.PI / 2;
@@ -986,7 +980,8 @@ function addVillage(opts) {
   state.scene.add(cafe);
   state.dynamic.push(cafe);
   const cafeLabel = makeLabel("☕ 스터디카페", "#2D6A4F");
-  cafeLabel.position.set(0, 2.55, 0);
+  cafeLabel.position.set(0, 2.7, 0);
+  cafeLabel.scale.set(3.2, 0.8, 1);
   state.scene.add(cafeLabel);
   state.dynamic.push(cafeLabel);
 
@@ -1004,7 +999,8 @@ function addVillage(opts) {
   lakeGroup.add(mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.5, 4), mat("#F2A65A"), -1.9, 0.25, 1.6));
   lakeGroup.add(mesh(new THREE.ConeGeometry(0.3, 0.36, 4), mat("#D97E3A"), -1.9, 0.68, 1.6));
   const lakeLabel = makeLabel("🎣 힐링캠프 호수", "#1D6A8A");
-  lakeLabel.position.set(0, 1.1, 0);
+  lakeLabel.position.set(0, 1.35, 0);
+  lakeLabel.scale.set(3.0, 0.75, 1);
   lakeGroup.add(lakeLabel);
   lakeGroup.traverse((o) => { if (o.isMesh && o !== lring) o.userData.lake = true; });
   state.scene.add(lakeGroup);
