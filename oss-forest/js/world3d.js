@@ -1685,7 +1685,7 @@ function flagPlaneTexture(kind) {
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }
-  return flagTexture(kind === "kr" ? "kr" : "ca");
+  return flagTexture(kind || "ca");
 }
 
 function addCountryLandmarks(cid, opts) {
@@ -1863,6 +1863,7 @@ function addCountryLandmarks(cid, opts) {
     booth.add(mesh(new THREE.ConeGeometry(0.55, 0.3, 4), mat("#B01E1E"), 0, 1.62, 0));
     booth.position.set(7.6, 0, 3.0);
     add(booth);
+    flagPole("gb", -8.6, -3.2, 3.4);
     // 템즈강 다리
     const bridge = new THREE.Group();
     bridge.add(mesh(new THREE.BoxGeometry(3.6, 0.16, 0.9), mat("#B7C2CC"), 0, 0.9, 0));
@@ -1882,36 +1883,50 @@ function addCountryLandmarks(cid, opts) {
   } else if (cid === "france") {
     // 에펠탑
     const eiffel = new THREE.Group();
-    const iron = mat("#7A6E5B", { roughness: 0.6, metalness: 0.25 });
-    [[-0.95, -0.95], [0.95, -0.95], [-0.95, 0.95], [0.95, 0.95]].forEach(([x, z]) => {
-      const leg = mesh(new THREE.CylinderGeometry(0.09, 0.16, 2.6, 6), iron, x * 0.9, 1.3, z * 0.9);
-      leg.rotation.z = -x * 0.18; leg.rotation.x = z * 0.18;
+    const iron = mat("#6E6455", { roughness: 0.55, metalness: 0.3 });
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z]) => {
+      const leg = mesh(new THREE.CylinderGeometry(0.13, 0.24, 2.5, 7), iron, x * 1.15, 1.25, z * 1.15);
+      leg.rotation.z = -x * 0.2;
+      leg.rotation.x = z * 0.2;
       eiffel.add(leg);
+      const brace = mesh(new THREE.BoxGeometry(0.1, 0.1, 2.6), iron, x * 0.62, 1.15, 0);
+      brace.rotation.y = Math.PI / 4 * (x * z);
+      eiffel.add(brace);
     });
-    eiffel.add(mesh(new THREE.BoxGeometry(2.0, 0.18, 2.0), iron, 0, 2.55, 0));
-    eiffel.add(mesh(new THREE.CylinderGeometry(0.42, 0.72, 1.9, 8), iron, 0, 3.6, 0));
-    eiffel.add(mesh(new THREE.BoxGeometry(1.1, 0.14, 1.1), iron, 0, 4.5, 0));
-    eiffel.add(mesh(new THREE.CylinderGeometry(0.16, 0.4, 1.4, 8), iron, 0, 5.25, 0));
-    eiffel.add(mesh(new THREE.ConeGeometry(0.16, 0.9, 8), iron, 0, 6.35, 0));
-    for (let i = 0; i < 3; i++) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95 - i * 0.26, 0.03, 5, 18), new THREE.MeshStandardMaterial({ color: "#6B6152", roughness: 0.6 }));
+    const plat1 = mesh(new THREE.BoxGeometry(2.7, 0.24, 2.7), iron, 0, 2.55, 0);
+    eiffel.add(plat1);
+    eiffel.add(mesh(new THREE.CylinderGeometry(0.52, 0.95, 1.9, 9), iron, 0, 3.6, 0));
+    eiffel.add(mesh(new THREE.BoxGeometry(1.35, 0.2, 1.35), iron, 0, 4.5, 0));
+    eiffel.add(mesh(new THREE.CylinderGeometry(0.22, 0.5, 1.5, 9), iron, 0, 5.2, 0));
+    eiffel.add(mesh(new THREE.BoxGeometry(0.7, 0.14, 0.7), iron, 0, 5.95, 0));
+    eiffel.add(mesh(new THREE.ConeGeometry(0.2, 1.1, 9), iron, 0, 6.55, 0));
+    for (let i = 0; i < 4; i++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.35 - i * 0.3, 0.035, 5, 20), new THREE.MeshStandardMaterial({ color: "#5F5648", roughness: 0.6 }));
       ring.rotation.x = Math.PI / 2;
-      ring.position.y = 1.4 + i * 1.4;
+      ring.position.y = 1.0 + i * 1.55;
       eiffel.add(ring);
     }
-    eiffel.position.set(-4.6, 0, -4.0);
-    eiffel.scale.setScalar(0.95);
+    eiffel.position.set(-4.8, 0, -4.0);
+    eiffel.scale.setScalar(0.98);
     add(eiffel);
     // 루브르 유리 피라미드
     const louvre = new THREE.Group();
-    louvre.add(mesh(new THREE.BoxGeometry(3.6, 1.4, 1.7), mat("#D9D0BC"), 0, 0.7, -1.6));
-    louvre.add(mesh(new THREE.BoxGeometry(3.8, 0.16, 1.9), mat("#B9A77B"), 0, 1.45, -1.6));
-    for (let i = 0; i < 4; i++) louvre.add(mesh(new THREE.BoxGeometry(0.14, 1.1, 0.14), mat("#F6EEDD"), -1.5 + i * 1.0, 0.75, -0.78));
-    const glass = mesh(new THREE.ConeGeometry(1.15, 1.25, 4), new THREE.MeshStandardMaterial({ color: "#BFE3F2", transparent: true, opacity: 0.62, roughness: 0.15, metalness: 0.3 }), 0, 0.65, 0.5);
+    louvre.add(mesh(new THREE.BoxGeometry(5.0, 1.5, 1.7), mat("#D9D0BC"), 0, 0.75, -2.0));
+    louvre.add(mesh(new THREE.BoxGeometry(5.2, 0.2, 1.9), mat("#B9A77B"), 0, 1.55, -2.0));
+    for (let i = 0; i < 9; i++) louvre.add(mesh(new THREE.BoxGeometry(0.16, 1.3, 0.16), mat("#F6EEDD"), -2.0 + i * 0.5, 0.8, -1.12));
+    louvre.add(mesh(new THREE.BoxGeometry(1.3, 0.9, 1.2), mat("#CFC5AE"), -2.4, 1.9, -2.2));
+    louvre.add(mesh(new THREE.BoxGeometry(1.3, 0.9, 1.2), mat("#CFC5AE"), 2.4, 1.9, -2.2));
+    const glass = mesh(new THREE.ConeGeometry(1.35, 1.45, 4), new THREE.MeshStandardMaterial({ color: "#BFE3F2", transparent: true, opacity: 0.66, roughness: 0.12, metalness: 0.35 }), 0, 0.74, 0.2);
     glass.rotation.y = Math.PI / 4;
     louvre.add(glass);
-    louvre.position.set(4.4, 0, -3.0);
-    louvre.rotation.y = -0.4;
+    const glass2 = mesh(new THREE.ConeGeometry(0.55, 0.6, 4), new THREE.MeshStandardMaterial({ color: "#BFE3F2", transparent: true, opacity: 0.66, roughness: 0.12, metalness: 0.35 }), 1.6, 0.32, 0.2);
+    glass2.rotation.y = Math.PI / 4;
+    louvre.add(glass2);
+    const pool = mesh(new THREE.CircleGeometry(1.1, 24), new THREE.MeshStandardMaterial({ color: "#8FC7DE", roughness: 0.3, transparent: true, opacity: 0.7 }), 0, 0.02, 0.2);
+    pool.rotation.x = -Math.PI / 2;
+    louvre.add(pool);
+    louvre.position.set(4.2, 0, -3.2);
+    louvre.rotation.y = -0.35;
     add(louvre);
     // 노천 카페
     const cafe = new THREE.Group();
@@ -1922,9 +1937,9 @@ function addCountryLandmarks(cid, opts) {
         cafe.add(mesh(new THREE.BoxGeometry(0.34, 0.06, 0.34), mat("#C8A96A"), x + dx, 0.44, z));
         cafe.add(mesh(new THREE.BoxGeometry(0.06, 0.42, 0.06), mat("#A97B3C"), x + dx, 0.22, z));
       });
-      const umb = mesh(new THREE.ConeGeometry(0.9, 0.42, 12), mat("#E4572E"), x, 1.85, z);
+      const umb = mesh(new THREE.ConeGeometry(0.72, 0.34, 12), mat("#E4572E"), x, 1.78, z);
       cafe.add(umb);
-      cafe.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.2, 6), mat("#B9B3A6"), x, 1.2, z));
+      cafe.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.3, 6), mat("#B9B3A6"), x, 1.12, z));
     });
     cafe.position.set(3.4, 0, 2.2);
     add(cafe);
