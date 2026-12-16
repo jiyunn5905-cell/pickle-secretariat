@@ -443,6 +443,19 @@ main.view{padding-top:16px; display:grid; gap:16px;}
 .kbd{display:inline-block;background:var(--wood);border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:11px;font-weight:800;}
 
 /* ---------- responsive ---------- */
+/* 모바일: 밭 타일을 가로 배치로 짧게 */
+@media (max-width:759px){
+  .plot{
+    display:grid; grid-template-columns:54px 1fr; column-gap:9px; row-gap:1px;
+    align-items:center; text-align:left; padding:9px 10px;
+  }
+  .plot .plot-art{grid-column:1; grid-row:1 / span 4; height:54px;}
+  .plot .plot-art svg{height:54px;}
+  .plot .plt-mark{font-size:20px;}
+  .plot .plot-name{grid-column:2;}
+  .plot .plot-time{grid-column:2; margin:0 0 3px;}
+  .plot .btn{grid-column:2; justify-self:start;}
+}
 @media (min-width:760px){
   body{font-size:15.5px;}
   .app{padding:0 24px 40px;max-width:1140px;}
