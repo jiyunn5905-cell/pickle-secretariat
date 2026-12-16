@@ -1108,7 +1108,8 @@ function addVillage(opts) {
 
   // 호수
   const lakeGroup = new THREE.Group();
-  const lakePos = { x: Math.cos(Math.PI * 0.25) * (R + 2.6), z: Math.sin(Math.PI * 0.25) * (R + 2.6) };
+  const lakeR = narrow ? R + 1.2 : R + 2.6;
+  const lakePos = { x: Math.cos(Math.PI * 0.25) * lakeR, z: Math.sin(Math.PI * 0.25) * lakeR };
   lakeGroup.position.set(lakePos.x, 0, lakePos.z);
   const lw = new THREE.Mesh(new THREE.CircleGeometry(2.3, 34), new THREE.MeshStandardMaterial({ color: "#4E9DBF", roughness: 0.42, metalness: 0.08 }));
   lw.rotation.x = -Math.PI / 2;
