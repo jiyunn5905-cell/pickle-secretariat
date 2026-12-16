@@ -581,6 +581,7 @@
     { x: 528, y: 320 }, { x: 604, y: 330 }, { x: 140, y: 258 }, { x: 604, y: 258 }
   ];
   var PET_EMOJI = { beaver: "🦫", jindo: "🐕", owl: "🦉", moose: "🫎", rabbit: "🐇", cat: "🐈" };
+  var ITEM_NAMES = { mailbox: "우체통", birdhouse: "새집", lamp: "가로등", flag_ca: "캐나다 국기", flag_kr: "태극기", bench: "나무 벤치", table: "티 테이블", campfire: "캠프파이어", flowerbed: "꽃밭", swing: "그네", bookcase: "야외 책장", lantern: "등불", hammock: "해먹", fountain: "분수" };
 
   function petEmoji(id) { return PET_EMOJI[id] || "🐾"; }
 
@@ -652,7 +653,8 @@
       if (!isFinite(x)) x = 100;
       if (!isFinite(y)) y = 320;
       var cls = "yard-item" + (interactive && placeMode ? " movable" : "") + (interactive && placeMode && selected === id ? " selected" : "");
-      o.push('<g class="' + cls + '" data-item-id="' + esc(id) + '" data-x="' + x + '" data-y="' + y + '">');
+      var a11y = interactive && placeMode ? ' role="button" tabindex="0" aria-label="' + esc((ITEM_NAMES[id] || id) + " 소품 옮기기") + '"' : "";
+      o.push('<g class="' + cls + '"' + a11y + ' data-item-id="' + esc(id) + '" data-x="' + x + '" data-y="' + y + '">');
       o.push('<g class="yi-pos" transform="translate(' + x + ' ' + y + ')">');
       if (interactive && placeMode) {
         o.push('<rect class="item-hit" x="-32" y="-74" width="64" height="80" rx="10" pointer-events="all"/>');
@@ -673,8 +675,8 @@
         '</g></g>');
     }
 
-    // 이름 팻말
-    if (name) {
+    // 이름 팻말 (인터랙티브 장면에서는 상단 배지·헤더로 대신해요)
+    if (name && !actor) {
       o.push('<g transform="translate(96 300)">');
       o.push('<rect x="-1.6" y="-30" width="3.2" height="30" rx="1.6" fill="#A9805A"/>');
       o.push('<rect x="-46" y="-52" width="92" height="24" rx="6" fill="#FFFDF7" stroke="#DCCDB4" stroke-width="1.6"/>');

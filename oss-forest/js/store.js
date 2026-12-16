@@ -468,8 +468,7 @@
       if (!m.role) m.role = "kid";
       if (!Array.isArray(m.kids)) m.kids = [];
       if (!Array.isArray(m.parents)) m.parents = [];
-      m.avatar = normAvatar(m.avatar, m.color);
-      if (!colorValid(m.color)) m.color = m.avatar.color;
+      if (m.avatar !== undefined && m.avatar !== null) m.avatar = normAvatar(m.avatar, m.color);
     });
     Object.keys(out.gardens).forEach(function (id) { out.gardens[id] = normGarden(out.gardens[id]); });
     var sc = isObj(out.studyCafe) ? out.studyCafe : {};
