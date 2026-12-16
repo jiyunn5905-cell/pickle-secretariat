@@ -327,9 +327,9 @@ function buildHouse(level, theme, opts = {}) {
   const wood = mat("#A97B3C", { roughness: 0.85 });
   const glass = glossy("#BFE3F2", { roughness: 0.1, metalness: 0.3 });
 
-  const baseW = 2.4 + (lv >= 5 ? 0.3 : 0);
-  const baseH = 1.95 + (lv >= 5 ? 0.45 : 0);
-  const baseD = 2.1;
+  const baseW = 2.3 + (lv >= 5 ? 0.3 : 0);
+  const baseH = 2.15 + (lv >= 5 ? 0.45 : 0);
+  const baseD = 2.0;
 
   // 기단
   g.add(mesh(new THREE.BoxGeometry(baseW + 0.5, 0.26, baseD + 0.5), mat("#DED3BE"), 0, 0.13, 0));
@@ -337,14 +337,14 @@ function buildHouse(level, theme, opts = {}) {
   g.add(mesh(new THREE.BoxGeometry(baseW, baseH, baseD), wall, 0, baseH / 2 + 0.26, 0));
   // 지붕
   const roofH = 0.78 + (lv >= 8 ? 0.32 : 0);
-  const roofMesh = mesh(new THREE.ConeGeometry(Math.max(baseW, baseD) * 0.72, roofH, 4), roof, 0, baseH + 0.26 + roofH / 2, 0);
+  const roofMesh = mesh(new THREE.ConeGeometry(Math.max(baseW, baseD) * 0.62, roofH, 4), roof, 0, baseH + 0.26 + roofH / 2, 0);
   roofMesh.rotation.y = Math.PI / 4;
   g.add(roofMesh);
   // 문
-  g.add(mesh(new THREE.BoxGeometry(0.58, 0.95, 0.08), wood, 0, 0.74, baseD / 2 + 0.01));
+  g.add(mesh(new THREE.BoxGeometry(0.6, 1.0, 0.08), wood, 0, 0.77, baseD / 2 + 0.01));
   g.add(mesh(new THREE.SphereGeometry(0.045, 8, 6), glossy("#F2C14E"), 0.2, 0.72, baseD / 2 + 0.06));
   // 창문
-  const winY = 1.42;
+  const winY = 1.58;
   [-1, 1].forEach((s) => {
     g.add(mesh(new THREE.BoxGeometry(0.42, 0.42, 0.06), glass, s * baseW * 0.28, winY, baseD / 2 + 0.01));
     g.add(mesh(new THREE.BoxGeometry(0.46, 0.05, 0.08), wood, s * baseW * 0.28, winY, baseD / 2 + 0.02));
@@ -941,24 +941,23 @@ function addVillage(opts) {
     const h = buildHouse(m.house || 1, opts.theme, { flag: m.flag || "kr" });
     h.position.set(x, 0, z);
     h.rotation.y = -a + Math.PI / 2;
-    h.scale.setScalar(0.78);
+    h.scale.setScalar(0.74);
     h.traverse((o) => { if (o.isMesh) o.userData.houseId = m.id; });
     state.scene.add(h);
     state.dynamic.push(h);
-    const pad = mesh(new THREE.CylinderGeometry(1.6, 1.7, 0.1, 20), mat(i % 2 ? "#DEE9D6" : "#E7E0CE"), x, 0.03, z);
+    const pad = mesh(new THREE.CylinderGeometry(1.35, 1.45, 0.1, 20), mat(i % 2 ? "#DEE9D6" : "#E7E0CE"), x, 0.03, z);
     state.scene.add(pad);
     state.dynamic.push(pad);
     // 이름 표지판
     const sign = new THREE.Group();
     sign.position.set(x + Math.cos(a + 0.5) * 0.6, 0, z + Math.sin(a + 0.5) * 0.6);
-    sign.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 6), mat("#8B6B45"), 0, 0.3, 0));
-    const plate = mesh(new THREE.BoxGeometry(0.8, 0.28, 0.05), mat("#FDFBF7"), 0, 0.62, 0);
-    plate.userData.houseId = m.id;
-    sign.add(plate);
+    sign.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.95, 6), mat("#8B6B45"), 0, 0.48, 0));
     state.scene.add(sign);
     state.dynamic.push(sign);
-    const label = makeLabel(m.name || "", m.isMe ? "#2D6A4F" : "#7A5230");
-    label.position.set(0, 0.85, 0.03);
+    const label = makeLabel(m.name || "", "name");
+    label.position.set(0, 1.02, 0);
+    label.scale.set(2.2, 0.55, 1);
+    label.userData.houseId = m.id;
     sign.add(label);
     if (m.isMe) {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.05, 6, 28), new THREE.MeshBasicMaterial({ color: "#F2C14E", transparent: true, opacity: 0.7 }));
@@ -979,8 +978,13 @@ function addVillage(opts) {
   steam.position.set(1.6, 2.4, 0.4);
   cafe.add(steam);
   cafe.add(mesh(new THREE.BoxGeometry(1.0, 0.9, 0.06), glossy("#BFE3F2"), 0, 0.9, 1.13));
-  const awning = mesh(new THREE.BoxGeometry(3.1, 0.08, 0.9), mat("#2D6A4F"), 0, 1.5, 1.4);
-  cafe.add(awning);
+  for (let i = 0; i < 6; i++) {
+    cafe.add(mesh(new THREE.BoxGeometry(0.5, 0.09, 0.95), mat(i % 2 ? "#2D6A4F" : "#FDFBF7"), -1.25 + i * 0.5, 1.52, 1.42));
+  }
+  const signBoard = mesh(new THREE.BoxGeometry(1.5, 0.4, 0.08), mat("#FDFBF7"), 0, 1.95, 1.12);
+  cafe.add(signBoard);
+  const cupDecor = mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.16, 10), mat("#2D6A4F"), 0, 1.95, 1.18);
+  cafe.add(cupDecor);
   cafe.children.forEach((c) => { if (c.isMesh) c.userData.cafe = true; });
   cafe.traverse((o) => { if (o.isMesh) o.userData.cafe = true; });
   state.scene.add(cafe);
@@ -1022,7 +1026,7 @@ function makeLabel(text, color) {
   g.roundRect ? g.roundRect(4, 8, 248, 48, r) : g.rect(4, 8, 248, 48);
   g.fill();
   g.strokeStyle = "rgba(60,70,55,.18)"; g.lineWidth = 2; g.stroke();
-  g.fillStyle = color || "#2D6A4F";
+  g.fillStyle = color === "name" ? "#2D3A30" : (color || "#2D6A4F");
   g.font = "bold 28px -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
   g.textAlign = "center"; g.textBaseline = "middle";
   g.fillText(String(text).slice(0, 14), 128, 33);
