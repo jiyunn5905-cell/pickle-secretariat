@@ -83,10 +83,9 @@
   reg("maple", function (c) {
     var G = g(c[0], c[1]);
     return G.def +
-      '<path d="M36 11c5 6 9 8 13 8-1 5-4 9-8 10 3 2 5 5 4 9-4-2-7-4-9-7-2 3-5 5-9 7-1-4 1-7 4-9-4-1-7-5-8-10 4 0 8-2 13-8z" fill="url(#' + G.id + ')"/>' +
-      '<path d="M36 22v26" stroke="#B0341A" stroke-width="2" stroke-linecap="round" opacity=".55"/>' +
-      '<path d="M36 26v26" stroke="' + c[1] + '" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>' +
-      gloss(30, 22, 3.4, 4, .28);
+      '<path d="M36 10c2 6 5 9 8 9l-2 5 7-2-3 5 6 3-7 2 2 5-7-2-2 6-2 4-2-4-2-6-7 2 2-5-7-2 6-3-3-5 7 2-2-5c3 0 6-3 8-9z" fill="url(#' + G.id + ')"/>' +
+      '<path d="M36 30v22" stroke="' + c[1] + '" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>' +
+      gloss(31, 20, 3, 4, .28);
   });
   reg("sunflower", function (c) {
     var P = g(c[0], c[1]), C = rg("#8B5E2A", "#5B3B14");
