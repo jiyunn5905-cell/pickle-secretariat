@@ -282,7 +282,7 @@
       h.push('<div class="card tight" style="background:linear-gradient(120deg,#FDF1E4,#FBE9E6);border-color:#F3D3C8">' +
         '<div class="row"><span style="font-size:20px">🍁</span>' +
         '<div class="grow"><div style="font-weight:900;font-size:13.5px">독서포인트 2배 이벤트 중!</div>' +
-        '<div class="tiny muted">한국책 300P · 영어책 400P · ' + remain(dbl.to - now) + " 남았어요</div></div>" +
+        '<div class="tiny muted">한국책 300P · 영어책 400P · ' + remain(dbl.to - now) + "</div></div>" +
         '<button class="btn sm maple" data-act="tab" data-tab="feed">기록하기</button></div></div>');
     }
 
@@ -458,7 +458,10 @@
     if (canDel) h.push('<button class="btn xs ghost" style="margin-left:auto;color:#9AA096" data-act="log:del" data-id="' + l.id + '">지우기</button>');
     h.push("</div>");
     if (l.thought) h.push('<div class="log-thought">' + esc(l.thought) + "</div>");
-    if (l.mission) h.push('<div class="log-thought mission">🎲 <b>' + esc(l.mission) + "</b><br>" + esc(l.mission || "") + "</div>");
+    if (l.mission) {
+      h.push('<div class="log-thought mission">🎲 <b>' + esc(l.mission) + "</b>" +
+        (l.missionAnswer ? "<br>" + esc(l.missionAnswer) : "") + "</div>");
+    }
     h.push('<div class="reacts">');
     [["clap", "👏 박수"], ["maple", "🍁 단풍"], ["heart", "❤️ 좋아요"]].forEach(function (r) {
       var n = rs[r[0]] || 0;
@@ -495,6 +498,9 @@
       thought: d.thought, mission: d.mission, missionAnswer: d.missionAnswer
     });
     if (!r.ok) { toast(r.msg, "bad"); return; }
+    ["logTitle", "logPages", "logThought", "logMissionAnswer"].forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.value = "";
+    });
     ui.draft = { lang: d.lang, title: "", pages: "", finished: false, thought: "", missionAnswer: "", mission: "" };
     render();
     toast((r.doubled ? "🍁 2배 이벤트! " : "") + "+" + r.points + "P 적립! 작물이 2시간 자랐어요 🌱", "good");
@@ -550,8 +556,9 @@
     h.push('<div class="bar"><i style="width:' + (lv * 10) + '%"></i></div></div>');
     h.push("</div>");
     if (nxt) {
-      h.push('<button class="btn block ' + (pts >= nxt.cost ? "" : "ghost") + '" style="margin-top:12px" data-act="house:upgrade">' +
-        (pts >= nxt.cost ? "🏡 " + esc(nxt.name) + "로 올리기 · " + nxt.cost.toLocaleString() + "P" : "포인트 " + (nxt.cost - pts).toLocaleString() + "P 더 모으면 업그레이드") + "</button>");
+      var canUp = pts >= nxt.cost;
+      h.push('<button class="btn block ' + (canUp ? "" : "ghost") + '" style="margin-top:12px" data-act="house:upgrade"' + (canUp ? "" : " disabled") + ">' +
+        (canUp ? "🏡 「" + esc(nxt.name) + "」 단계로 올리기 · " + nxt.cost.toLocaleString() + "P" : "🏡 「" + esc(nxt.name) + "」 · 포인트 " + (nxt.cost - pts).toLocaleString() + "P 더 필요해요") + "</button>");
     }
     h.push("</section>");
 
@@ -739,7 +746,7 @@
       h.push('<button class="btn sm mint" data-act="admin:boost">⏩ 작물 6시간 빨리감기</button>');
       h.push("</div>");
       var dbl = S.activeDouble();
-      if (dbl) h.push('<p class="tiny muted" style="margin-top:8px">2배 이벤트 진행 중 · ' + remain(dbl.to - Date.now()) + " 남음</p>");
+      if (dbl) h.push('<p class="tiny muted" style="margin-top:8px">2배 이벤트 진행 중 · ' + remain(dbl.to - Date.now()) + "</p>");
       h.push("</section>");
     }
 
@@ -995,6 +1002,7 @@
       var inp = document.getElementById("cmt-" + id);
       var r = S.addComment(id, inp ? inp.value : "");
       if (!r.ok) { toast(r.msg || "한마디를 적어 주세요", "bad"); return; }
+      if (inp) inp.value = "";
       toast("응원을 남겼어요 💖", "good");
       render();
     },
@@ -1037,7 +1045,7 @@
     "house:upgrade": function () {
       var r = S.upgradeHouse();
       if (!r.ok) { toast(r.msg, "bad"); return; }
-      toast("집이 " + r.name + "(으)로 커졌어요! 🏡", "good");
+      toast("집이 「" + r.name + "」 단계가 됐어요! 🏡", "good");
     },
     "item:buy": function (el) {
       var r = S.buyItem(el.dataset.id);

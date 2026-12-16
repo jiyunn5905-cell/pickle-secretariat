@@ -558,6 +558,7 @@
         pages: String(o.pages || "").trim(), finished: !!o.finished,
         thought: String(o.thought || "").trim().slice(0, 400),
         mission: String(o.mission || "").trim().slice(0, 200),
+        missionAnswer: String(o.missionAnswer || "").trim().slice(0, 200),
         points: pts, ts: now, updatedAt: now
       };
       // 독서 1권 = 작물 2시간 성장 부스트
