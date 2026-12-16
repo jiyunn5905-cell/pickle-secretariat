@@ -160,6 +160,7 @@
     try { localStorage.setItem(K_CACHE, JSON.stringify(Store.state)); } catch (e) { }
   }
   function emit() { if (typeof Store.onOut === "function") Store.onOut(); }
+  function emitSync() { if (typeof Store.onSync === "function") Store.onSync(); }
 
   function mergeMaps(a, b) {
     a = isObj(a) ? a : {}; b = isObj(b) ? b : {};
@@ -243,7 +244,6 @@
     st.rev = num(st.rev) + 1;
     st.updatedAt = Date.now();
     saveCache();
-    emit();
     fetch(DB_JSON + "?print=silent", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -251,18 +251,19 @@
       cache: "no-store"
     }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
-      Store._failures = 0; Store.lastSync = Date.now(); emit();
+      Store._failures = 0; Store.lastSync = Date.now(); emitSync();
     }).catch(function () {
       Store._failures++;
       clearTimeout(Store._pushTimer);
       Store._pushTimer = setTimeout(pushNow, Math.min(15000, 1200 * Store._failures));
-      emit();
+      emitSync();
     });
   }
   function queuePush() {
     if (!Store.ready) return;
     clearTimeout(Store._pushTimer);
     Store._pushTimer = setTimeout(pushNow, 350);
+    emitSync();
   }
 
   function isTyping() {

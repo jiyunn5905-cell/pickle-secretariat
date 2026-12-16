@@ -160,6 +160,7 @@
       code: (document.getElementById("authCode") || {}).value
     });
     if (!r.ok) { setErr(r.msg); return; }
+    ui.authForm = { name: "", pin: "", code: "", sname: "", spin: "", scode: "" };
     ui.tab = "home";
     render();
     toast("환영해요, " + S.me().name + "님! 🌳", "good");
@@ -176,6 +177,8 @@
     });
     if (!r.ok) { setErr(r.msg); return; }
     S.session.set(r.id);
+    ui.authForm = { name: "", pin: "", code: "", sname: "", spin: "", scode: "" };
+    ui.signupRole = ""; ui.signupKids = [];
     ui.tab = "home";
     render();
     toast("가입 완료! 숲마을에 오신 것을 환영해요 🌱", "good");
@@ -1148,7 +1151,10 @@
       else closeModal();
     },
     "settings:logout": function () {
-      S.logout(); ui.tab = "home"; render(); toast("로그아웃했어요");
+      S.logout();
+      ui.authForm = { name: "", pin: "", code: "", sname: "", spin: "", scode: "" };
+      ui.authTab = "login"; ui.tab = "home";
+      render(); toast("로그아웃했어요");
     }
   };
 
@@ -1214,6 +1220,13 @@
 
   /* ---------- 시작 ---------- */
   S.onOut = function () { render(); };
+  S.onSync = function () {
+    var b = document.querySelector(".sync-badge");
+    if (!b) return;
+    var tmp = document.createElement("div");
+    tmp.innerHTML = syncBadge();
+    b.replaceWith(tmp.firstChild);
+  };
   S.toast = toast;
 
   function boot() {
