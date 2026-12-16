@@ -901,7 +901,8 @@ function addCharacter(opts) {
   dressUp(rig, av);
   const start = state.charPos[state.kind] || { x: 0, z: state.kind === "lake" ? 1.0 : 2.4 };
   rig.root.position.set(start.x, 0, start.z);
-  rig.root.rotation.y = Math.PI;
+  rig.root.rotation.y = 0;
+  rig.root.scale.setScalar(1.08);
   state.scene.add(rig.root);
   state.character = rig;
 
@@ -1101,15 +1102,15 @@ function setupCamera(opts) {
   const mem = state.cameraMem[state.kind];
   const isVillage = state.kind === "village";
   const isLake = state.kind === "lake";
-  const startPos = isVillage ? [0, 11, 15] : isLake ? [4.2, 5.4, 8.6] : [7.4, 7.6, 11.2];
-  const startTarget = isVillage ? [0, 1.2, 1.5] : isLake ? [0, 0.4, -0.6] : [0, 1.1, 0.6];
+  const startPos = isVillage ? [0, 12.6, 17.2] : isLake ? [5.0, 6.4, 10.8] : [8.8, 9.2, 13.4];
+  const startTarget = isVillage ? [0, 1.0, 2.0] : isLake ? [0, 0.3, -0.9] : [0, 0.7, 0.2];
   cam.position.set(...startPos);
   const controls = new OrbitControls(cam, state.renderer.domElement);
   controls.target.set(...startTarget);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.minDistance = isVillage ? 7 : 4.5;
-  controls.maxDistance = isVillage ? 26 : 20;
+  controls.minDistance = isVillage ? 8 : 5;
+  controls.maxDistance = isVillage ? 30 : 24;
   controls.maxPolarAngle = Math.PI * 0.47;
   controls.minPolarAngle = isVillage ? 0.35 : 0.4;
   controls.enablePan = false;

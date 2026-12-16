@@ -214,8 +214,8 @@
     { id: "travel", label: "여행", icon: "✈️" }
   ];
   var MORE_TABS = [
-    { id: "lake", label: "호수 낚시", icon: "🎣" },
-    { id: "cafe", label: "스터디카페", icon: "☕" },
+    { id: "lake", label: "호수", icon: "🎣" },
+    { id: "cafe", label: "카페", icon: "☕" },
     { id: "rank", label: "순위", icon: "🏆" },
     { id: "settings", label: "설정", icon: "⚙️" }
   ];
