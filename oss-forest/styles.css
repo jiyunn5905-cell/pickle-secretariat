@@ -948,3 +948,6 @@ main.view{padding-top:16px; display:grid; gap:16px;}
 .cc-flag-img{display:grid; place-items:center;}
 .comic-head .ch-flag .flag-svg{border-radius:6px; box-shadow:0 3px 8px rgba(31,45,30,.2);}
 .passport-chip .flag-svg{vertical-align:-3px; margin-right:3px; border-radius:3px;}
+
+/* 낚시 패널 안내문 가독성 */
+.lake-panel > p{display:inline-block; background:rgba(255,255,255,.9); border-radius:999px; padding:3px 10px; color:#2F4A42; font-weight:800;}

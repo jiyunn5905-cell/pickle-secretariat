@@ -1464,12 +1464,12 @@
       h.push('<button class="color-dot" style="background:' + c + '" aria-pressed="' + (av.color === c) + '" data-act="avatar:color" data-id="' + c + '" aria-label="색 ' + c + '"></button>');
     });
     h.push("</div>");
-    [["costume", "특별 의상", "👗"], ["hat", "모자", "👒"], ["accessory", "액세서리", "🧣"]].forEach(function (sec) {
+    [["costume", "특별 의상", "👗", "아직 산 특별 의상이 없어요."], ["hat", "모자", "👒", "아직 산 모자가 없어요."], ["accessory", "액세서리", "🧣", "아직 산 액세서리가 없어요."]].forEach(function (sec) {
       var slot = sec[0];
       var items = owned(slot);
       h.push('<div class="sec-title">' + sec[2] + " " + sec[1] + "</div>");
       if (!items.length) {
-        h.push('<p class="tiny muted" style="margin-bottom:8px">아직 산 ' + sec[1] + '이 없어요. <button class="btn xs ghost" data-act="market:go" data-slot="' + slot + '">마켓에서 사기</button></p>');
+        h.push('<p class="tiny muted" style="margin-bottom:8px">' + sec[3] + ' <button class="btn xs ghost" data-act="market:go" data-slot="' + slot + '">마켓에서 사기</button></p>');
         return;
       }
       h.push('<div class="wear-grid">');
