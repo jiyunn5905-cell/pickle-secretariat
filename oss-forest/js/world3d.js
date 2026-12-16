@@ -325,7 +325,7 @@ function buildHouse(level, theme, opts = {}) {
   const wall = mat(wallCols[lv - 1], { roughness: 0.9 });
   const roof = mat(roofCols[lv - 1], { roughness: 0.8 });
   const wood = mat("#A97B3C", { roughness: 0.85 });
-  const glass = glossy("#BFE3F2", { roughness: 0.1, metalness: 0.3 });
+  const glass = glossy("#79B3D8", { roughness: 0.35, metalness: 0.12 });
 
   const baseW = 2.3 + (lv >= 5 ? 0.3 : 0);
   const baseH = 2.15 + (lv >= 5 ? 0.45 : 0);
@@ -962,11 +962,6 @@ function addVillage(opts) {
   const cafe = new THREE.Group();
   cafe.add(mesh(new THREE.BoxGeometry(2.6, 1.7, 2.2), mat("#F6EEDD"), 0, 0.85, 0));
   cafe.add(mesh(new THREE.BoxGeometry(3.0, 0.16, 2.6), mat("#7A5230"), 0, 1.78, 0));
-  const cup = mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.32, 14), mat("#FDFBF7"), 1.6, 2.05, 0.4);
-  cafe.add(cup);
-  const steam = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.5 }));
-  steam.position.set(1.6, 2.4, 0.4);
-  cafe.add(steam);
   cafe.add(mesh(new THREE.BoxGeometry(1.0, 0.9, 0.06), glossy("#BFE3F2"), 0, 0.9, 1.13));
   for (let i = 0; i < 6; i++) {
     cafe.add(mesh(new THREE.BoxGeometry(0.5, 0.09, 0.95), mat(i % 2 ? "#2D6A4F" : "#FDFBF7"), -1.25 + i * 0.5, 1.52, 1.42));
@@ -1600,7 +1595,6 @@ const World3D = {
     state.bobber.visible = false;
     state.bite = false;
   },
-  _scene() { return state.scene; },
   resetBobber() { if (state.bobber) { state.bobber.visible = false; state.bite = false; } },
   resetView() {
     delete state.cameraMem[state.kind];
