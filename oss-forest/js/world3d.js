@@ -2126,10 +2126,10 @@ function hotspotMarker(def) {
   ring.position.y = 0.16;
   g.add(ring);
   const beam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.5, 0.85, 2.6, 18, 1, true),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+    new THREE.CylinderGeometry(0.34, 0.5, 1.7, 16, 1, true),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
   );
-  beam.position.y = 1.4;
+  beam.position.y = 1.0;
   g.add(beam);
 
   const icon = new THREE.Group();
