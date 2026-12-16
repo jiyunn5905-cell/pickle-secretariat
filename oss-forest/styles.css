@@ -951,3 +951,155 @@ main.view{padding-top:16px; display:grid; gap:16px;}
 
 /* 낚시 패널 안내문 가독성 */
 .lake-panel > p{display:inline-block; background:rgba(255,255,255,.9); border-radius:999px; padding:3px 10px; color:#2F4A42; font-weight:800;}
+
+/* ===========================================================
+   v4 · 3D 세계여행 · 학습만화 웹툰 · 영상관 · 마을 이름표
+   =========================================================== */
+
+/* --- 3D 위 HTML 말풍선 이름표 --- */
+.world-labels{position:absolute; inset:0; pointer-events:none; z-index:2; overflow:hidden;}
+.world-label{
+  position:absolute; left:0; top:0; display:inline-flex; align-items:center; gap:3px;
+  padding:3px 8px; border-radius:999px; background:rgba(253,251,247,.95);
+  border:1px solid rgba(90,110,90,.22); box-shadow:0 3px 8px rgba(20,40,30,.18);
+  font-size:10.5px; font-weight:900; color:#2D3A30; white-space:nowrap; pointer-events:none;
+  will-change:transform; letter-spacing:-.01em;
+}
+.world-label::after{
+  content:""; position:absolute; left:50%; bottom:-4px; margin-left:-4px; width:8px; height:8px;
+  background:rgba(253,251,247,.95); border-right:1px solid rgba(90,110,90,.22);
+  border-bottom:1px solid rgba(90,110,90,.22); transform:rotate(45deg);
+}
+.world-label.house{pointer-events:auto; cursor:pointer;}
+.world-label.house:active{transform-origin:center bottom;}
+.world-label.me{background:#FFF6E2; border-color:#F2DFBE; color:#8A5B12; font-size:11px;}
+.world-label.me::after{background:#FFF6E2; border-color:#F2DFBE;}
+.world-label.spot{background:rgba(255,255,255,.95); border-color:#CFE4F2; color:#1D6A8A; font-size:11px;}
+.world-label.spot::after{background:rgba(255,255,255,.95); border-color:#CFE4F2;}
+
+/* --- 여행 카드 버튼 --- */
+.cc-mini{display:flex; gap:5px; margin-top:6px;}
+.cc-mini .btn{flex:1;}
+.country-card{padding-bottom:2px;}
+
+/* --- 3D 여행 맵 --- */
+.travel-wrap{height:clamp(360px,62vw,560px); background:linear-gradient(#CFE9F5,#EDF6E8);}
+.travel-quick{position:absolute; left:50%; transform:translateX(-50%); bottom:36px; display:flex; gap:6px; z-index:4;}
+.tq{
+  display:grid; justify-items:center; gap:1px; padding:6px 11px; border-radius:14px;
+  background:rgba(255,255,255,.94); border:1px solid var(--line);
+  box-shadow:0 4px 12px rgba(31,45,30,.18); font-size:9.5px; font-weight:900; color:#3E5449;
+}
+.tq b{font-size:16px; line-height:1.1;}
+.tq:active{transform:scale(.95);}
+.spot-pop{position:absolute; left:50%; transform:translateX(-50%); bottom:98px; z-index:6; width:min(320px, calc(100% - 24px));}
+.spot-card{
+  position:relative; display:flex; align-items:center; gap:9px; padding:9px 11px;
+  border-radius:16px; background:rgba(255,255,255,.97); border:1px solid var(--line);
+  box-shadow:0 12px 26px rgba(31,45,30,.24);
+}
+.spot-ico{font-size:22px; line-height:1;}
+.spot-tx{display:grid; min-width:0;}
+.spot-tx b{font-size:12px; font-weight:900;}
+.spot-tx span{font-size:10px; color:var(--muted); font-weight:700; line-height:1.3;}
+.spot-card .btn{margin-left:auto; flex:0 0 auto;}
+.spot-x{position:absolute; top:3px; right:5px; font-size:10px; color:var(--muted); line-height:1;}
+
+.spot-guide{display:grid; gap:6px;}
+.sg-row{display:flex; align-items:center; gap:9px; padding:7px 9px; border-radius:12px; background:#F7FCF9; border:1px solid #E1EFE7;}
+.sg-row>span{font-size:18px;}
+.sg-row>div{display:grid; min-width:0;}
+.sg-row b{font-size:12px; font-weight:900;}
+.sg-row span{font-size:10px; color:var(--muted); font-weight:700;}
+.sg-row .btn{margin-left:auto;}
+
+/* --- 영상 목록 --- */
+.vid-list{display:grid; gap:6px;}
+.vid-row{
+  display:flex; align-items:center; gap:9px; text-align:left; padding:7px 9px; border-radius:12px;
+  background:var(--white); border:1px solid var(--line);
+}
+.vid-row.on{border-color:#CFE4F2; background:#F1F9FD;}
+.vid-num{width:20px; height:20px; border-radius:50%; background:var(--wood); color:#5B6657; font-size:10px; font-weight:900; display:grid; place-items:center; flex:0 0 auto;}
+.vid-row.on .vid-num{background:#1D6A8A; color:#fff;}
+.vid-tx{display:grid; min-width:0;}
+.vid-tx b{font-size:11.5px; font-weight:900; line-height:1.35;}
+.vid-tx span{font-size:10px; color:var(--muted); font-weight:700;}
+.vid-go{margin-left:auto; color:#1D6A8A; font-size:12px;}
+
+/* --- 영상관 모달 --- */
+.video-hall{display:grid; gap:8px;}
+.video-frame{
+  position:relative; width:100%; aspect-ratio:16/9; border-radius:14px; overflow:hidden;
+  background:#0F1418; box-shadow:0 10px 24px rgba(15,20,24,.28);
+}
+.video-frame iframe{position:absolute; inset:0; width:100%; height:100%; border:0;}
+.video-meta{display:grid; gap:2px; padding:2px 2px 0;}
+.video-meta b{font-size:13px; font-weight:900; line-height:1.4;}
+.video-meta p{margin:4px 0 0;}
+
+/* --- 퀴즈 모달 --- */
+.quiz-hero{display:flex; align-items:center; gap:11px; padding:11px 13px; border-radius:14px; background:linear-gradient(135deg,#FFF6E2,#FDFBF7); border:1px solid #F2DFBE;}
+.quiz-hero>div{display:grid;}
+.quiz-hero b{font-size:15px; font-weight:900;}
+.quiz-hero span{font-size:11px; color:var(--muted); font-weight:800;}
+.quiz-hero .pill{margin-left:auto;}
+
+/* --- 학습만화 웹툰 패널 --- */
+.toon{display:grid; gap:12px;}
+.toon-cut{
+  position:relative; margin:0; height:232px; border-radius:16px; overflow:hidden;
+  background:#fff; border:3px solid #fff;
+  box-shadow:0 10px 22px rgba(31,45,30,.16), 0 0 0 1.5px rgba(34,38,31,.14);
+}
+.toon-bg{position:absolute; inset:0;}
+.toon-svg{width:100%; height:100%; display:block;}
+.toon-vig{position:absolute; inset:0; background:radial-gradient(130% 95% at 50% 105%, rgba(0,0,0,.12), transparent 62%);}
+.toon-char{position:absolute; left:6px; bottom:-6px; filter:drop-shadow(0 7px 10px rgba(0,0,0,.2));}
+.toon-char-svg{display:block;}
+.toon-narr{
+  position:absolute; left:34px; top:9px; max-width:60%;
+  background:#FFE9A8; border:2px solid #C99A1E; border-radius:7px; padding:2px 8px;
+  font-size:10px; font-weight:900; color:#6B4A12; line-height:1.35;
+}
+.toon-thumb .toon-narr, .toon-compact .toon-narr{font-size:9.5px;}
+.toon-sfx{
+  position:absolute; right:10px; bottom:10px; font-size:19px; font-weight:900; color:#FFF; transform:rotate(-7deg);
+  text-shadow:2px 2px 0 #22261F, -2px 2px 0 #22261F, 2px -2px 0 #22261F, -2px -2px 0 #22261F, 0 4px 8px rgba(0,0,0,.3);
+  letter-spacing:-.02em;
+}
+.toon-bubble{
+  position:absolute; right:10px; top:36px; max-width:54%;
+  background:#fff; border:2.5px solid #22261F; border-radius:14px 14px 14px 4px;
+  padding:8px 10px; font-size:11.5px; font-weight:800; line-height:1.45; color:#2A2E27;
+  box-shadow:3px 4px 0 rgba(34,38,31,.16);
+}
+.toon-bubble::after{
+  content:""; position:absolute; left:-10px; bottom:12px; width:14px; height:14px; background:#fff;
+  border-left:2.5px solid #22261F; border-bottom:2.5px solid #22261F; transform:rotate(45deg);
+}
+.toon-no{
+  position:absolute; left:8px; top:9px; width:21px; height:21px; border-radius:50%;
+  background:#22261F; color:#fff; font-size:10.5px; font-weight:900; display:grid; place-items:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.25);
+}
+
+@media (min-width:760px){
+  .toon{grid-template-columns:1fr 1fr;}
+  .toon-cut{height:252px;}
+  .toon-bubble{max-width:52%; font-size:12px;}
+  .travel-wrap{height:560px;}
+  .modal-wide{max-width:760px;}
+}
+@media (max-width:759px){
+  .toon-cut{height:224px;}
+  .toon-bubble{font-size:11px; max-width:55%;}
+  .toon-char svg{width:104px !important; height:auto !important;}
+  .spot-pop{bottom:104px;}
+}
+@media (max-width:400px){
+  .toon-cut{height:206px;}
+  .toon-bubble{font-size:10.5px; padding:6px 8px;}
+  .toon-sfx{font-size:16px;}
+  .world-label{font-size:9.5px; padding:2px 6px;}
+}

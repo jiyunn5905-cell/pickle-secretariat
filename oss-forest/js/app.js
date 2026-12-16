@@ -37,7 +37,9 @@
     fishTimer: null,
     quizPick: null,
     quizWrong: false,
-    travelId: null
+    travelId: null,
+    hotspot: null,
+    videoPick: ""
   };
   var isTouch = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
 
@@ -247,13 +249,13 @@
     if (where === "top") {
       h.push('<nav class="tabs" aria-label="숲마을 메뉴">');
       all.forEach(function (t) {
-        h.push('<button data-act="tab" data-tab="' + t.id + '" aria-current="' + (ui.tab === t.id) + '"><span>' + t.icon + "</span>" + t.label + "</button>");
+        h.push('<button data-act="tab" data-tab="' + t.id + '" aria-current="' + navOn(t.id) + '"><span>' + t.icon + "</span>" + t.label + "</button>");
       });
       h.push("</nav>");
     } else {
       h.push('<nav class="bottomnav" aria-label="숲마을 메뉴"><div class="bottomnav-inner">');
       TABS.forEach(function (t) {
-        h.push('<button class="navbtn" data-act="tab" data-tab="' + t.id + '" aria-current="' + (ui.tab === t.id) + '"><span class="ic">' + t.icon + '</span><span class="lb">' + t.label + "</span></button>");
+        h.push('<button class="navbtn" data-act="tab" data-tab="' + t.id + '" aria-current="' + navOn(t.id) + '"><span class="ic">' + t.icon + '</span><span class="lb">' + t.label + "</span></button>");
       });
       h.push("</div></nav>");
     }
@@ -571,8 +573,11 @@
   }
   function hudChip(text, cls) { return '<span class="hud-chip ' + (cls || "") + '">' + text + "</span>"; }
 
+  function navOn(id) { return ui.tab === id || (ui.tab === "travelmap" && id === "travel"); }
+
   function worldHint(kind) {
     if (kind === "lake") return "찌를 던지고 ❗가 뜨면 재빨리 당겨요!";
+    if (kind === "travel") return isTouch ? "조이스틱·바닥 탭으로 걸어요. 빛나는 스팟에 다가가면 버튼이 떠요!" : "WASD·방향키로 걷고 드래그로 둘러봐요. 빛나는 스팟을 클릭해도 열려요!";
     if (kind === "village") return isTouch ? "한 손가락으로 돌리고, 조이스틱·탭으로 걸어요. 집과 호수를 눌러 보세요!" : "드래그로 돌리고, WASD·방향키로 걸어요. 집과 호수를 클릭!";
     return isTouch ? "조이스틱·바닥 탭으로 걸어요 · 두 손가락으로 줌" : "WASD·방향키로 걷고 드래그로 둘러봐요 · 휠로 줌";
   }
@@ -1155,9 +1160,9 @@
     h.push('<main class="view">');
     h.push('<section class="travel-hero">');
     h.push('<div class="th-left"><div class="th-kicker">✈️ 모두의 힘을 모아 떠나는 세계 여행</div>');
-    h.push('<h1>우리 마을이 모은 <b>' + tr.points.toLocaleString() + "P</b></h1>");
-    h.push('<p class="small">여행 마일스톤을 넘을 때마다 새로운 나라가 열려요. 열린 나라에서 세계사 만화를 읽고 OX 퀴즈를 풀면 여권 도장 + <b>30P</b>!</p></div>');
-    h.push('<div class="th-right"><div class="passport-cover"><div class="pc-mark">🌍</div><div class="pc-title">숲마을 여권</div><div class="pc-stamp">' + tr.stamps + " / 8</div></div></div>");
+    h.push('<h1>우리 마을이 모은 <b>' + tr.points.toLocaleString() + 'P</b></h1>');
+    h.push('<p class="small">열린 나라는 <b>3D 여행 맵</b>에서 캐릭터로 걸어 다니며 📖 만화 극장 · 🎬 세계사 영상관 · 🏆 퀴즈를 찾아 즐겨요. 퀴즈를 풀면 여권 도장 + <b>30P</b>!</p></div>');
+    h.push('<div class="th-right"><div class="passport-cover"><div class="pc-mark">🌍</div><div class="pc-title">숲마을 여권</div><div class="pc-stamp">' + tr.stamps + ' / 8</div></div></div>');
     h.push("</section>");
 
     if (tr.next) {
@@ -1180,14 +1185,99 @@
       h.push('<div class="cc-theme">' + esc(c.theme) + "</div>");
       h.push('<div class="cc-foot">' + (row.unlocked
         ? (row.stamp ? '<span class="pill mint">여권 도장 ✓</span>' : '<span class="pill gold">퀴즈 풀고 도장 받기</span>')
-        : '<span class="tiny muted">' + c.milestone.toLocaleString() + "P 필요</span>") + "</div>");
-      h.push('<button class="btn sm ' + (row.unlocked ? "" : "ghost") + ' block" data-act="travel:open" data-id="' + c.id + '"' + (row.unlocked ? "" : " disabled") + ">" +
-        (row.unlocked ? "세계사 만화 보기" : (c.milestone - tr.points).toLocaleString() + "P 더 모으면 열려요") + "</button>");
+        : '<span class="tiny muted">' + c.milestone.toLocaleString() + "P 필요</span>") + " · <span class="tiny muted">영상 " + (c.videos || []).length + "편</span></div>");
+      h.push('<button class="btn sm ' + (row.unlocked ? "maple" : "ghost") + ' block" data-act="travel:map" data-id="' + c.id + '"' + (row.unlocked ? "" : " disabled") + ">" +
+        (row.unlocked ? "✈️ 3D 여행 떠나기" : (c.milestone - tr.points).toLocaleString() + "P 더 모으면 열려요") + "</button>");
+      h.push('<div class="cc-mini">' +
+        '<button class="btn xs ghost" data-act="travel:open" data-id="' + c.id + '"' + (row.unlocked ? "" : " disabled") + '>📖 만화</button>' +
+        '<button class="btn xs ghost" data-act="travel:video" data-id="' + c.id + '"' + (row.unlocked ? "" : " disabled") + '>🎬 영상관</button>' +
+        '<button class="btn xs ghost" data-act="travel:quiz-open" data-id="' + c.id + '"' + (row.unlocked ? "" : " disabled") + '>🏆 퀴즈</button>' +
+        "</div>");
       h.push("</div></article>");
     });
     h.push("</div>");
-    h.push('<p class="tiny muted" style="margin-top:14px">📚 여행 순서: 캐나다 → 미국 → 멕시코 → 영국 → 프랑스 → 이탈리아 → 이집트 → 대한민국</p>');
+    h.push('<p class="tiny muted" style="margin-top:14px">📚 여행 순서: 캐나다 → 미국 → 멕시코 → 영국 → 프랑스 → 이탈리아 → 이집트 → 대한민국 · 🎬 영상은 유튜브·EBS 실제 영상만 담았어요(로그인 없이 재생).</p>');
     h.push("</main>");
+    return h.join("");
+  }
+
+  /* ---------- 3D 여행 맵 ---------- */
+  function spotPopHtml(id) {
+    var def = {
+      comic: { icon: "📖", name: "만화 극장", desc: "이 나라 학습만화 6컷을 펼쳐요" },
+      video: { icon: "🎬", name: "세계사 영상관", desc: "유튜브·EBS 영상을 바로 재생해요" },
+      quiz: { icon: "🏆", name: "퀴즈 & 여권 도장", desc: "정답을 맞히면 여권 도장 + 30P" }
+    }[id];
+    if (!def) return "";
+    return '<div class="spot-card"><div class="spot-ico">' + def.icon + "</div>" +
+      '<div class="spot-tx"><b>' + def.name + "</b><span>" + def.desc + "</span></div>" +
+      '<button class="btn sm" data-act="travel:spot" data-spot="' + id + '">바로 열기</button>' +
+      '<button class="spot-x" data-act="spot:close" aria-label="닫기">✕</button></div>';
+  }
+
+  function showSpotPop(id) {
+    ui.hotspot = id || null;
+    var el = document.getElementById("spotPop");
+    if (!el) return;
+    if (!id) { el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false;
+    el.innerHTML = spotPopHtml(id);
+  }
+
+  function openTravelSpot(id) {
+    ui.quizPick = null; ui.quizWrong = false;
+    if (id === "comic") openModal("comic", { id: ui.travelId });
+    else if (id === "video") { ui.videoPick = ""; openModal("video", { id: ui.travelId }); }
+    else if (id === "quiz") openModal("quiz", { id: ui.travelId });
+  }
+
+  function travelMapView(me) {
+    var c = C.country(ui.travelId) || C.COUNTRIES[0];
+    var tr = S.travelInfo();
+    var row = tr.rows.filter(function (r) { return r.country.id === c.id; })[0] || { unlocked: true, stamp: false };
+    var h = [];
+    h.push('<main class="view"><div class="world-wrap travel-wrap">');
+    h.push(stageHtml("travel"));
+    h.push('<div class="world-hud">' +
+      '<span class="hud-chip">' + K.flag(c.id, 18) + " " + esc(c.name) + ' 3D 여행</span>' +
+      '<span class="hud-chip mint">' + esc(c.cities) + "</span>" +
+      (row.stamp ? '<span class="hud-chip gold">여권 도장 ✓</span>' : '<span class="hud-chip gold">퀴즈 풀고 도장</span>') + "</div>");
+    h.push('<div class="world-side">' +
+      '<button class="wbtn" data-act="travel:back" title="여행 목록">✈️</button>' +
+      '<button class="wbtn" data-act="world:center" title="시점 초기화">🎯</button></div>');
+    h.push('<div class="travel-quick">' +
+      '<button class="tq" data-act="travel:spot" data-spot="comic"><b>📖</b><span>만화</span></button>' +
+      '<button class="tq" data-act="travel:spot" data-spot="video"><b>🎬</b><span>영상</span></button>' +
+      '<button class="tq" data-act="travel:spot" data-spot="quiz"><b>🏆</b><span>퀴즈</span></button>' +
+      "</div>");
+    h.push('<div class="spot-pop" id="spotPop" hidden></div>');
+    h.push(joystickHtml());
+    h.push('<div class="world-hint">' + worldHint("travel") + "</div>");
+    h.push("</div>");
+
+    h.push('<div class="two-col" style="margin-top:14px"><div class="col" style="display:grid;gap:14px">');
+    h.push('<section class="card"><div class="card-head"><h2>' + K.flag(c.id, 24) + " " + esc(c.name) + "</h2><span class=\"sub\">" + esc(c.cities) + "</span></div>" +
+      '<p class="small">' + esc(c.intro) + '</p><p class="tiny muted" style="margin-top:6px">' + esc(c.theme) + "</p></section>");
+    h.push('<section class="card tight"><div class="card-head"><h2>🎯 맵 안의 체험 스팟 3곳</h2></div><div class="spot-guide">' +
+      '<div class="sg-row"><span>📖</span><div><b>만화 극장</b><span>6컷 학습만화 · 표정·효과음 가득</span></div><button class="btn xs" data-act="travel:spot" data-spot="comic">열기</button></div>' +
+      '<div class="sg-row"><span>🎬</span><div><b>세계사 영상관</b><span>로그인 없이 바로 보는 실제 영상</span></div><button class="btn xs" data-act="travel:spot" data-spot="video">열기</button></div>' +
+      '<div class="sg-row"><span>🏆</span><div><b>퀴즈 & 여권 도장</b><span>정답이면 +30P · 스탬프</span></div><button class="btn xs" data-act="travel:spot" data-spot="quiz">열기</button></div>' +
+      "</div></section>");
+    h.push("</div>");
+
+    h.push('<div class="col" style="display:grid;gap:14px">');
+    h.push('<section class="card tight"><div class="card-head"><h2>🎬 이 나라 영상</h2><span class="sub">' + (c.videos || []).length + "편</span></div><div class=\"vid-list\">");
+    (c.videos || []).forEach(function (v, i) {
+      h.push('<button class="vid-row" data-act="travel:video-pick" data-id="' + c.id + '" data-vid="' + v.id + '">' +
+        '<span class="vid-num">' + (i + 1) + "</span>" +
+        '<span class="vid-tx"><b>' + esc(v.title) + "</b><span>" + esc(v.ch) + " · " + esc(v.len) + "</span></span>" +
+        '<span class="vid-go">▶</span></button>');
+    });
+    h.push("</div></section>");
+    h.push('<section class="card tight"><div class="card-head"><h2>🏅 여권 도장</h2></div>' +
+      '<p class="small">' + (row.stamp ? "이 나라 도장을 받았어요! 다른 나라도 도전해 보세요." : "만화를 읽고 퀴즈를 맞히면 이 나라 도장이 찍혀요.") + "</p>" +
+      '<button class="btn ghost block" style="margin-top:8px" data-act="travel:back">✈️ 다른 나라 고르기</button></section>');
+    h.push("</div></div></main>");
     return h.join("");
   }
 
@@ -1199,31 +1289,86 @@
     var done = !!(tr.quiz[cid] && tr.quiz[cid][me.id]);
     var h = [];
     h.push('<div class="comic-head" style="background:linear-gradient(135deg,' + c.bg[0] + ',' + c.bg[1] + ')">' +
-      '<div class="ch-flag">' + K.flag(c.id, 46) + "</div><div><div class=\"ch-title\">" + esc(c.name) + " · " + esc(c.cities) + "</div>" +
+      '<div class="ch-flag">' + K.flag(c.id, 46) + '</div><div><div class="ch-title">' + esc(c.name) + " · " + esc(c.cities) + "</div>" +
       '<div class="ch-sub">' + esc(c.theme) + "</div></div></div>");
-    h.push('<p class="small" style="margin:10px 0 12px">' + esc(c.intro) + "</p>");
-    h.push('<div class="comic-strip">');
-    c.panels.forEach(function (p, i) {
-      h.push('<div class="comic-cut scene-' + p.scene + '">' +
-        '<div class="cc-num">' + (i + 1) + "</div>" +
-        '<div class="cc-art">' + K.animal({ species: p.who, color: "#2D6A4F" }, 64) + "</div>" +
-        '<div class="cc-bubble">' + esc(p.text) + "</div></div>");
-    });
-    h.push("</div>");
+    h.push('<p class="small" style="margin:10px 0 10px">' + esc(c.intro) + "</p>");
+    h.push(window.Comic ? Comic.strip(c) : "");
     h.push('<div class="fact-box"><h4>📌 ' + esc(c.name) + " 한눈에</h4><ul>" + c.facts.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></div>");
     if (done) {
       h.push('<div class="quiz-done">✓ 여권 도장을 받았어요! (+30P)<br><span class="tiny muted">정답: ' + esc(c.quiz.options[c.quiz.answer]) + "</span></div>");
+      h.push('<button class="btn block" style="margin-top:10px" data-act="travel:video" data-id="' + c.id + '">🎬 ' + esc(c.name) + " 세계사 영상 보기</button>");
     } else {
-      h.push('<div class="quiz-box"><h4>🎯 세계사 퀴즈</h4><p class="small" style="font-weight:800;margin-bottom:8px">' + esc(c.quiz.q) + "</p>");
-      c.quiz.options.forEach(function (o, i) {
-        var picked = ui.quizPick === i;
-        h.push('<button class="quiz-opt' + (picked ? " picked" : "") + (ui.quizWrong && picked ? " wrong" : "") + '" data-act="travel:answer" data-cid="' + c.id + '" data-i="' + i + '">' + esc(o) + "</button>");
-      });
-      if (ui.quizWrong) h.push('<p class="tiny" style="color:var(--maple);font-weight:800;margin-top:6px">다시 생각해 보세요! 만화를 한 번 더 읽어 봐요.</p>');
-      h.push("</div>");
+      h.push(quizBoxHtml(c));
     }
     h.push('<div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost grow" data-act="modal:close">닫기</button>' +
       '<button class="btn grow" data-act="travel:next" data-cid="' + c.id + '">다음 나라 보기</button></div>');
+    return h.join("");
+  }
+
+  function quizBoxHtml(c) {
+    var h = [];
+    h.push('<div class="quiz-box"><h4>🎯 세계사 퀴즈</h4><p class="small" style="font-weight:800;margin-bottom:8px">' + esc(c.quiz.q) + "</p>");
+    c.quiz.options.forEach(function (o, i) {
+      var picked = ui.quizPick === i;
+      h.push('<button class="quiz-opt' + (picked ? " picked" : "") + (ui.quizWrong && picked ? " wrong" : "") + '" data-act="travel:answer" data-cid="' + c.id + '" data-i="' + i + '">' + esc(o) + "</button>");
+    });
+    if (ui.quizWrong) h.push('<p class="tiny" style="color:var(--maple);font-weight:800;margin-top:6px">다시 생각해 보세요! 만화를 한 번 더 읽어 봐요.</p>');
+    h.push("</div>");
+    return h.join("");
+  }
+
+  function quizBody(cid) {
+    var c = C.country(cid);
+    if (!c) return "";
+    var me = S.me();
+    var tr = S.state.travel || { stamps: {}, quiz: {} };
+    var done = !!(tr.quiz[cid] && tr.quiz[cid][me.id]);
+    var stamps = Object.keys(tr.stamps[cid] || {}).length;
+    var h = [];
+    h.push('<div class="quiz-hero"><div class="qh-flag">' + K.flag(c.id, 56) + "</div><div><b>" + esc(c.name) + " 여권 도장</b><span>" + esc(c.theme) + "</span></div>");
+    h.push('<span class="pill gold">' + stamps + "명 도장</span></div>");
+    if (done) {
+      h.push('<div class="quiz-done" style="margin-top:12px">✓ 이미 이 나라 도장을 받았어요! (+30P)<br><span class="tiny muted">정답: ' + esc(c.quiz.options[c.quiz.answer]) + "</span></div>");
+      h.push('<button class="btn block" style="margin-top:10px" data-act="travel:open" data-id="' + c.id + '">📖 만화 다시 읽기</button>');
+    } else {
+      h.push(quizBoxHtml(c));
+      h.push('<p class="tiny muted" style="margin-top:8px">모르면 📖 만화를 먼저 읽어 봐요. 정답을 맞히면 여권 도장과 30P를 받아요.</p>');
+      h.push('<button class="btn ghost block" style="margin-top:8px" data-act="travel:open" data-id="' + c.id + '">📖 만화 보러 가기</button>');
+    }
+    h.push('<button class="btn ghost block" style="margin-top:8px" data-act="modal:close">닫기</button>');
+    return h.join("");
+  }
+
+  function videoBody(cid) {
+    var c = C.country(cid);
+    if (!c) return "";
+    var vids = c.videos || [];
+    var pick = ui.videoPick || (vids[0] && vids[0].id) || "";
+    var active = vids.filter(function (v) { return v.id === pick; })[0] || vids[0];
+    var h = [];
+    h.push('<div class="video-hall">');
+    if (active) {
+      h.push('<div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/' + active.id + '?rel=0" title="' + esc(active.title) + '" ' +
+        'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>');
+      h.push('<div class="video-meta"><b>' + esc(active.title) + "</b>" +
+        '<span class="tiny muted">' + esc(active.ch) + " · " + esc(active.len) + "</span>" +
+        '<p class="small">' + esc(active.why || "") + "</p></div>");
+      h.push('<a class="btn ghost block" href="https://www.youtube.com/watch?v=' + active.id + '" target="_blank" rel="noopener">▶️ 유튜브 새 창에서 바로 보기</a>');
+      h.push('<p class="tiny muted" style="margin-top:6px">영상 소유자가 외부 재생을 막아 두었다면 위 버튼으로 유튜브에서 바로 볼 수 있어요. 로그인은 필요 없어요.</p>');
+    }
+    h.push('<div class="sec-title" style="margin-top:14px">' + K.flag(c.id, 20) + " " + esc(c.name) + " 영상 목록</div>");
+    h.push('<div class="vid-list">');
+    vids.forEach(function (v, i) {
+      h.push('<button class="vid-row' + (active && v.id === active.id ? " on" : "") + '" data-act="travel:embed" data-vid="' + v.id + '">' +
+        '<span class="vid-num">' + (i + 1) + "</span>" +
+        '<span class="vid-tx"><b>' + esc(v.title) + "</b><span>" + esc(v.ch) + " · " + esc(v.len) + "</span></span>" +
+        '<span class="vid-go">▶</span></button>');
+    });
+    h.push("</div>");
+    h.push('<a class="btn ghost block" style="margin-top:10px" href="https://www.youtube.com/results?search_query=' + encodeURIComponent(c.name + " 세계사 어린이 EBS") + '" target="_blank" rel="noopener">🔎 유튜브에서 ' + esc(c.name) + " 영상 더 찾기</a>");
+    h.push('<div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost grow" data-act="modal:close">닫기</button>' +
+      '<button class="btn grow" data-act="travel:open" data-id="' + c.id + '">📖 만화 보기</button></div>');
+    h.push("</div>");
     return h.join("");
   }
 
@@ -1410,8 +1555,16 @@
       body = avatarBody();
     } else if (t === "comic") {
       var c = C.country(d.id);
-      title = "✈️ " + (c ? c.name + " 세계사 만화" : "세계사 만화");
+      title = "📖 " + (c ? c.name + " 학습만화" : "학습만화");
       body = comicBody(d.id);
+    } else if (t === "video") {
+      var cv = C.country(d.id);
+      title = "🎬 " + (cv ? cv.name + " 세계사 영상관" : "세계사 영상관");
+      body = videoBody(d.id);
+    } else if (t === "quiz") {
+      var cq = C.country(d.id);
+      title = "🏆 " + (cq ? cq.name + " 퀴즈 & 여권 도장" : "퀴즈");
+      body = quizBody(d.id);
     } else if (t === "studyDone") {
       title = "☕ 독서 완료!";
       body = studyDoneBody(d);
@@ -1421,7 +1574,7 @@
         '<div class="row" style="gap:8px"><button class="btn ghost grow" data-act="modal:close">취소</button>' +
         '<button class="btn maple grow" data-act="confirm:yes">' + esc(d.ok || "확인") + "</button></div>";
     }
-    var h = '<div class="modal-mask" data-act="modal:mask"><div class="modal' + (t === "comic" ? " modal-wide" : "") + '" role="dialog" aria-modal="true">' +
+    var h = '<div class="modal-mask" data-act="modal:mask"><div class="modal' + ((t === "comic" || t === "video" || t === "quiz") ? " modal-wide" : "") + '" role="dialog" aria-modal="true">' +
       '<div class="modal-head"><h3>' + title + '</h3><button class="x" data-act="modal:close" aria-label="닫기">✕</button></div>' +
       '<div class="modal-body">' + body + "</div></div></div>";
     modalRoot.innerHTML = h;
@@ -1647,6 +1800,11 @@
       return;
     }
     if (ui.tab === "visit" && (!ui.visitId || !S.memberById(ui.visitId) || ui.visitId === me.id)) ui.tab = "village";
+    if (ui.tab === "travelmap") {
+      var trc = C.country(ui.travelId);
+      var trRow = trc ? S.travelInfo().rows.filter(function (r) { return r.country.id === trc.id; })[0] : null;
+      if (!trc || !trRow || !trRow.unlocked) ui.tab = "travel";
+    }
     var body;
     if (ui.tab === "home") body = homeView(me);
     else if (ui.tab === "village") body = villageView(me);
@@ -1655,6 +1813,7 @@
     else if (ui.tab === "market") body = marketView(me);
     else if (ui.tab === "lake") body = lakeView(me);
     else if (ui.tab === "travel") body = travelView(me);
+    else if (ui.tab === "travelmap") body = travelMapView(me);
     else if (ui.tab === "rank") body = rankView(me);
     else if (ui.tab === "cafe") body = cafeView(me);
     else if (ui.tab === "visit") body = visitView(me);
@@ -1734,7 +1893,17 @@
         return {
           id: m.id, name: m.name, house: g.house || 1, color: S.avatarOf(m).color,
           species: S.avatarOf(m).species, isMe: m.id === me.id,
-          flag: S.avatarOf(m).hat === "hat_ca" ? "ca" : "kr"
+          flag: S.avatarOf(m).hat === "hat_ca" ? "ca" : "kr",
+          theme: g.theme || "meadow", pet: g.pet || "",
+          items: S.gardenItems(g),
+          plots: (function () {
+            var arr = [];
+            for (var pi = 0; pi < S.plotCountOf(g); pi++) {
+              var v = S.plotView(g, pi);
+              arr.push(v.empty ? { empty: true } : { seedId: v.seed.id, stage: v.stage, ready: v.ready });
+            }
+            return arr;
+          })()
         };
       }),
       avatar: avatarForView(me), pet: S.gardenOf(me.id).pet || "",
@@ -1754,8 +1923,19 @@
     };
   }
 
+  function travelOpts(me) {
+    var c = C.country(ui.travelId) || C.COUNTRIES[0];
+    return {
+      kind: "travel", key: "travel:" + c.id, country: c.id, theme: "meadow",
+      avatar: avatarForView(me), pet: S.gardenOf(me.id).pet || "",
+      onWalk: function (x, z) { if (window.World3D && window.World3D.walkTo) window.World3D.walkTo(x, z); },
+      onSpot: function (id) { openTravelSpot(id); },
+      onHotspot: function (id) { showSpotPop(id); }
+    };
+  }
+
   function mountWorld(me) {
-    var kind = (ui.tab === "garden") ? "garden" : (ui.tab === "visit") ? "visit" : (ui.tab === "village") ? "village" : (ui.tab === "lake") ? "lake" : "";
+    var kind = (ui.tab === "garden") ? "garden" : (ui.tab === "visit") ? "visit" : (ui.tab === "village") ? "village" : (ui.tab === "lake") ? "lake" : (ui.tab === "travelmap") ? "travel" : "";
     if (!kind) {
       if (window.World3D) window.World3D.unmount();
       ui.worldEl = null; ui.worldKey = "";
@@ -1784,9 +1964,11 @@
       if (!m) return;
       opts = gardenOpts(m, "visit:" + m.id, false);
     } else if (kind === "village") opts = villageOpts(me);
+    else if (kind === "travel") opts = travelOpts(me);
     else opts = lakeOpts(me);
     window.World3D.mount(ui.worldEl, opts);
     bindJoystick(ui.worldEl.parentNode);
+    if (kind === "travel") showSpotPop(ui.hotspot);
   }
 
   function bindJoystick(scope) {
@@ -1859,6 +2041,7 @@
   /* ---------- 이동 ---------- */
   function goTab(tab) {
     if (tab !== "garden") { ui.placeMode = false; ui.placeSelected = ""; }
+    if (tab !== "travelmap") ui.hotspot = null;
     ui.tab = tab; closeModal(); window.scrollTo(0, 0); render();
   }
   function openVisit(id) {
@@ -2092,6 +2275,17 @@
       toast("💰 물고기 " + r.n + "마리 판매 +" + r.amount + "P", "good");
     },
     "travel:open": function (el) { ui.quizPick = null; ui.quizWrong = false; openModal("comic", { id: el.dataset.id }); },
+    "travel:map": function (el) {
+      ui.travelId = el.dataset.id; ui.hotspot = null; ui.videoPick = "";
+      goTab("travelmap");
+    },
+    "travel:back": function () { ui.hotspot = null; goTab("travel"); },
+    "travel:spot": function (el) { openTravelSpot(el.dataset.spot); },
+    "spot:close": function () { showSpotPop(null); },
+    "travel:video": function (el) { ui.travelId = el.dataset.id; ui.videoPick = ""; openModal("video", { id: el.dataset.id }); },
+    "travel:video-pick": function (el) { ui.travelId = el.dataset.id; ui.videoPick = el.dataset.vid || ""; openModal("video", { id: el.dataset.id }); },
+    "travel:quiz-open": function (el) { ui.quizPick = null; ui.quizWrong = false; openModal("quiz", { id: el.dataset.id }); },
+    "travel:embed": function (el) { ui.videoPick = el.dataset.vid; renderModal(); },
     "travel:answer": function (el) {
       var cid = el.dataset.cid, i = parseInt(el.dataset.i, 10);
       var c = C.country(cid);

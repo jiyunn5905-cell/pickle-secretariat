@@ -179,6 +179,7 @@
   var RARITY_COLOR = { trash: "#8A9187", common: "#52B788", uncommon: "#3B82C4", rare: "#7B4FA0", epic: "#C2410C", legend: "#E8A33D" };
 
   /* ---------- 세계사 여행 ---------- */
+  /* panels: who(동물) · expr(표정) · scene(배경 장면) · sfx(효과음) · narr(내레이션 박스) · text(말풍선) */
   var COUNTRIES = [
     {
       id: "canada", name: "캐나다", flag: "🇨🇦", cities: "오타와 · 밴쿠버", milestone: 0,
@@ -186,14 +187,24 @@
       theme: "단풍국과 원주민·이민의 역사",
       intro: "우리 마을이 처음 배운 책의 나라! 넓은 숲과 단풍, 그리고 여러 문화가 모여 사는 나라예요.",
       panels: [
-        { who: "rabbit", scene: "maple", text: "와! 숲이 온통 빨갛고 노래요. 이게 캐나다의 가을인가 봐요!" },
-        { who: "beaver", scene: "river", text: "내가 만든 댐 덕분에 강이 반짝여. 비버는 캐나다의 상징이야!" },
-        { who: "owl", scene: "book", text: "캐나다는 원래 퍼스트 네이션(원주민)의 땅이었어. 여러 나라 사람들이 함께 살아요." },
-        { who: "bear", scene: "flag", text: "1867년 7월 1일, 캐나다가 한 나라가 되었어. 이 날은 캐나다의 날!" },
-        { who: "squirrel", scene: "syrup", text: "메이플 시럽은 단풍나무 수액으로 만들어. 팬케이크에 뿌리면 최고!" }
+        { who: "rabbit", expr: "wow", scene: "maple", sfx: "우와~!", narr: "가을이 물든 캐나다 숲",
+          text: "숲이 온통 빨강·노랑! 여기가 바로 단풍국 캐나다야?" },
+        { who: "beaver", expr: "proud", scene: "lake",
+          text: "내가 만든 댐 좀 봐! 비버는 캐나다의 상징이야. 저 국기 가운데 잎도 단풍잎이지?" },
+        { who: "owl", expr: "curious", scene: "cabin", sfx: "삐걱!",
+          text: "통나무 오두막은 추운 겨울을 나려고 만든 집이야. 나무 사이에 공기가 갇혀서 따뜻하대." },
+        { who: "bear", expr: "joy", scene: "flag", narr: "1867년 7월 1일",
+          text: "여러 식민지가 뭉쳐 캐나다가 된 날! 그래서 7월 1일이 캐나다의 날이야." },
+        { who: "squirrel", expr: "sparkle", scene: "syrup", sfx: "달콤~",
+          text: "단풍나무 수액을 끓이면 메이플 시럽! 원주민이 먼저 알려 준 지혜란다." },
+        { who: "fox", expr: "laugh", scene: "snow",
+          text: "영어도 프랑스어도 같이 쓰고, 세계에서 두 번째로 넓은 나라래. 우리 마을보다 훨씬 크다!" }
       ],
-      facts: ["수도는 오타와, 가장 큰 도시는 토론토", "영어와 프랑스어를 함께 쓰는 나라", "세계에서 두 번째로 넓은 나라"],
-      quiz: { q: "캐나다의 수도는 어디일까요?", options: ["토론토", "오타와", "밴쿠버"], answer: 1, why: "캐나다의 수도는 오타와예요. 토론토와 밴쿠버는 큰 도시지만 수도는 아니에요." }
+      facts: ["수도는 오타와, 가장 큰 도시는 토론토", "영어와 프랑스어를 함께 쓰는 나라", "세계에서 두 번째로 넓은 나라", "7월 1일은 캐나다의 날"],
+      quiz: { q: "캐나다의 수도는 어디일까요?", options: ["토론토", "오타와", "밴쿠버"], answer: 1, why: "캐나다의 수도는 오타와예요. 토론토와 밴쿠버는 큰 도시지만 수도는 아니에요." },
+      videos: [
+        { id: "VV5DB3s3UNM", title: "캐나다판 화담숲? 전설의 단풍 열차", ch: "EBS 세계테마기행", len: "33:00", why: "단풍국 캐나다의 가을을 기차·호수·숲으로 보여 줘요." }
+      ]
     },
     {
       id: "usa", name: "미국", flag: "🇺🇸", cities: "뉴욕 · 보스턴", milestone: 1500,
@@ -201,14 +212,25 @@
       theme: "자유의 여신상과 독립선언·이민사",
       intro: "자유의 여신상이 서 있는 뉴욕. 보스턴에서는 미국이 영국에서 독립한 이야기를 만나요.",
       panels: [
-        { who: "fox", scene: "harbor", text: "저기 초록색 큰 동상이 보여! 프랑스가 미국에 선물한 자유의 여신상이래." },
-        { who: "rabbit", scene: "book", text: "1776년 7월 4일, 미국은 독립선언을 했어. '모든 사람은 평등하게 태어났다'고!" },
-        { who: "dog", scene: "ship", text: "보스턴 항구에는 이민자들이 배를 타고 도착했어. 새로운 삶을 시작하러 왔지." },
-        { who: "cat", scene: "school", text: "미국에는 50개의 주가 있어. 각 주마다 깃발과 규칙이 조금씩 달라." },
-        { who: "owl", scene: "flag", text: "그래서 미국 사람들은 자유와 투표를 아주 중요하게 생각한단다." }
+        { who: "fox", expr: "wow", scene: "harbor", sfx: "번쩍!", narr: "뉴욕항, 자유의 여신상",
+          text: "저 초록색 여신상! 프랑스가 미국에 선물한 거래." },
+        { who: "rabbit", expr: "curious", scene: "statue",
+          text: "한 손엔 횃불, 다른 손엔 문서! 문서에는 1776년 7월 4일이 적혀 있어." },
+        { who: "dog", expr: "worried", scene: "ship", sfx: "두근두근",
+          text: "보스턴 항구로 이민자들이 배를 타고 왔어. 낯선 땅에서 새 삶을 시작하러." },
+        { who: "owl", expr: "joy", scene: "brick", narr: "1776년 독립선언",
+          text: "미국은 영국에 '우리는 자유롭다'고 선언했어. '모든 사람은 평등하게 태어났다'고!" },
+        { who: "cat", expr: "laugh", scene: "school",
+          text: "미국은 50개 주가 모인 나라야. 주마다 깃발도 규칙도 조금씩 달라." },
+        { who: "bear", expr: "proud", scene: "flag",
+          text: "그래서 미국 사람들은 자유와 투표를 아주 중요하게 생각한단다." }
       ],
-      facts: ["수도는 워싱턴 D.C.", "자유의 여신상은 1886년에 세워졌어요", "1776년 7월 4일 독립선언"],
-      quiz: { q: "미국이 영국에서 독립을 선언한 해는 언제일까요?", options: ["1620년", "1776년", "1886년"], answer: 1, why: "1776년 7월 4일에 독립선언을 했어요. 그래서 7월 4일이 미국의 독립기념일이에요." }
+      facts: ["수도는 워싱턴 D.C.", "자유의 여신상은 1886년에 세워졌어요", "1776년 7월 4일 독립선언", "50개 주가 모인 연방 국가"],
+      quiz: { q: "미국이 영국에서 독립을 선언한 해는 언제일까요?", options: ["1620년", "1776년", "1886년"], answer: 1, why: "1776년 7월 4일에 독립선언을 했어요. 그래서 7월 4일이 미국의 독립기념일이에요." },
+      videos: [
+        { id: "0QDe8S3QSO0", title: "미국 독립 전쟁 이야기 · 조지 워싱턴 이야기", ch: "EBS 키즈 (EBS놀이터)", len: "26:08", why: "만화로 보는 미국 독립 전쟁, 우리 만화 4컷과 바로 이어져요." },
+        { id: "Ifuptp3xDdA", title: "미국역사기행 4부 — 이민자의 도시 뉴욕 맨해튼", ch: "EBS 다큐", len: "19:45", why: "엘리스섬과 자유의 여신상을 실제로 걸어 봐요." }
+      ]
     },
     {
       id: "mexico", name: "멕시코", flag: "🇲🇽", cities: "테오티우아칸 · 치첸이트사", milestone: 3000,
@@ -216,14 +238,25 @@
       theme: "아즈텍·마야 문명과 초콜릿 이야기",
       intro: "거대한 피라미드가 있는 고대 문명의 나라. 우리가 먹는 초콜릿도 여기서 시작됐어요!",
       panels: [
-        { who: "squirrel", scene: "pyramid", text: "테오티우아칸의 해의 피라미드는 해가 질 때 정말 멋져!" },
-        { who: "owl", scene: "book", text: "마야 사람들은 숫자 '0'을 쓰고 정확한 달력을 만들었어. 별을 아주 잘 관찰했거든." },
-        { who: "bear", scene: "jungle", text: "치첸이트사에는 뱀이 내려오는 계단이 있어. 봄·가을에 그림자가 뱀처럼 보여!" },
-        { who: "fox", scene: "cocoa", text: "카카오를 처음 마신 건 마야와 아즈텍 사람들이래. 쓴맛이 나는 왕의 음료였대." },
-        { who: "rabbit", scene: "food", text: "그 카카오에 우유와 설탕을 더한 것이 오늘날 초콜릿이 되었어!" }
+        { who: "squirrel", expr: "wow", scene: "pyramid", sfx: "쿵!", narr: "치첸이트사, 쿠쿨칸 피라미드",
+          text: "계단을 세어 봤더니 365개! 일 년 날짜랑 똑같아." },
+        { who: "owl", expr: "sparkle", scene: "jungle",
+          text: "봄·가을 해가 지면 계단에 뱀 그림자가 내려와. 마야 사람들은 별과 해를 척척 읽었어." },
+        { who: "bear", expr: "curious", scene: "cocoa",
+          text: "카카오를 처음 마신 건 마야와 아즈텍! 쓴맛 나는 '신의 음료'였대." },
+        { who: "fox", expr: "laugh", scene: "food", sfx: "뜨거워!",
+          text: "그 카카오에 우유와 설탕을 넣은 게 오늘날 초콜릿이야!" },
+        { who: "rabbit", expr: "joy", scene: "desert",
+          text: "선인장은 물을 몸에 저장해. 사막에서도 씩씩하게 자라지." },
+        { who: "cat", expr: "proud", scene: "flag",
+          text: "국기 가운데 독수리가 뱀을 물고 있지? 아즈텍 건국 이야기에서 왔대." }
       ],
-      facts: ["수도는 멕시코시티", "아즈텍 문명의 수도는 테노치티틀란", "카카오 = '신의 음료'"],
-      quiz: { q: "초콜릿의 원료 카카오를 처음 재배해 마신 문명은?", options: ["마야·아즈텍", "로마", "이집트"], answer: 0, why: "마야와 아즈텍 사람들이 카카오를 '신의 음료'라 부르며 마셨어요." }
+      facts: ["수도는 멕시코시티", "아즈텍 문명의 수도는 테노치티틀란", "카카오 = '신의 음료'", "치첸이트사 피라미드 계단은 365개"],
+      quiz: { q: "초콜릿의 원료 카카오를 처음 재배해 마신 문명은?", options: ["마야·아즈텍", "로마", "이집트"], answer: 0, why: "마야와 아즈텍 사람들이 카카오를 '신의 음료'라 부르며 마셨어요." },
+      videos: [
+        { id: "iaKofHyZ00c", title: "Exploring Maya Civilization for Kids", ch: "FreeSchool", len: "15:02", why: "마야의 피라미드·달력·카카오를 아이 눈높이로 설명해요." },
+        { id: "1kwL90BqhlQ", title: "Pre-Hispanic City of Chichen-Itza", ch: "UNESCO/NHK", len: "2:56", why: "치첸이트사 피라미드를 3분에 둘러봐요." }
+      ]
     },
     {
       id: "uk", name: "영국", flag: "🇬🇧", cities: "런던", milestone: 5000,
@@ -231,14 +264,25 @@
       theme: "산업혁명과 대영박물관·셰익스피어",
       intro: "증기기관차가 처음 달린 나라. 런던의 박물관과 극장에서 역사가 살아 숨 쉬어요.",
       panels: [
-        { who: "owl", scene: "city", text: "18세기 영국에서 산업혁명이 시작됐어. 기계와 공장이 세상을 바꿨어." },
-        { who: "bear", scene: "train", text: "증기기관차가 '칙칙폭폭' 달렸지. 기차 덕분에 사람과 물건이 빠르게 다녔단다." },
-        { who: "cat", scene: "museum", text: "대영박물관에는 세계 각국의 유물이 있어. 돌아온 유물을 원래 나라로 보내자는 이야기도 있어." },
-        { who: "fox", scene: "theater", text: "셰익스피어는 《로미오와 줄리엣》 같은 연극을 쓴 사람이야. 런던에 극장이 있었어." },
-        { who: "rabbit", scene: "clock", text: "런던의 빅벤은 시계탑! 영국 의회 건물 옆에 서 있어." }
+        { who: "rabbit", expr: "wow", scene: "clock", sfx: "똑— 똑—", narr: "런던, 빅벤",
+          text: "저 시계탑 종 이름이 빅벤이래! 1859년부터 런던에 시간을 알려 줬어." },
+        { who: "bear", expr: "curious", scene: "bus",
+          text: "빨간 2층 버스는 런던의 명물! 위층에 앉으면 구경이 최고래." },
+        { who: "owl", expr: "proud", scene: "museum",
+          text: "대영박물관에는 세계 곳곳의 유물이 있어. 원래 나라로 돌려달라는 이야기도 계속 나와." },
+        { who: "fox", expr: "sparkle", scene: "theater",
+          text: "셰익스피어는 《로미오와 줄리엣》을 쓴 사람! 런던 강가에 극장이 있었어." },
+        { who: "cat", expr: "worried", scene: "train", sfx: "칙칙폭폭",
+          text: "18세기 영국에서 증기기관과 공장이 처음 생겼어. 그게 산업혁명이야!" },
+        { who: "squirrel", expr: "joy", scene: "bridge",
+          text: "템즈강 위 다리와 배들… 런던은 강을 따라 자란 도시란다." }
       ],
-      facts: ["수도는 런던", "산업혁명은 18세기 영국에서 시작", "셰익스피어는 1564년에 태어났어요"],
-      quiz: { q: "산업혁명이 처음 시작된 나라는?", options: ["프랑스", "영국", "미국"], answer: 1, why: "18세기 영국에서 증기기관과 공장이 처음 발달하며 산업혁명이 시작됐어요." }
+      facts: ["수도는 런던", "산업혁명은 18세기 영국에서 시작", "셰익스피어는 1564년에 태어났어요", "빅벤은 시계탑 안 가장 큰 종의 이름"],
+      quiz: { q: "산업혁명이 처음 시작된 나라는?", options: ["프랑스", "영국", "미국"], answer: 1, why: "18세기 영국에서 증기기관과 공장이 처음 발달하며 산업혁명이 시작됐어요." },
+      videos: [
+        { id: "fKmpld1PoPQ", title: "Big Ben for Kids", ch: "FreeSchool", len: "6:14", why: "빅벤(엘리자베스 타워)의 비밀을 6분에." },
+        { id: "yh3lJ7C9t4A", title: "영국 역사 — 왕정복고 · 명예혁명", ch: "EBS 키즈 (EBS놀이터)", len: "27:44", why: "영국 의회와 왕의 역사를 만화로 배워요." }
+      ]
     },
     {
       id: "france", name: "프랑스", flag: "🇫🇷", cities: "파리", milestone: 7000,
@@ -246,14 +290,25 @@
       theme: "에펠탑과 프랑스 혁명·루브르",
       intro: "에펠탑과 루브르 박물관의 도시 파리. 자유·평등·우애를 외친 혁명의 나라이기도 해요.",
       panels: [
-        { who: "rabbit", scene: "tower", text: "에펠탑은 1889년에 세워졌어. 처음엔 '예쁘지 않다'는 말도 있었대!" },
-        { who: "owl", scene: "book", text: "1789년 프랑스 혁명이 일어났어. 백성들이 자유와 평등을 외쳤지." },
-        { who: "fox", scene: "museum", text: "루브르 박물관에는 레오나르도 다빈치의 《모나리자》가 있어." },
-        { who: "cat", scene: "food", text: "빵과 치즈, 그리고 디저트! 프랑스 사람들은 식사 시간을 아주 소중히 여겨." },
-        { who: "bear", scene: "flag", text: "프랑스 국기 파란색·흰색·빨간색은 자유·평등·우애를 뜻해." }
+        { who: "rabbit", expr: "wow", scene: "tower", sfx: "번쩍!", narr: "파리, 에펠탑",
+          text: "1889년에 세운 철탑! 그런데 처음엔 '못생겼다'고 욕을 먹었대." },
+        { who: "fox", expr: "laugh", scene: "cafe",
+          text: "지금은 파리에 이게 없으면 안 되는 명물 1호가 됐지!" },
+        { who: "owl", expr: "curious", scene: "louvre",
+          text: "루브르는 옛 왕궁을 박물관으로 바꾼 곳이야. 입구가 유리 피라미드란다." },
+        { who: "bear", expr: "worried", scene: "flag", sfx: "와르르!",
+          text: "1789년 프랑스 혁명! 백성들이 '자유·평등·우애'를 외쳤어." },
+        { who: "cat", expr: "sparkle", scene: "art",
+          text: "혁명 100년을 기념해 에펠탑을 세웠어. 탑에 역사가 새겨진 셈이지!" },
+        { who: "squirrel", expr: "joy", scene: "food",
+          text: "빵 냄새 솔솔~ 프랑스 사람들은 식사 시간을 아주 소중히 여긴대." }
       ],
-      facts: ["수도는 파리", "에펠탑은 1889년 파리 만국박람회를 위해 지었어요", "프랑스 혁명은 1789년"],
-      quiz: { q: "에펠탑이 세워진 해는?", options: ["1789년", "1889년", "1920년"], answer: 1, why: "1889년 파리 만국박람회 때 세워졌어요." }
+      facts: ["수도는 파리", "에펠탑은 1889년 파리 만국박람회를 위해 지었어요", "프랑스 혁명은 1789년", "루브르는 옛 왕궁을 박물관으로 바꾼 곳"],
+      quiz: { q: "에펠탑이 세워진 해는?", options: ["1789년", "1889년", "1920년"], answer: 1, why: "1889년 파리 만국박람회 때 세워졌어요. 프랑스 혁명 100주년을 기념한 것이었죠." },
+      videos: [
+        { id: "DUafW5QkASA", title: "The Eiffel Tower for Kids", ch: "FreeSchool", len: "3:14", why: "에펠탑이 어떻게 세워졌는지 3분에." },
+        { id: "FZv8uaKRuNU", title: "프랑스 혁명과 루이16세 · 나폴레옹 이야기", ch: "EBS 키즈 (EBS놀이터)", len: "27:32", why: "프랑스 혁명을 만화로 차근차근." }
+      ]
     },
     {
       id: "italy", name: "이탈리아", flag: "🇮🇹", cities: "로마 · 피렌체", milestone: 10000,
@@ -261,14 +316,25 @@
       theme: "로마 제국과 르네상스",
       intro: "콜로세움이 서 있는 로마, 예술이 꽃핀 피렌체. 유럽 역사의 심장이에요.",
       panels: [
-        { who: "fox", scene: "colosseum", text: "로마 제국은 지중해를 둘러싼 큰 나라였어. 콜로세움에서 경기를 열었지." },
-        { who: "owl", scene: "book", text: "로마 사람들은 길과 수도관을 만들었어. '모든 길은 로마로 통한다'는 말도 있어." },
-        { who: "bear", scene: "art", text: "피렌체에서 르네상스가 시작됐어. 레오나르도 다빈치, 미켈란젤로가 활약했지." },
-        { who: "rabbit", scene: "clock", text: "베네치아에는 운하 위로 곤돌라가 다녀. 물의 도시야." },
-        { who: "cat", scene: "food", text: "피자도 파스타도 이탈리아 음식! 나폴리가 피자의 고향이래." }
+        { who: "fox", expr: "wow", scene: "colosseum", sfx: "우와~!", narr: "로마, 콜로세움",
+          text: "2천 년 전 경기장에 5만 명이 앉았대! 아치를 240개나 쌓았다니." },
+        { who: "bear", expr: "curious", scene: "pisa", sfx: "기웃~",
+          text: "피사의 사탑은 땅이 약해서 기울었어. 그런데도 안 무너지는 게 신기해!" },
+        { who: "owl", expr: "sparkle", scene: "art",
+          text: "피렌체에서 르네상스가 꽃폈어. 다빈치, 미켈란젤로가 여기서 일했지." },
+        { who: "cat", expr: "laugh", scene: "gondola", sfx: "찰박찰박",
+          text: "베네치아는 길이 물! 곤돌라를 타고 집에 간대." },
+        { who: "rabbit", expr: "joy", scene: "food",
+          text: "나폴리는 피자의 고향! 파스타도 이탈리아 음식이야." },
+        { who: "dog", expr: "proud", scene: "bridge",
+          text: "'모든 길은 로마로 통한다'는 말, 로마 제국이 놓은 길에서 나왔어." }
       ],
-      facts: ["수도는 로마", "르네상스는 14세기 이탈리아 피렌체에서 시작", "콜로세움은 약 2,000년 전 건물"],
-      quiz: { q: "르네상스 예술이 가장 먼저 꽃핀 도시는?", options: ["로마", "피렌체", "베네치아"], answer: 1, why: "피렌체에서 르네상스가 시작됐어요. 메디치 가문이 예술가들을 후원했거든요." }
+      facts: ["수도는 로마", "르네상스는 14세기 이탈리아 피렌체에서 시작", "콜로세움은 약 2,000년 전 건물", "베네치아는 운하의 도시"],
+      quiz: { q: "르네상스 예술이 가장 먼저 꽃핀 도시는?", options: ["로마", "피렌체", "베네치아"], answer: 1, why: "피렌체에서 르네상스가 시작됐어요. 메디치 가문이 예술가들을 후원했거든요." },
+      videos: [
+        { id: "MnhH2pbXG4c", title: "로마 건축기술의 집약체 '콜로세움'", ch: "EBS 컬렉션 - 사이언스", len: "15:16", why: "콜로세움이 어떻게 2천 년을 버텼는지." },
+        { id: "51HXYH67Mm0", title: "르네상스 이야기 · 레오나르도 다빈치", ch: "EBS 키즈 (EBS놀이터)", len: "26:13", why: "피렌체 르네상스를 만화로." }
+      ]
     },
     {
       id: "egypt", name: "이집트", flag: "🇪🇬", cities: "기자", milestone: 14000,
@@ -276,14 +342,25 @@
       theme: "피라미드와 나일강 문명",
       intro: "사막 위 거대한 피라미드. 나일강 덕분에 문명이 꽃핀 아주 오래된 나라예요.",
       panels: [
-        { who: "cat", scene: "pyramid", text: "기자의 대피라미드는 4,500년도 더 된 건물이야. 아직도 우뚝 서 있어!" },
-        { who: "owl", scene: "river", text: "나일강이 해마다 넘치면 흙이 비옥해졌어. 그래서 농사와 문명이 발달했지." },
-        { who: "bear", scene: "book", text: "이집트 사람들은 상형문자로 기록을 남겼어. 그림이 곧 글자였어." },
-        { who: "fox", scene: "tomb", text: "피라미드는 파라오의 무덤이야. 안에는 보물과 벽화가 가득했대." },
-        { who: "rabbit", scene: "museum", text: "지금은 그 보물을 박물관에서 볼 수 있어. 수천 년 전 이야기가 그대로!" }
+        { who: "cat", expr: "wow", scene: "pyramid", sfx: "쿵쿵!", narr: "기자, 대피라미드",
+          text: "4,500년 전 돌무덤인데 아직도 우뚝 서 있어!" },
+        { who: "bear", expr: "worried", scene: "sphinx",
+          text: "스핑크스는 사자 몸에 사람 얼굴이야. 코가 없어진 건 오랜 세월 때문이래." },
+        { who: "owl", expr: "curious", scene: "nile",
+          text: "나일강이 해마다 넘치면 흙이 기름져. 그래서 농사와 문명이 커졌어." },
+        { who: "fox", expr: "sparkle", scene: "tomb",
+          text: "파라오 무덤 벽에는 그림 글자, 상형문자가 가득해!" },
+        { who: "rabbit", expr: "laugh", scene: "market",
+          text: "상형문자를 읽는 법을 알아낸 건 1800년대야. 1,400년 동안 아무도 못 읽었대!" },
+        { who: "squirrel", expr: "joy", scene: "flag",
+          text: "이집트 국기 가운데 독수리는 힘과 자유의 상징이란다." }
       ],
-      facts: ["수도는 카이로, 기자 피라미드는 카이로 근처", "대피라미드는 쿠푸 왕의 무덤", "나일강은 세계에서 가장 긴 강 중 하나"],
-      quiz: { q: "이집트 피라미드는 무엇으로 지은 무덤일까요?", options: ["신전", "파라오의 무덤", "시장"], answer: 1, why: "피라미드는 파라오(왕)의 무덤으로 지어졌어요." }
+      facts: ["수도는 카이로, 기자 피라미드는 카이로 근처", "대피라미드는 쿠푸 왕의 무덤", "나일강은 세계에서 가장 긴 강 중 하나", "상형문자는 로제타석으로 해독됐어요"],
+      quiz: { q: "이집트 피라미드는 무엇으로 지은 무덤일까요?", options: ["신전", "파라오의 무덤", "시장"], answer: 1, why: "피라미드는 파라오(왕)의 무덤으로 지어졌어요." },
+      videos: [
+        { id: "qAvU6m5L008", title: "5,000년 고대 이집트 유적 여행", ch: "EBS 다큐 (세계테마기행)", len: "59:44", why: "피라미드·스핑크스·나일강을 직접 걸어 봐요." },
+        { id: "7fN9THiOOSY", title: "피라미드와 고대 이집트 문명의 모든 것", ch: "EBS 지식", len: "34:44", why: "이집트 문명을 한 편으로 정리해요." }
+      ]
     },
     {
       id: "korea", name: "대한민국", flag: "🇰🇷", cities: "경주 · 서울", milestone: 18000,
@@ -291,14 +368,25 @@
       theme: "세종대왕 한글과 세계 속의 한국",
       intro: "우리 마을의 두 번째 고향! 천년 고도 경주와 한글을 만든 서울 이야기.",
       panels: [
-        { who: "rabbit", scene: "palace", text: "서울에는 경복궁이 있어. 조선의 왕이 살던 곳이야!" },
-        { who: "owl", scene: "book", text: "1443년 세종대왕이 한글을 만들었어. 누구나 쉽게 읽고 쓸 수 있도록." },
-        { who: "bear", scene: "star", text: "경주에는 첨성대가 있어. 1,400년 전에 별을 관찰하던 천문대야." },
-        { who: "fox", scene: "market", text: "지금 한국의 노래·영화·음식은 세계에서 사랑받고 있어. K-컬처!" },
-        { who: "cat", scene: "flag", text: "태극기는 하늘·땅·물·불을 뜻하는 사괘가 있어. 균형을 소중히 여기는 마음이야." }
+        { who: "rabbit", expr: "joy", scene: "palace", sfx: "번쩍!", narr: "서울, 경복궁",
+          text: "기와지붕이 물결처럼 굽었지? 조선 왕이 살던 집이야." },
+        { who: "owl", expr: "proud", scene: "book", narr: "1443년, 훈민정음",
+          text: "세종대왕이 한글을 만들었어. 누구나 쉽게 읽고 쓰라고!" },
+        { who: "cat", expr: "sparkle", scene: "namsan",
+          text: "남산타워에 올라가면 서울이 한눈에! 옛 궁과 높은 빌딩이 같이 보여." },
+        { who: "bear", expr: "curious", scene: "market",
+          text: "경주 첨성대는 1,400년 전 천문대야. 별을 보려고 돌로 쌓았어." },
+        { who: "fox", expr: "laugh", scene: "flag",
+          text: "태극기는 하늘·땅·물·불을 담았어. 균형을 소중히 여기는 마음이지." },
+        { who: "squirrel", expr: "joy", scene: "flower",
+          text: "무궁화는 '영원히 피는 꽃'. 그래서 우리나라 꽃이 되었대." }
       ],
-      facts: ["수도는 서울", "한글은 1443년 만들어져 1446년에 반포됐어요", "경주의 첨성대는 국보 제31호"],
-      quiz: { q: "한글을 만든 왕은 누구일까요?", options: ["세종대왕", "광개토대왕", "정조"], answer: 0, why: "세종대왕이 1443년에 훈민정음(한글)을 만들었어요." }
+      facts: ["수도는 서울", "한글은 1443년 만들어져 1446년에 반포됐어요", "경주의 첨성대는 국보 제31호", "태극기는 하늘·땅·물·불을 뜻해요"],
+      quiz: { q: "한글을 만든 왕은 누구일까요?", options: ["세종대왕", "광개토대왕", "정조"], answer: 0, why: "세종대왕이 1443년에 훈민정음(한글)을 만들었어요." },
+      videos: [
+        { id: "qaRoSkQxtcg", title: "위인극장 — 세종대왕, 한글을 만드시다", ch: "EBS 키즈", len: "25분", why: "세종대왕 이야기를 어린이 극으로." },
+        { id: "HcePYBOcwGU", title: "역사채널e — 대왕, 세종", ch: "EBS 교양", len: "5:41", why: "우리가 몰랐던 세종대왕의 업적 5분." }
+      ]
     }
   ];
 
