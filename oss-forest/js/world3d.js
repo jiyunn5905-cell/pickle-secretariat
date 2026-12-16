@@ -1574,9 +1574,18 @@ function setupLabels(list, onClick) {
     el.className = "world-label" + (l.cls ? " " + l.cls : "");
     el.innerHTML = l.html || l.text || "";
     if (l.action) {
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         if (onClick) onClick(l.action, l.id);
+      });
+      el.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (onClick) onClick(l.action, l.id);
+        }
       });
     }
     root.appendChild(el);

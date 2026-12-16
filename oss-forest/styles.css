@@ -970,7 +970,8 @@ main.view{padding-top:16px; display:grid; gap:16px;}
   background:rgba(253,251,247,.95); border-right:1px solid rgba(90,110,90,.22);
   border-bottom:1px solid rgba(90,110,90,.22); transform:rotate(45deg);
 }
-.world-label.house{pointer-events:auto; cursor:pointer;}
+.world-label[role="button"]{pointer-events:auto; cursor:pointer;}
+.world-label[role="button"]:focus-visible{outline:2px solid #1D6A8A; outline-offset:2px;}
 .world-label.house:active{transform-origin:center bottom;}
 .world-label.me{background:#FFF6E2; border-color:#F2DFBE; color:#8A5B12; font-size:11px;}
 .world-label.me::after{background:#FFF6E2; border-color:#F2DFBE;}
