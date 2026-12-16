@@ -135,8 +135,8 @@
       out.push(sun(96, 56, 26), clouds(300, 50, 1), clouds(180, 34, 0.6, 0.65), birds(320, 86, 1.1));
       out.push('<path d="M0 300V212q140-34 260-6t220 6v88z" fill="' + p.ground + '"/>');
       out.push('<path d="M0 300v-40q170-30 300-4t180 10v34z" fill="' + p.ground2 + '"/>');
-      out.push(flag(cid, 232, 96, 1.5));
-      out.push(mapleTree(74, 258, 1.1), pine(408, 262, 1.1, "#357A59"));
+      out.push(flag(cid, 96, 104, 1.7));
+      out.push(mapleTree(44, 262, 0.95), pine(404, 262, 1.05, "#357A59"), mapleTree(448, 268, 0.85));
       out.push('<g fill="#FDFBF7" opacity=".9"><circle cx="150" cy="150" r="4"/><circle cx="330" cy="130" r="3"/><circle cx="380" cy="176" r="4"/></g>');
     } else if (K === "syrup") {
       out.push(sun(392, 52, 24), clouds(110, 50, 0.9));
