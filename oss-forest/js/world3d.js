@@ -86,30 +86,30 @@ function buildAnimal(speciesId, colors) {
   // 귀
   const earMat = mat(sp.ear, { roughness: 0.9 });
   const ears = [];
-  const addEar = (-1) => {
+  const addEar = (s) => {
     let e;
     if (sp.id === "rabbit") {
-      e = mesh(new THREE.CapsuleGeometry(0.07, 0.42, 6, 10), earMat, -1 * 0.14, 0.42, -0.02);
-      e.rotation.z = -1 * 0.16;
+      e = mesh(new THREE.CapsuleGeometry(0.07, 0.42, 6, 10), earMat, s * 0.14, 0.42, -0.02);
+      e.rotation.z = s * 0.16;
       const inner = mesh(new THREE.CapsuleGeometry(0.035, 0.34, 6, 8), mat("#F0AFA8", { roughness: 0.9 }), 0, 0, 0.05);
       e.add(inner);
     } else if (sp.id === "bear") {
-      e = mesh(new THREE.SphereGeometry(0.13, 12, 10), furMat, -1 * 0.24, 0.26, 0);
+      e = mesh(new THREE.SphereGeometry(0.13, 12, 10), furMat, s * 0.24, 0.26, 0);
       e.add(mesh(new THREE.SphereGeometry(0.07, 10, 8), earMat, 0, 0, 0.08));
     } else if (sp.id === "fox" || sp.id === "cat") {
-      e = mesh(new THREE.ConeGeometry(0.12, 0.28, 4), furMat, -1 * 0.19, 0.3, 0);
-      e.rotation.z = -1 * 0.2;
+      e = mesh(new THREE.ConeGeometry(0.12, 0.28, 4), furMat, s * 0.19, 0.3, 0);
+      e.rotation.z = s * 0.2;
     } else if (sp.id === "squirrel") {
-      e = mesh(new THREE.ConeGeometry(0.09, 0.18, 5), furMat, -1 * 0.19, 0.3, 0);
-      e.rotation.z = -1 * 0.25;
+      e = mesh(new THREE.ConeGeometry(0.09, 0.18, 5), furMat, s * 0.19, 0.3, 0);
+      e.rotation.z = s * 0.25;
     } else if (sp.id === "owl") {
-      e = mesh(new THREE.ConeGeometry(0.1, 0.2, 4), furMat, -1 * 0.22, 0.3, 0);
-      e.rotation.z = -1 * 0.3;
+      e = mesh(new THREE.ConeGeometry(0.1, 0.2, 4), furMat, s * 0.22, 0.3, 0);
+      e.rotation.z = s * 0.3;
     } else if (sp.id === "dog") {
-      e = mesh(new THREE.CapsuleGeometry(0.09, 0.2, 5, 8), earMat, -1 * 0.28, 0.12, 0);
-      e.rotation.z = -1 * 0.18;
+      e = mesh(new THREE.CapsuleGeometry(0.09, 0.2, 5, 8), earMat, s * 0.28, 0.12, 0);
+      e.rotation.z = s * 0.18;
     } else {
-      e = mesh(new THREE.SphereGeometry(0.09, 10, 8), earMat, -1 * 0.24, 0.26, 0);
+      e = mesh(new THREE.SphereGeometry(0.09, 10, 8), earMat, s * 0.24, 0.26, 0);
     }
     e.userData.baseRot = e.rotation.z;
     head.add(e);
