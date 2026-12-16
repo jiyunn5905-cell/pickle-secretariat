@@ -903,6 +903,7 @@
 
   function render() {
     if (!started) return;
+    root.hidden = false;
     var me = S.me();
     var sy = window.scrollY;
     var active = document.activeElement;
