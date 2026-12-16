@@ -62,7 +62,16 @@
     s = s || 1;
     var w = 46 * s, h = 30 * s;
     var body = "";
-    if (cid === "canada") body = '<rect width="' + w + '" height="' + h + '" fill="#FDFBF7"/><rect width="' + (w / 4) + '" height="' + h + '" fill="#D62828"/><rect x="' + (w * 0.75) + '" width="' + (w / 4) + '" height="' + h + '" fill="#D62828"/><path d="M' + (w / 2) + ' ' + (h * 0.24) + 'l' + 3 * s + ' ' + 6 * s + ' ' + 4 * s + ' ' + -2 * s + 'l-1 ' + 5 * s + ' ' + 5 * s + ' -1l-3 ' + 4 * s + ' ' + 4 * s + ' 2l-5 ' + 3 * s + ' ' + 2 * s + ' 4l-4 ' + -1l1 ' + 5 * s + 'l-5 ' + -4l-2 ' + 5l-1 ' + -5l-4 ' + 1l2 ' + -4l-5 ' + -3l4 ' + -2l-3 ' + -4l5 ' + 1l-1 ' + -5l4 ' + 2z" fill="#D62828"/>';
+    if (cid === "canada") {
+      var pts = [];
+      for (var mk = 0; mk < 11; mk++) {
+        var ang = -Math.PI / 2 + mk * Math.PI * 2 / 11;
+        var rr = (mk % 2 ? 0.4 : 0.95) * h * 0.44;
+        pts.push((w / 2 + Math.cos(ang) * rr).toFixed(1) + "," + (h / 2 + Math.sin(ang) * rr).toFixed(1));
+      }
+      body = '<rect width="' + w + '" height="' + h + '" fill="#FDFBF7"/><rect width="' + (w / 4) + '" height="' + h + '" fill="#D62828"/><rect x="' + (w * 0.75) + '" width="' + (w / 4) + '" height="' + h + '" fill="#D62828"/>' +
+        '<polygon points="' + pts.join(" ") + '" fill="#D62828"/>';
+    }
     else if (cid === "usa") {
       body = '<rect width="' + w + '" height="' + h + '" fill="#FDFBF7"/>';
       for (var i = 0; i < 6; i++) body += '<rect y="' + (i * h / 6) + '" width="' + w + '" height="' + (h / 12) + '" fill="#D62828"/>';

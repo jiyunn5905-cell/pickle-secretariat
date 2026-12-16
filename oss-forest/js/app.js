@@ -1185,7 +1185,7 @@
       h.push('<div class="cc-theme">' + esc(c.theme) + "</div>");
       h.push('<div class="cc-foot">' + (row.unlocked
         ? (row.stamp ? '<span class="pill mint">여권 도장 ✓</span>' : '<span class="pill gold">퀴즈 풀고 도장 받기</span>')
-        : '<span class="tiny muted">' + c.milestone.toLocaleString() + "P 필요</span>") + " · <span class="tiny muted">영상 " + (c.videos || []).length + "편</span></div>");
+        : '<span class="tiny muted">' + c.milestone.toLocaleString() + 'P 필요</span>') + ' · <span class="tiny muted">영상 ' + (c.videos || []).length + '편</span></div>');
       h.push('<button class="btn sm ' + (row.unlocked ? "maple" : "ghost") + ' block" data-act="travel:map" data-id="' + c.id + '"' + (row.unlocked ? "" : " disabled") + ">" +
         (row.unlocked ? "✈️ 3D 여행 떠나기" : (c.milestone - tr.points).toLocaleString() + "P 더 모으면 열려요") + "</button>");
       h.push('<div class="cc-mini">' +
