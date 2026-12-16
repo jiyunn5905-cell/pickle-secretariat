@@ -2087,6 +2087,7 @@
     "fish:sellall": function () {
       var r = S.sellAllFish();
       if (!r.ok) { toast("팔 물고기가 없어요", ""); return; }
+      ui.fishing = null;
       render();
       toast("💰 물고기 " + r.n + "마리 판매 +" + r.amount + "P", "good");
     },
