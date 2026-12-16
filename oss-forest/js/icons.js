@@ -83,9 +83,9 @@
   reg("maple", function (c) {
     var G = g(c[0], c[1]);
     return G.def +
-      '<path d="M36 10c2 6 5 9 8 9l-2 5 7-2-3 5 6 3-7 2 2 5-7-2-2 6-2 4-2-4-2-6-7 2 2-5-7-2 6-3-3-5 7 2-2-5c3 0 6-3 8-9z" fill="url(#' + G.id + ')"/>' +
-      '<path d="M36 30v22" stroke="' + c[1] + '" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>' +
-      gloss(31, 20, 3, 4, .28);
+      '<path d="M36 9c12 9 17 21 9 34-3 5-6 9-9 13-3-4-6-8-9-13-8-13-3-25 9-34z" fill="url(#' + G.id + ')"/>' +
+      '<path d="M36 18v32M36 30l-7-6M36 30l7-6M36 42l-5-5M36 42l5-5" stroke="#8F2A12" stroke-width="1.8" stroke-linecap="round" opacity=".45"/>' +
+      gloss(31, 22, 3, 5, .28);
   });
   reg("sunflower", function (c) {
     var P = g(c[0], c[1]), C = rg("#8B5E2A", "#5B3B14");
