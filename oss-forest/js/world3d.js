@@ -992,7 +992,7 @@ function addVillage(opts) {
   };
 
   members.forEach((m, i) => {
-    const a = (i / n) * Math.PI * 2 + Math.PI / 2;
+    const a = (i / n) * Math.PI * 2 + Math.PI / 4;
     const cx = Math.cos(a) * R, cz = Math.sin(a) * R;
     const th = (C && C.theme(m.theme || "meadow")) || { grass: "#79B96B", grass2: "#63A257" };
     const place = yardFrame(a);
@@ -1128,7 +1128,7 @@ function addVillage(opts) {
   labels.push({ id: "lake", text: "🎣 힐링캠프 호수", x: lakePos.x, y: 1.8, z: lakePos.z, cls: "spot", action: "lake" });
 
   state.villageSpots = members.map((m, i) => {
-    const a = (i / n) * Math.PI * 2 + Math.PI / 2;
+    const a = (i / n) * Math.PI * 2 + Math.PI / 4;
     return { id: m.id, x: Math.cos(a) * R, z: Math.sin(a) * R };
   });
   setupLabels(labels, (action, id) => {
@@ -1224,7 +1224,7 @@ function setupCamera(opts) {
   const isVillage = state.kind === "village";
   const isLake = state.kind === "lake";
   const isTravel = state.kind === "travel";
-  const startPos = isVillage ? (narrow ? [0, 23, 15] : [0, 16.5, 21.5])
+  const startPos = isVillage ? (narrow ? [0, 24, 16] : [0, 17.5, 22.5])
     : isLake ? [5.0, 6.2, 10.4]
     : isTravel ? (narrow ? [0, 13.6, 17.6] : [0, 8.4, 12.4])
     : [7.6, 8.0, 11.6];
