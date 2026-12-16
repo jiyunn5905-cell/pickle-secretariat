@@ -2336,6 +2336,9 @@
   });
 
   function boot() {
+    var h = String(location.hash || "").replace("#", "");
+    var ALL = TABS.concat(MORE_TABS).map(function (t) { return t.id; });
+    if (h && ALL.indexOf(h) >= 0) ui.tab = h;
     S.init().then(function () {
       started = true;
       render();

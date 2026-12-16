@@ -2,4 +2,4 @@
 <style>body{margin:0;background:#E9EDE6;display:flex;gap:16px;padding:16px;font-family:sans-serif}
 .frame{width:390px;height:844px;border:1px solid #cfd6cb;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12)}
 iframe{width:390px;height:844px;border:0}</style></head>
-<body><div class="frame"><iframe src="./index.html?mobile=1"></iframe></div></body></html>
+<body><div class="frame"><iframe id="f"></iframe><script>var t=(location.search.match(/t=([a-z]+)/)||[])[1]||"";document.getElementById("f").src="./index.html"+(t?"#"+t:"");</script></div></body></html>
