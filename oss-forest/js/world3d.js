@@ -30,16 +30,53 @@ function flagTexture(kind) {
   const c = document.createElement("canvas");
   c.width = 128; c.height = 84;
   const g = c.getContext("2d");
+  const W = 128, H = 84;
   if (kind === "kr") {
-    g.fillStyle = "#FDFBF7"; g.fillRect(0, 0, 128, 84);
+    g.fillStyle = "#FDFBF7"; g.fillRect(0, 0, W, H);
     g.fillStyle = "#D62828"; g.beginPath(); g.arc(64, 42, 20, 0, Math.PI * 2); g.fill();
     g.fillStyle = "#1D4ED8"; g.beginPath(); g.arc(64, 42, 10, 0, Math.PI); g.arc(54, 42, 10, Math.PI, 0, true); g.fill();
     g.fillStyle = "#22261F";
     const bar = (x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); for (let i = -1; i <= 1; i++) g.fillRect(-9, i * 4 - 1.5, 18, 3); g.restore(); };
     bar(24, 20, -0.55); bar(104, 20, 0.55); bar(24, 64, 0.55); bar(104, 64, -0.55);
+  } else if (kind === "us") {
+    g.fillStyle = "#FDFBF7"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#D62828";
+    for (let i = 0; i < 7; i++) g.fillRect(0, i * (H / 6.5), W, H / 13);
+    g.fillStyle = "#1D4ED8"; g.fillRect(0, 0, W * 0.44, H * 0.54);
+    g.fillStyle = "#FDFBF7";
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) {
+      g.beginPath(); g.arc(7 + k * 9, 6 + r * 10, 1.5, 0, 7); g.fill();
+    }
+  } else if (kind === "mx") {
+    g.fillStyle = "#0F7A3D"; g.fillRect(0, 0, W / 3, H);
+    g.fillStyle = "#FDFBF7"; g.fillRect(W / 3, 0, W / 3, H);
+    g.fillStyle = "#D62828"; g.fillRect(W * 2 / 3, 0, W / 3, H);
+    g.fillStyle = "#8B6B45"; g.beginPath(); g.ellipse(64, 46, 9, 5, 0, 0, 7); g.fill();
+    g.fillStyle = "#4E6B3E"; g.beginPath(); g.arc(64, 38, 4, 0, 7); g.fill();
+  } else if (kind === "gb") {
+    g.fillStyle = "#1D3F8F"; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "#FDFBF7"; g.lineWidth = 14;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(W, H); g.moveTo(W, 0); g.lineTo(0, H); g.stroke();
+    g.strokeStyle = "#D62828"; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(W, H); g.moveTo(W, 0); g.lineTo(0, H); g.stroke();
+    g.fillStyle = "#FDFBF7"; g.fillRect(W / 2 - 12, 0, 24, H); g.fillRect(0, H / 2 - 12, W, 24);
+    g.fillStyle = "#D62828"; g.fillRect(W / 2 - 7, 0, 14, H); g.fillRect(0, H / 2 - 7, W, 14);
+  } else if (kind === "fr") {
+    g.fillStyle = "#1D4ED8"; g.fillRect(0, 0, W / 3, H);
+    g.fillStyle = "#FDFBF7"; g.fillRect(W / 3, 0, W / 3, H);
+    g.fillStyle = "#D62828"; g.fillRect(W * 2 / 3, 0, W / 3, H);
+  } else if (kind === "it") {
+    g.fillStyle = "#0F7A3D"; g.fillRect(0, 0, W / 3, H);
+    g.fillStyle = "#FDFBF7"; g.fillRect(W / 3, 0, W / 3, H);
+    g.fillStyle = "#D62828"; g.fillRect(W * 2 / 3, 0, W / 3, H);
+  } else if (kind === "eg") {
+    g.fillStyle = "#D62828"; g.fillRect(0, 0, W, H / 3);
+    g.fillStyle = "#FDFBF7"; g.fillRect(0, H / 3, W, H / 3);
+    g.fillStyle = "#22261F"; g.fillRect(0, H * 2 / 3, W, H / 3);
+    g.fillStyle = "#C9A227"; g.beginPath(); g.arc(64, 42, 7, 0, 7); g.fill();
   } else {
-    g.fillStyle = "#D62828"; g.fillRect(0, 0, 128, 84);
-    g.fillStyle = "#FDFBF7"; g.fillRect(28, 0, 72, 84);
+    g.fillStyle = "#D62828"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#FDFBF7"; g.fillRect(28, 0, 72, H);
     g.fillStyle = "#D62828";
     g.beginPath();
     const cx = 64, cy = 44, R = 22;
@@ -914,7 +951,7 @@ function addCharacter(opts) {
   const av = opts.avatar || {};
   const rig = buildAnimal(av.species || "rabbit", av.color || "#2D6A4F");
   dressUp(rig, av);
-  const start = state.charPos[state.kind] || { x: 0, z: state.kind === "lake" ? 1.0 : state.kind === "travel" ? 7.4 : 2.4 };
+  const start = state.charPos[state.kind] || { x: state.kind === "travel" ? 2.1 : 0, z: state.kind === "lake" ? 1.0 : state.kind === "travel" ? 5.9 : 2.4 };
   rig.root.position.set(start.x, 0, start.z);
   rig.root.rotation.y = 0;
   rig.root.scale.setScalar(1.24);
@@ -1513,9 +1550,9 @@ const COUNTRY_THEME = {
 };
 
 const HOTSPOTS = [
-  { id: "comic", text: "📖 만화 극장", color: "#3B82C4", x: -4.6, z: 2.6 },
-  { id: "video", text: "🎬 세계사 영상관", color: "#7B4FA0", x: 4.6, z: 2.6 },
-  { id: "quiz", text: "🏆 퀴즈 & 여권 도장", color: "#E8A33D", x: 0, z: 4.4 }
+  { id: "comic", text: "📖 만화 극장", color: "#3B82C4", x: -4.6, z: 2.4 },
+  { id: "video", text: "🎬 세계사 영상관", color: "#7B4FA0", x: 4.6, z: 2.4 },
+  { id: "quiz", text: "🏆 퀴즈 & 여권 도장", color: "#E8A33D", x: 0, z: 3.8 }
 ];
 
 /* HTML 말풍선 라벨 (3D 좌표 → 화면 좌표) */
@@ -1600,13 +1637,13 @@ function addCountryGround(opts) {
     state.scene.add(sand);
     // 바위 절벽 + 폭포
     const cliff = new THREE.Group();
-    cliff.add(mesh(new THREE.BoxGeometry(2.2, 2.6, 2.0), mat("#8E9A90", { roughness: 0.98 }), 0, 1.3, 0));
-    cliff.add(mesh(new THREE.BoxGeometry(1.6, 0.9, 1.5), mat("#7E8A80", { roughness: 0.98 }), 0.1, 2.9, 0.1));
-    cliff.add(mesh(new THREE.BoxGeometry(1.0, 3.0, 0.12), new THREE.MeshStandardMaterial({ color: "#DCF0F8", roughness: 0.25, transparent: true, opacity: 0.85 }), -0.2, 1.4, 1.02));
-    const foam = mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.14, 18), new THREE.MeshStandardMaterial({ color: "#EAF7FF", roughness: 0.35, transparent: true, opacity: 0.9 }), -0.2, 0.1, 1.7);
+    cliff.add(mesh(new THREE.BoxGeometry(2.0, 1.5, 1.7), mat("#8E9A90", { roughness: 0.98 }), 0, 0.75, -0.3));
+    cliff.add(mesh(new THREE.BoxGeometry(1.4, 0.9, 1.3), mat("#7E8A80", { roughness: 0.98 }), 0.15, 1.55, -0.35));
+    cliff.add(mesh(new THREE.BoxGeometry(0.9, 1.7, 0.1), new THREE.MeshStandardMaterial({ color: "#DCF0F8", roughness: 0.25, transparent: true, opacity: 0.85 }), -0.1, 0.9, 0.58));
+    const foam = mesh(new THREE.CylinderGeometry(0.55, 0.7, 0.12, 18), new THREE.MeshStandardMaterial({ color: "#EAF7FF", roughness: 0.35, transparent: true, opacity: 0.9 }), -0.1, 0.09, 1.15);
     cliff.add(foam);
-    cliff.position.set(-8.2, 0, -0.4);
-    cliff.rotation.y = 0.4;
+    cliff.position.set(-8.0, 0, -0.8);
+    cliff.rotation.y = 0.35;
     state.scene.add(cliff);
   } else if (cid === "uk") {
     const river = waterAt(-6.2, 4.6, 3.2);
@@ -2049,7 +2086,7 @@ function hotspotMarker(def) {
   g.add(ring);
   const beam = new THREE.Mesh(
     new THREE.CylinderGeometry(0.5, 0.85, 2.6, 18, 1, true),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false })
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
   );
   beam.position.y = 1.4;
   g.add(beam);
