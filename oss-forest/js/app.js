@@ -1,11 +1,11 @@
 /* ===========================================================
-   OSS 숲마을 · app.js
-   화면 · 모달 · 이벤트
+   OSS 숲마을 v3 · app.js
+   3D 입체 숲 · 동물 캐릭터 · 10종 마켓 · 호수 낚시 · 세계사 만화
    =========================================================== */
 (function () {
   "use strict";
 
-  var S = window.Store, A = window.Art;
+  var S = window.Store, A = window.Art, C = window.Catalog, K = window.Clay;
   var root = document.getElementById("app");
   var modalRoot = document.getElementById("modalRoot");
   var toastRoot = document.getElementById("toastRoot");
@@ -24,49 +24,32 @@
     feedLimit: 20,
     authForm: { name: "", pin: "", code: "", sname: "", spin: "", scode: "" },
     visitId: null,
-    pos: {
-      garden: { x: 330, y: 334 },
-      visit: { x: 330, y: 334 },
-      village: { x: 330, y: 356 }
-    },
-    petPos: {
-      garden: { x: 298, y: 342 },
-      visit: { x: 298, y: 342 },
-      village: { x: 298, y: 362 }
-    },
     placeMode: false,
     placeSelected: "",
     dragging: false,
     pendingRender: false,
-    avatarDraft: null
+    avatarDraft: null,
+    marketCat: "seed",
+    marketOwned: false,
+    worldEl: null,
+    worldKey: "",
+    fishing: null,
+    fishTimer: null,
+    quizPick: null,
+    quizWrong: false,
+    travelId: null
   };
   var isTouch = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
 
   var MISSIONS = [
-    "주인공에게 한마디 해 보기",
-    "가장 기억에 남는 영어 문장 1개 적기",
-    "결말을 내 마음대로 바꿔 보기",
-    "내가 주인공이라면 어떻게 했을까?",
-    "이 책을 한 문장으로 소개하기",
-    "가장 마음에 든 장면 그려 보기 (말로 설명)",
-    "새로 알게 된 단어 3개 적기",
-    "주인공에게 물어보고 싶은 질문 1개",
-    "책 속 장소에 간다면 뭘 하고 놀까?",
-    "친구에게 이 책을 추천하는 말",
-    "오늘 읽은 부분에서 웃긴 장면",
-    "주인공과 나의 닮은 점 하나",
-    "이 책의 제목을 바꾼다면?",
-    "가장 무서웠거나 긴장된 순간",
-    "내가 가장 좋아하는 등장인물과 이유",
-    "이야기가 계속된다면 다음 장면",
-    "책에서 배운 점 하나",
-    "주인공에게 선물을 준다면 무엇?",
-    "그림이 마음에 든 페이지 설명",
-    "오늘 읽은 책을 색으로 표현하면?",
-    "주인공의 하루를 내 하루와 비교",
-    "이 책을 읽고 떠오른 노래나 영화",
-    "가족에게 들려줄 3줄 요약",
-    "다음에 읽고 싶은 책 한 권"
+    "주인공에게 한마디 해 보기", "가장 기억에 남는 영어 문장 1개 적기", "결말을 내 마음대로 바꿔 보기",
+    "내가 주인공이라면 어떻게 했을까?", "이 책을 한 문장으로 소개하기", "가장 마음에 든 장면 그려 보기 (말로 설명)",
+    "새로 알게 된 단어 3개 적기", "주인공에게 물어보고 싶은 질문 1개", "책 속 장소에 간다면 뭘 하고 놀까?",
+    "친구에게 이 책을 추천하는 말", "오늘 읽은 부분에서 웃긴 장면", "주인공과 나의 닮은 점 하나",
+    "이 책의 제목을 바꾼다면?", "가장 무서웠거나 긴장된 순간", "내가 가장 좋아하는 등장인물과 이유",
+    "이야기가 계속된다면 다음 장면", "책에서 배운 점 하나", "주인공에게 선물을 준다면 무엇?",
+    "그림이 마음에 든 페이지 설명", "오늘 읽은 책을 색으로 표현하면?", "주인공의 하루를 내 하루와 비교",
+    "이 책을 읽고 떠오른 노래나 영화", "가족에게 들려줄 3줄 요약", "다음에 읽고 싶은 책 한 권"
   ];
 
   /* ---------- 공통 ---------- */
@@ -95,7 +78,7 @@
     setTimeout(function () {
       el.style.transition = "opacity .3s"; el.style.opacity = "0";
       setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
-    }, 2400);
+    }, 2600);
   }
   function roleLabel(r) {
     return r === "admin" ? "총 관리자" : r === "sub" ? "부관리자" : r === "parent" ? "학부모" : "아이";
@@ -106,16 +89,15 @@
   }
   function initial(name) { return String(name || "?").slice(0, 1); }
   function ava(m) {
-    return '<span class="ava" style="background:' + (m.color || "#2D6A4F") + '">' + esc(initial(m.name)) + "</span>";
+    if (!m) return "";
+    var av = S.avatarOf(m);
+    return '<span class="ava-img" title="' + esc(m.name) + '">' + K.animal(av, 32) + "</span>";
   }
-  function cropTile(seedId, stage) {
-    return '<svg viewBox="-30 -54 60 62" width="58" height="60" aria-hidden="true">' + A.crop(seedId, stage) + "</svg>";
-  }
+  function clayIcon(it, size) { return K.icon(it, size || 52); }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
   function fmtClock(ms) {
     var s = Math.floor(Math.max(0, ms) / 1000);
-    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
-    return pad2(h) + ":" + pad2(m) + ":" + pad2(ss);
+    return pad2(Math.floor(s / 3600)) + ":" + pad2(Math.floor((s % 3600) / 60)) + ":" + pad2(s % 60);
   }
   function fmtMin(mins) {
     mins = Math.max(0, Math.floor(mins || 0));
@@ -123,21 +105,7 @@
     if (h > 0) return h + "시간" + (m > 0 ? " " + m + "분" : "");
     return m + "분";
   }
-  function charSvg(av, size) {
-    av = av || {};
-    return '<svg class="char-svg" viewBox="-24 -88 48 92" width="' + size + '" height="' + Math.round(size * 92 / 48) + '" aria-hidden="true">' +
-      A.character({ color: av.color, hat: av.hat }) + "</svg>";
-  }
-  function charSvgOf(member, size) {
-    if (!member) return charSvg({ color: "#2D6A4F", hat: "none" }, size);
-    return charSvg(S.avatarOf(member), size);
-  }
-  function joystickHtml() {
-    return '<div class="joystick" data-no-move aria-hidden="true"><div class="joy-base"><span class="joy-arrow up">▲</span><span class="joy-arrow down">▼</span><span class="joy-arrow left">◀</span><span class="joy-arrow right">▶</span><div class="joy-knob"></div></div><span class="joy-label">조이스틱</span></div>';
-  }
-  function tapMarkHtml() {
-    return "";
-  }
+  function speciesName(id) { return C.species(id).name; }
 
   /* ---------- 로그인/가입 ---------- */
   function authView() {
@@ -149,7 +117,7 @@
     h.push('<div class="auth-flags">🇨🇦 🇰🇷</div>');
     h.push('<div class="auth-hero">');
     h.push('<div class="mark"><svg viewBox="0 0 64 64"><path d="M32 4l22 16-9 34H19L10 20z" fill="#fff" opacity=".18"/><path d="M32 14l11 9-4.5 21h-13L21 25z" fill="#DFF6E7"/><path d="M32 26l4 4-2 9h-4l-2-9z" fill="#2D6A4F"/></svg></div>');
-    h.push('<div><div class="auth-title">OSS 숲마을</div><div class="auth-sub">영어책 🇨🇦 · 한국책 🇰🇷 함께 읽는 우리 마을</div></div>');
+    h.push('<div><div class="auth-title">OSS 숲마을</div><div class="auth-sub">3D 입체 숲에서 함께 읽고, 여행하고, 낚시해요</div></div>');
     h.push("</div>");
     h.push('<div class="auth-note">초대코드 <b>' + esc(code) + '</b> 로 들어와요.<br>이름과 4자리 PIN만 정하면 바로 시작!</div>');
     h.push('<div class="auth-tabs" role="tablist">');
@@ -159,7 +127,7 @@
 
     if (ui.authTab === "login") {
       h.push('<div class="field"><label for="authName">이름</label>');
-      h.push('<input class="input" id="authName" placeholder="예) 지윤, 서준" autocomplete="off" maxlength="12" value="' + esc(ui.authForm.name) + '"></div>');
+      h.push('<input class="input" id="authName" placeholder="예) 지윤, 서연" autocomplete="off" maxlength="12" value="' + esc(ui.authForm.name) + '"></div>');
       h.push('<div class="field"><label for="authPin">4자리 PIN</label>');
       h.push('<input class="input" id="authPin" placeholder="••••" inputmode="numeric" maxlength="4" type="password" autocomplete="off" value="' + esc(ui.authForm.pin) + '"></div>');
       h.push('<div class="field"><label for="authCode">모임 코드</label>');
@@ -169,10 +137,9 @@
       h.push('<p class="tiny muted" style="text-align:center;margin-top:12px">처음이면 <b>처음 가입</b> 탭에서 이름과 PIN을 만들어요.</p>');
     } else {
       h.push('<div class="field"><label>나는</label><div class="role-grid">');
-      h.push('<button class="role-card" aria-pressed="' + (ui.signupRole === "kid") + '" data-act="auth:role" data-role="kid"><strong>🌱 아이</strong><span>책 읽고 마을 꾸미기</span></button>');
+      h.push('<button class="role-card" aria-pressed="' + (ui.signupRole === "kid") + '" data-act="auth:role" data-role="kid"><strong>🌱 아이</strong><span>책 읽고 숲 꾸미기</span></button>');
       h.push('<button class="role-card" aria-pressed="' + (ui.signupRole === "parent") + '" data-act="auth:role" data-role="parent"><strong>🏡 학부모</strong><span>자녀와 함께 참여</span></button>');
       h.push("</div></div>");
-
       if (ui.signupRole === "parent" && kids.length) {
         h.push('<div class="field"><label>내 자녀 (여러 명 선택 가능)</label><div class="kidpick">');
         kids.forEach(function (k) {
@@ -183,13 +150,18 @@
       } else if (ui.signupRole === "parent") {
         h.push('<p class="tiny muted" style="margin:-4px 0 10px">아직 아이가 가입하지 않았다면 나중에 다시 연결할 수 있어요.</p>');
       }
-
       h.push('<div class="field"><label for="signupName">이름</label>');
       h.push('<input class="input" id="signupName" placeholder="숲마을에서 부를 이름" autocomplete="off" maxlength="12" value="' + esc(ui.authForm.sname) + '"></div>');
       h.push('<div class="field"><label for="signupPin">4자리 PIN</label>');
       h.push('<input class="input" id="signupPin" placeholder="••••" inputmode="numeric" maxlength="4" type="password" autocomplete="off" value="' + esc(ui.authForm.spin) + '"></div>');
       h.push('<div class="field"><label for="signupCode">모임 코드</label>');
       h.push('<input class="input" id="signupCode" value="' + esc(ui.authForm.scode || code) + '" maxlength="12" autocomplete="off"></div>');
+      h.push('<div class="field"><label>처음 만날 동물 친구</label><div class="species-mini">');
+      C.SPECIES.forEach(function (sp) {
+        var on = (ui.signupSpecies || "rabbit") === sp.id;
+        h.push('<button type="button" class="sp-mini" aria-pressed="' + on + '" data-act="auth:species" data-id="' + sp.id + '">' + K.animal({ species: sp.id, color: "#2D6A4F" }, 34) + "<span>" + sp.name + "</span></button>");
+      });
+      h.push("</div></div>");
       h.push('<div class="err" id="authErr"></div>');
       h.push('<button class="btn mint block" data-act="auth:signup">가입하고 시작하기</button>');
     }
@@ -216,11 +188,11 @@
       name: (document.getElementById("signupName") || {}).value,
       pin: (document.getElementById("signupPin") || {}).value,
       code: (document.getElementById("signupCode") || {}).value,
-      role: role,
-      kids: ui.signupKids
+      role: role, kids: ui.signupKids
     });
     if (!r.ok) { setErr(r.msg); return; }
     S.session.set(r.id);
+    S.setAvatar({ species: ui.signupSpecies || "rabbit" });
     ui.authForm = { name: "", pin: "", code: "", sname: "", spin: "", scode: "" };
     ui.signupRole = ""; ui.signupKids = [];
     ui.tab = "home";
@@ -235,9 +207,15 @@
   /* ---------- 상단 ---------- */
   var TABS = [
     { id: "home", label: "마을", icon: "🏡" },
-    { id: "village", label: "산책", icon: "🏘️" },
     { id: "feed", label: "독서록", icon: "📖" },
     { id: "garden", label: "내 숲", icon: "🌱" },
+    { id: "village", label: "산책", icon: "🏘️" },
+    { id: "market", label: "마켓", icon: "🛒" },
+    { id: "travel", label: "여행", icon: "✈️" }
+  ];
+  var MORE_TABS = [
+    { id: "lake", label: "호수 낚시", icon: "🎣" },
+    { id: "cafe", label: "스터디카페", icon: "☕" },
     { id: "rank", label: "순위", icon: "🏆" },
     { id: "settings", label: "설정", icon: "⚙️" }
   ];
@@ -249,26 +227,26 @@
   }
 
   function topbar(me) {
+    var av = S.avatarOf(me);
     var h = [];
     h.push('<div class="topbar">');
     h.push('<div class="brand">');
     h.push('<div class="brand-mark"><svg viewBox="0 0 64 64"><path d="M32 6l20 15-8.5 31H20.5L12 21z" fill="#fff" opacity=".16"/><path d="M32 15l10 8-4 19h-12l-4-19z" fill="#DFF6E7"/><path d="M32 26l3.5 3.5-1.8 8h-3.4l-1.8-8z" fill="#2D6A4F"/></svg></div>');
-    h.push('<div class="brand-text"><div class="brand-title">OSS 숲마을</div><div class="brand-sub">🇨🇦 영어책 · 🇰🇷 한국책 함께 읽는 마을</div></div>');
+    h.push('<div class="brand-text"><div class="brand-title">OSS 숲마을</div><div class="brand-sub">3D 숲 · 마켓 · 낚시 · 세계사 여행</div></div>');
     h.push("</div>");
     h.push('<div class="topbar-right">');
     h.push(syncBadge());
-    h.push('<button class="chip-who" data-act="tab" data-tab="settings">' +
-      '<span class="ava" style="background:' + (me.color || "#2D6A4F") + '">' + esc(initial(me.name)) + "</span>" +
-      '<span class="nm">' + esc(me.name) + "</span></button>");
+    h.push('<button class="chip-who" data-act="tab" data-tab="settings">' + K.animal(av, 30) + '<span class="nm">' + esc(me.name) + "</span></button>");
     h.push("</div></div>");
     return h.join("");
   }
 
   function navTabs(where) {
     var h = [];
+    var all = TABS.concat(MORE_TABS);
     if (where === "top") {
       h.push('<nav class="tabs" aria-label="숲마을 메뉴">');
-      TABS.forEach(function (t) {
+      all.forEach(function (t) {
         h.push('<button data-act="tab" data-tab="' + t.id + '" aria-current="' + (ui.tab === t.id) + '"><span>' + t.icon + "</span>" + t.label + "</button>");
       });
       h.push("</nav>");
@@ -296,12 +274,15 @@
     var dbl = S.activeDouble(now);
     var notices = S.notices();
     var recent = S.liveLogs().slice(0, 3);
+    var tr = S.travelInfo();
+    var fi = S.fishInfo();
+    var g = S.gardenOf(me.id);
+    var av = S.avatarOf(me);
 
     var h = [];
     h.push('<main class="view" id="view">');
     h.push('<div class="home-grid"><div class="col">');
 
-    // 히어로
     h.push('<section class="hero"><div class="hero-art">' + A.village(stage) + "</div>");
     h.push('<div class="hero-body">');
     h.push('<div class="hero-kicker">🍁 우리 마을 ' + stage + "단계 · " + stageName + "</div>");
@@ -315,14 +296,13 @@
     for (var i = 1; i <= 10; i++) h.push('<span class="' + (i <= stage ? "on" : "") + '">' + i + "</span>");
     h.push("</div></div></div></section>");
 
-    // 통계
-    h.push('<div class="stat-row">');
+    h.push('<div class="stat-row four">');
     h.push('<div class="stat"><div class="k">📚 이번 달</div><div class="v">' + ms.count + '<small>권</small></div></div>');
     h.push('<div class="stat"><div class="k">🌍 마을 전체</div><div class="v">' + S.totalBooks() + '<small>권</small></div></div>');
     h.push('<div class="stat"><div class="k">🍁 내 포인트</div><div class="v">' + myPts.toLocaleString() + '<small>P</small></div></div>');
+    h.push('<div class="stat"><div class="k">✈️ 함께 모은</div><div class="v">' + tr.points.toLocaleString() + '<small>P</small></div></div>');
     h.push("</div>");
 
-    // 이벤트
     if (dbl) {
       h.push('<div class="card tight" style="background:linear-gradient(120deg,#FDF1E4,#FBE9E6);border-color:#F3D3C8">' +
         '<div class="row"><span style="font-size:20px">🍁</span>' +
@@ -330,6 +310,17 @@
         '<div class="tiny muted">한국책 300P · 영어책 400P · ' + remain(dbl.to - now) + "</div></div>" +
         '<button class="btn sm maple" data-act="tab" data-tab="feed">기록하기</button></div></div>');
     }
+
+    // 3D 바로가기
+    h.push('<section class="card"><div class="card-head"><h2>🌳 3D 숲마을 바로가기</h2><span class="sub">' + speciesName(av.species) + " " + esc(me.name) + "</span></div>");
+    h.push('<div class="quick-grid">');
+    h.push(quickCard("garden", "🌱", "내 숲", "3D 마당 걷기 · 작물 · 소품", "Lv." + (g.house || 1) + " " + (C.HOUSE[(g.house || 1) - 1] || {}).name));
+    h.push(quickCard("village", "🏘️", "모두의 마을", "친구 집 방문 · 스터디카페", S.liveMembers().length + "가구"));
+    h.push(quickCard("lake", "🎣", "힐링캠프 호수", "찌 던지고 물고기 낚기", "오늘 " + fi.left + "번 남음"));
+    h.push(quickCard("market", "🛒", "10종 마켓", "의상 · 모자 · 소품 · 도구", "80% 환불 가능"));
+    h.push(quickCard("travel", "✈️", "세계사 여행", "함께 모아 떠나는 8개국", tr.unlocked + "개국 열림"));
+    h.push(quickCard("cafe", "☕", "스터디카페", "15분에 50P · 함께 독서", "지금 " + readingNow(now) + "명"));
+    h.push("</div></section>");
 
     // 공지
     h.push('<section class="card"><div class="card-head"><h2>📣 마을 소식</h2>');
@@ -350,7 +341,6 @@
     }
     h.push("</section>");
 
-    // 최근 독서록
     h.push('<section class="card"><div class="card-head"><h2>📖 최근 독서록</h2><span class="sub"><button class="btn xs ghost" data-act="tab" data-tab="feed">전체 보기</button></span></div>');
     if (!recent.length) {
       h.push('<div class="empty"><span class="big">🌱</span>첫 독서록의 주인공이 되어 보세요!</div>');
@@ -366,33 +356,37 @@
       h.push("</div>");
     }
     h.push("</section>");
-    h.push("</div>"); // col
+    h.push("</div>");
 
-    // 오른쪽 열
     h.push('<div class="col">');
-    var readingNow = 0;
-    S.CATALOG.seats.forEach(function (sd) { var sv = S.seatState(sd.id, now); if (!sv.empty) readingNow++; });
-    h.push('<section class="card tight" style="background:linear-gradient(125deg,#EAF7EF,#FDF3EE);border-color:#D9EFE1">' +
-      '<div class="row"><span style="font-size:24px">🏘️</span><div class="grow"><div style="font-weight:900;font-size:14px">마을 산책 &amp; ☕ 스터디카페</div>' +
-      '<div class="tiny muted">친구 집에 놀러 가고, 스터디카페에서 함께 책을 읽어요' + (readingNow ? ' · 지금 ' + readingNow + '명 독서 중!' : '') + '</div></div></div>' +
-      '<div class="row" style="margin-top:10px;gap:6px"><button class="btn sm grow" data-act="tab" data-tab="village">🏘️ 마을 산책</button>' +
-      '<button class="btn sm maple grow" data-act="tab" data-tab="cafe">☕ 스터디카페</button></div></section>');
-    var g = S.gardenOf(me.id);
-    var placedItems = S.gardenItems(g);
-    var plots = [];
-    for (var pi = 0; pi < S.CATALOG.plotCount; pi++) plots.push(S.plotView(g, pi, now));
+    // 오늘의 숲 카드
     h.push('<section class="card tight"><div class="card-head"><h2>🌱 내 숲</h2>' +
       '<span class="sub"><button class="btn xs ghost" data-act="tab" data-tab="garden">가기</button></span></div>');
-    h.push('<div style="border-radius:14px;overflow:hidden;border:1px solid var(--line)">' +
-      A.garden({ house: g.house || 1, items: placedItems, pet: g.pet, plots: plots, name: "" }) + "</div>");
+    h.push('<div class="home-yard">' + A.garden({ house: g.house || 1, items: S.gardenItems(g), pet: g.pet, plots: plotsOf(g), name: "" }) + "</div>");
     h.push('<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">' +
-      '<span class="pill mint">🏡 ' + esc((S.CATALOG.house[(g.house || 1) - 1] || {}).name || "작은 오두막") + "</span>" +
+      '<span class="pill mint">🏡 ' + esc((C.HOUSE[(g.house || 1) - 1] || {}).name || "작은 오두막") + "</span>" +
       '<span class="pill">📚 내 기록 ' + myStats.books + "권</span>" +
       '<span class="pill">💖 응원 ' + myStats.cheer + "번</span></div>");
     h.push("</section>");
 
+    h.push('<section class="card tight"><div class="card-head"><h2>✈️ 우리의 여권</h2><span class="sub">' + tr.stamps + " / 8 도장</span></div>");
+    h.push('<div class="passport-row">');
+    C.COUNTRIES.slice(0, 4).forEach(function (c) {
+      var row = tr.rows.filter(function (r) { return r.country.id === c.id; })[0];
+      h.push('<span class="passport-chip' + (row.stamp ? " on" : row.unlocked ? " open" : "") + '">' + c.flag + " " + esc(c.name) + (row.stamp ? " ✓" : "") + "</span>");
+    });
+    h.push("</div>");
+    h.push('<button class="btn ghost block" style="margin-top:8px" data-act="tab" data-tab="travel">세계사 만화 보러 가기 ✈️</button></section>');
+
+    h.push('<section class="card tight"><div class="card-head"><h2>🐾 내 친구</h2></div>');
+    h.push('<div class="row" style="gap:10px;align-items:center">' + K.animal(av, 56) +
+      '<div class="grow"><div style="font-weight:900">' + speciesName(av.species) + " " + esc(me.name) + "</div>" +
+      '<div class="tiny muted">' + esc(hatName(av.hat)) + (av.costume ? " · " + esc((C.item(av.costume) || {}).name || "") : "") + (g.pet ? " · 🐾 " + esc((C.PETS.filter(function (p) { return p.id === g.pet; })[0] || {}).name || "") : "") + "</div></div>" +
+      '<button class="btn xs ghost" data-act="avatar:open">🎨 꾸미기</button></div>');
+    h.push("</section>");
+
     h.push('<section class="card tight"><div class="card-head"><h2>📖 숲마을 가이드</h2></div>');
-    h.push('<p class="small muted" style="margin-bottom:10px">가입부터 마을 꾸미기까지, 아이·학부모·관리자용으로 나눠 담았어요.</p>');
+    h.push('<p class="small muted" style="margin-bottom:10px">3D 숲·마켓·낚시·여행까지, 아이·학부모·관리자용으로 나눠 담았어요.</p>');
     h.push('<button class="btn ghost block" data-act="guide:open">가이드 열기 📖</button></section>');
 
     h.push('<section class="card tight"><div class="card-head"><h2>👋 친구 숲 구경</h2><span class="sub"><button class="btn xs ghost" data-act="tab" data-tab="rank">전체</button></span></div>');
@@ -407,9 +401,29 @@
       h.push("</div>");
     }
     h.push("</section>");
-    h.push("</div></div>");
-    h.push("</main>");
+    h.push("</div></div></main>");
     return h.join("");
+  }
+
+  function quickCard(tab, icon, title, sub, badge) {
+    return '<button class="quick" data-act="tab" data-tab="' + tab + '"><span class="q-ic">' + icon + '</span>' +
+      '<span class="q-tx"><b>' + title + '</b><span>' + esc(sub) + '</span></span>' +
+      '<span class="q-badge">' + esc(badge) + "</span></button>";
+  }
+  function readingNow(now) {
+    var n = 0;
+    S.CATALOG.seats.forEach(function (sd) { var sv = S.seatState(sd.id, now); if (sv && !sv.empty) n++; });
+    return n;
+  }
+  function hatName(id) {
+    if (!id) return "맨 머리";
+    var it = C.item(id);
+    return it ? it.name : "모자";
+  }
+  function plotsOf(g) {
+    var out = [];
+    for (var i = 0; i < S.plotCountOf(g); i++) out.push(S.plotView(g, i, Date.now()));
+    return out;
   }
 
   /* ---------- 독서록 ---------- */
@@ -417,30 +431,24 @@
     var d = ui.draft;
     var dbl = S.activeDouble();
     var logs = S.liveLogs().slice(0, ui.feedLimit);
+    var readBonus = S.readBonus();
     var h = [];
     h.push('<main class="view"><div class="two-col"><div class="col" style="display:grid;gap:16px">');
-
-    // 작성
     h.push('<section class="card"><div class="card-head"><h2>✍️ 오늘의 독서록</h2>' +
       '<span class="sub">' + (dbl ? '<span class="pill gold">🍁 2배 이벤트</span>' : '<span class="pill mint">+150P / +200P</span>') + "</span></div>");
     h.push('<div class="seg" style="margin-bottom:12px" role="group" aria-label="책 언어">');
     h.push('<button class="ko" aria-pressed="' + (d.lang === "ko") + '" data-act="log:lang" data-lang="ko">🇰🇷 한국책</button>');
     h.push('<button class="en" aria-pressed="' + (d.lang === "en") + '" data-act="log:lang" data-lang="en">🇨🇦 영어책</button>');
     h.push("</div>");
-
     h.push('<div class="field"><label for="logTitle">책 제목 <span class="muted tiny">(필수)</span></label>' +
       '<input class="input" id="logTitle" placeholder="예) Charlotte\'s Web / 마당을 나온 암탉" maxlength="60" value="' + esc(d.title) + '"></div>');
-
     h.push('<div class="row" style="gap:8px;align-items:flex-start">');
     h.push('<div class="field grow"><label for="logPages">읽은 쪽수</label><input class="input" id="logPages" inputmode="numeric" placeholder="예) 32" maxlength="12" value="' + esc(d.pages) + '"></div>');
     h.push('<div class="field" style="width:130px"><label>완독</label>' +
       '<button class="btn ' + (d.finished ? "mint" : "ghost") + ' block" data-act="log:finished" aria-pressed="' + d.finished + '">' + (d.finished ? "✓ 완독!" : "완독 체크") + "</button></div>");
     h.push("</div>");
-
     h.push('<div class="field"><label for="logThought">한 줄 생각 <span class="muted tiny">(선택)</span></label>' +
       '<textarea class="textarea" id="logThought" placeholder="오늘 읽은 책에서 마음에 남은 것" maxlength="400">' + esc(d.thought) + "</textarea></div>");
-
-    // 미션
     h.push('<div style="border:1px dashed #CFE7D8;border-radius:14px;padding:11px 12px;background:#F7FCF9;margin-bottom:12px">');
     h.push('<div class="row" style="margin-bottom:6px"><span class="small" style="font-weight:900;color:var(--forest)">🎲 오늘의 미션</span>' +
       '<button class="btn xs ghost" style="margin-left:auto" data-act="log:dice">' + (d.mission ? "다시 뽑기" : "주사위 던지기") + "</button></div>");
@@ -451,11 +459,10 @@
       h.push('<p class="tiny muted">하고 싶을 때만! 가볍게 답할 수 있는 미션이 나와요.</p>');
     }
     h.push("</div>");
-
-    h.push('<button class="btn block" data-act="log:submit">' + (d.lang === "en" ? "🇨🇦 영어책 기록하고 +" + (dbl ? 400 : 200) + "P" : "🇰🇷 한국책 기록하고 +" + (dbl ? 300 : 150) + "P") + "</button>");
+    if (readBonus) h.push('<p class="tiny" style="margin:-4px 0 10px;color:var(--forest);font-weight:800">📚 마당 독서용품 보너스 +' + readBonus + "P</p>");
+    h.push('<button class="btn block" data-act="log:submit">' + (d.lang === "en" ? "🇨🇦 영어책 기록하고 +" + (dbl ? 400 : 200) + (readBonus ? "+" + readBonus : "") + "P" : "🇰🇷 한국책 기록하고 +" + (dbl ? 300 : 150) + (readBonus ? "+" + readBonus : "") + "P") + "</button>");
     h.push("</section>");
 
-    // 피드
     h.push('<section class="card"><div class="card-head"><h2>🌳 친구들 독서록</h2><span class="sub">' + logs.length + "개</span></div>");
     if (!logs.length) {
       h.push('<div class="empty"><span class="big">📖</span>아직 올라온 독서록이 없어요.<br>첫 번째 기록을 남겨 보세요!</div>');
@@ -470,7 +477,6 @@
     h.push("</section>");
     h.push("</div>");
 
-    // 오른쪽: 내 기록 요약
     var st = S.stats(me.id);
     h.push('<div class="col" style="display:grid;gap:16px">');
     h.push('<section class="card"><div class="card-head"><h2>🍁 나의 기록</h2></div>');
@@ -482,13 +488,12 @@
     h.push('<div class="stat"><div class="k">⏱️ 독서 시간</div><div class="v" style="font-size:15px">' + fmtMin(st.time) + '</div></div>');
     h.push('<div class="stat"><div class="k">☕ 스터디카페</div><div class="v">' + S.studyStats(me.id).sessions + '<small>회</small></div></div>');
     h.push("</div></section>");
-
     h.push('<section class="card tight"><div class="card-head"><h2>💡 기록 팁</h2></div>');
     h.push('<ul class="small" style="margin:0;padding-left:18px;display:grid;gap:5px;color:var(--ink-2);font-weight:600">' +
       "<li>하루에 여러 권도 좋아요. 한 권마다 포인트가 쌓여요.</li>" +
       "<li>독서 1권은 내 밭 작물을 <b>2시간</b> 빨리 자라게 해요.</li>" +
-      "<li>친구 기록에 👏 🍁 ❤️ 를 누르면 응원왕이 될 수 있어요.</li>" +
-      "<li>☕ 스터디카페에서 읽으면 <b>독서 시간</b>이 쌓이고 포인트도 받아요!</li></ul></section>");
+      "<li>독서용품을 사면 기록할 때 보너스 포인트가 붙어요.</li>" +
+      "<li>☕ 스터디카페는 <b>15분에 50P</b>! 함께 읽으면 시간이 쌓여요.</li></ul></section>");
     h.push("</div></div></main>");
     return h.join("");
   }
@@ -499,9 +504,10 @@
     var open = !!ui.openCmts[l.id];
     var mine = S.me();
     var canDel = mine && (mine.id === l.memberId || mine.role === "admin" || mine.role === "sub");
+    var m = S.memberById(l.memberId);
     var h = [];
     h.push('<article class="log">');
-    h.push('<div class="log-head">' + ava({ name: l.name, color: colorOf(l.memberId) }) +
+    h.push('<div class="log-head">' + ava(m || { name: l.name, color: "#8A9187" }) +
       '<span class="who">' + esc(l.name) + "</span>" +
       '<span class="pill ' + (l.lang === "en" ? "en" : "ko") + '">' + (l.lang === "en" ? "🇨🇦 영어책" : "🇰🇷 한국책") + "</span>" +
       '<span class="when">' + ago(l.ts) + "</span></div>");
@@ -514,8 +520,7 @@
     h.push("</div>");
     if (l.thought) h.push('<div class="log-thought">' + esc(l.thought) + "</div>");
     if (l.mission) {
-      h.push('<div class="log-thought mission">🎲 <b>' + esc(l.mission) + "</b>" +
-        (l.missionAnswer ? "<br>" + esc(l.missionAnswer) : "") + "</div>");
+      h.push('<div class="log-thought mission">🎲 <b>' + esc(l.mission) + "</b>" + (l.missionAnswer ? "<br>" + esc(l.missionAnswer) : "") + "</div>");
     }
     h.push('<div class="reacts">');
     [["clap", "👏 박수"], ["maple", "🍁 단풍"], ["heart", "❤️ 좋아요"]].forEach(function (r) {
@@ -537,10 +542,6 @@
     h.push("</article>");
     return h.join("");
   }
-  function colorOf(id) {
-    var m = S.memberById(id);
-    return m ? m.color : "#8A9187";
-  }
   function submitLog() {
     var d = ui.draft;
     d.title = (document.getElementById("logTitle") || {}).value || "";
@@ -558,110 +559,88 @@
     });
     ui.draft = { lang: d.lang, title: "", pages: "", finished: false, thought: "", missionAnswer: "", mission: "" };
     render();
-    toast((r.doubled ? "🍁 2배 이벤트! " : "") + "+" + r.points + "P 적립! 작물이 2시간 자랐어요 🌱", "good");
+    toast((r.doubled ? "🍁 2배 이벤트! " : "") + "+" + r.points + "P 적립!" + (r.bonus ? " (독서용품 +" + r.bonus + "P)" : "") + " 작물이 2시간 자랐어요 🌱", "good");
+  }
+
+  /* ---------- 3D 스테이지 공통 ---------- */
+  function stageHtml(kind, extraClass) {
+    return '<div class="world-stage ' + (extraClass || "") + '" id="' + kind + 'Stage" data-world="' + kind + '"></div>';
+  }
+  function joystickHtml() {
+    return '<div class="joystick" data-no-move aria-hidden="true"><div class="joy-base" data-joy-base><div class="joy-knob" data-joy-knob></div></div><span class="joy-label">조이스틱</span></div>';
+  }
+  function hudChip(text, cls) { return '<span class="hud-chip ' + (cls || "") + '">' + text + "</span>"; }
+
+  function worldHint(kind) {
+    if (kind === "lake") return "찌를 던지고 ❗가 뜨면 재빨리 당겨요!";
+    if (kind === "village") return isTouch ? "한 손가락으로 돌리고, 조이스틱·탭으로 걸어요. 집과 호수를 눌러 보세요!" : "드래그로 돌리고, WASD·방향키로 걸어요. 집과 호수를 클릭!";
+    return isTouch ? "조이스틱·바닥 탭으로 걸어요 · 두 손가락으로 줌" : "WASD·방향키로 걷고 드래그로 둘러봐요 · 휠로 줌";
   }
 
   /* ---------- 내 숲 ---------- */
-  function placeTray(g, items, pts) {
-    var owned = Object.keys(g.own || {}).filter(function (id) { return !!S.itemById(id); });
-    var byId = {};
-    items.forEach(function (it) { byId[it.id] = it; });
-    var h = [];
-    h.push('<section class="card tight place-tray"><div class="card-head"><h2>🛠️ 소품 배치</h2><span class="sub">' + items.length + ' / ' + S.CATALOG.maxPlaced + ' 놓임</span></div>');
-    h.push('<p class="tiny muted" style="margin-bottom:9px">마당에 있는 소품을 <b>직접 끌어서</b> 옮기거나, 아래에서 소품을 <b>고른 뒤 마당을 탭</b>해서 원하는 자리에 놓아요. 위치는 자동 저장되어 친구가 놀러 왔을 때도 똑같이 보여요.</p>');
-    if (!owned.length) {
-      h.push('<div class="empty" style="padding:14px 10px"><span class="big">🎀</span>아직 가진 소품이 없어요.<br>아래 상점에서 포인트로 먼저 사 보세요!</div>');
-    } else {
-      h.push('<div class="place-grid">');
-      owned.forEach(function (id) {
-        var it = S.itemById(id); var p = byId[id]; var sel = ui.placeSelected === id;
-        h.push('<div class="place-chip' + (sel ? " selected" : "") + (p ? " on" : "") + '">' +
-          '<button class="pc-main" data-act="place:select" data-id="' + id + '" aria-pressed="' + sel + '">' +
-          '<span class="pc-ic">' + it.icon + '</span><span class="pc-nm">' + esc(it.name) + '</span>' +
-          '<span class="pc-st">' + (p ? '📍 ' + p.x + ', ' + p.y : '아직 안 놓음') + '</span></button>' +
-          (p
-            ? '<button class="btn xs ghost" data-act="place:remove" data-id="' + id + '">치우기</button>'
-            : '<button class="btn xs mint" data-act="place:auto" data-id="' + id + '"' + (items.length >= S.CATALOG.maxPlaced ? ' disabled' : '') + '>놓기</button>') +
-          '</div>');
-      });
-      h.push('</div>');
-    }
-    if (ui.placeSelected) {
-      var selIt = S.itemById(ui.placeSelected);
-      h.push('<p class="tiny" style="margin-top:9px;color:var(--forest);font-weight:800">👉 「' + esc(selIt ? selIt.icon + ' ' + selIt.name : '') + '」 선택됨 — 마당의 원하는 곳을 탭하세요!</p>');
-    }
-    h.push('</section>');
-    return h.join("");
-  }
-
   function gardenView(me) {
     var now = Date.now();
     var g = S.gardenOf(me.id);
     var pts = S.points(me.id);
     var items = S.gardenItems(g);
-    var views = [];
-    for (var i = 0; i < S.CATALOG.plotCount; i++) views.push(S.plotView(g, i, now));
+    var views = plotsOf(g);
     var av = S.avatarOf(me);
+    var emotes = C.ITEMS.filter(function (i) { return i.kind === "emote" && g.own && g.own[i.id]; });
     var h = [];
-    h.push('<main class="view"><div class="two-col"><div class="col" style="display:grid;gap:16px">');
-
-    h.push('<div class="scene-wrap">');
-    h.push('<div class="yard-stage' + (ui.placeMode ? " place-mode" : "") + '" id="gardenStage">');
-    h.push(A.garden({
-      house: g.house || 1, items: items, pet: g.pet, plots: views, name: me.name,
-      actor: { x: ui.pos.garden.x, y: ui.pos.garden.y, color: av.color, hat: av.hat },
-      petPos: ui.petPos.garden, interactive: true, placeMode: ui.placeMode, selected: ui.placeSelected
-    }));
+    h.push('<main class="view"><div class="world-wrap">');
+    h.push(stageHtml("garden"));
+    h.push('<div class="world-hud">' + hudChip("🏡 " + esc((C.HOUSE[(g.house || 1) - 1] || {}).name || "작은 오두막") + " Lv." + (g.house || 1)) +
+      hudChip("🍁 " + pts.toLocaleString() + "P", "gold") +
+      (g.pet ? hudChip("🐾 " + esc((C.PETS.filter(function (p) { return p.id === g.pet; })[0] || {}).name || "")) : "") + "</div>");
+    h.push('<div class="world-side">');
+    h.push('<button class="wbtn ' + (ui.placeMode ? "on" : "") + '" data-act="place:toggle" title="소품 배치">🛠️</button>');
+    h.push('<button class="wbtn" data-act="avatar:open" title="캐릭터 꾸미기">🎨</button>');
+    h.push('<button class="wbtn" data-act="world:center" title="시점 초기화">🎯</button>');
+    h.push("</div>");
     h.push(joystickHtml());
-    h.push(tapMarkHtml());
-    h.push('</div>');
-    h.push('<div class="scene-badge">🏡 ' + esc((S.CATALOG.house[(g.house || 1) - 1] || {}).name || "작은 오두막") + " Lv." + (g.house || 1) + "</div>");
-    h.push('<div class="scene-pts">🍁 ' + pts.toLocaleString() + "P</div>");
-    if (ui.placeMode) h.push('<div class="place-banner">🛠️ 배치 모드 — 끌거나, 고른 뒤 탭!</div>');
+    h.push('<div class="world-hint">' + worldHint("garden") + "</div>");
+    if (ui.placeMode) h.push('<div class="place-banner">🛠️ 배치 모드 — 소품을 끌거나, 고른 소품을 바닥에 놓아요</div>');
     h.push("</div>");
 
-    h.push('<div class="yard-bar">');
-    h.push('<button class="btn sm ' + (ui.placeMode ? "maple" : "ghost") + '" data-act="place:toggle">' + (ui.placeMode ? "✅ 배치 완료" : "🛠️ 소품 배치하기") + '</button>');
-    h.push('<button class="btn sm ghost" data-act="avatar:open">🎨 캐릭터 꾸미기</button>');
-    h.push('<span class="yard-tip">' + (ui.placeMode
-      ? "소품을 직접 끌거나, 소품을 고른 뒤 마당을 탭하세요"
-      : (isTouch ? "조이스틱이나 마당을 탭해 걸어 다녀요 · 펫이 따라와요 🐾" : "방향키·WASD 또는 마당을 클릭해 걸어 다녀요 · 펫이 따라와요 🐾")) + "</span>");
+    h.push('<div class="emote-bar">');
+    h.push('<span class="eb-label">🎵 동작</span>');
+    if (!emotes.length) {
+      h.push('<span class="tiny muted">마켓 🎵 동작에서 사면 여기에 생겨요</span>');
+      h.push('<button class="btn xs ghost" data-act="tab" data-tab="market">동작 사러 가기</button>');
+    } else {
+      emotes.forEach(function (e) {
+        h.push('<button class="emote-btn" data-act="emote:play" data-id="' + e.id + '">' + K.icon(e, 30) + "<span>" + esc(e.name) + "</span></button>");
+      });
+    }
     h.push("</div>");
 
     if (ui.placeMode) h.push(placeTray(g, items, pts));
 
-    // 밭
+    h.push('<div class="two-col"><div class="col" style="display:grid;gap:16px">');
     h.push('<section class="card"><div class="card-head"><h2>🌾 내 밭</h2><span class="sub">' +
       '<button class="btn xs mint" data-act="harvest:all">모두 수확하기</button></span></div>');
     h.push('<div class="plots">');
     views.forEach(function (v) {
       h.push('<div class="plot' + (v.empty ? " empty-plot" : "") + '">');
-      h.push('<div class="plot-art">' + (v.empty ? '<span class="plt-mark">🌱</span>' : cropTile(v.seed.id, v.stage)) + "</div>");
-      h.push('<div class="plot-name">' + (v.empty ? "빈 밭" : esc(v.seed.icon + " " + v.seed.name)) + "</div>");
+      h.push('<div class="plot-art">' + (v.empty ? '<span class="plt-mark">🌱</span>' : K.icon(v.seed, 54)) + "</div>");
+      h.push('<div class="plot-name">' + (v.empty ? "빈 밭" : esc(v.seed.name)) + "</div>");
       h.push('<div class="plot-time ' + (v.ready ? "ready" : "") + '">' + (v.empty ? "＋ 씨앗 심기" : (v.ready ? "다 자랐어요!" : remain(v.remainMs))) + "</div>");
-      if (v.empty) {
-        h.push('<button class="btn xs mint" data-act="plot:open" data-plot="' + v.idx + '">심기</button>');
-      } else if (v.ready) {
-        h.push('<button class="btn xs maple" data-act="plot:harvest" data-plot="' + v.idx + '">수확 +' + v.seed.reward + "P</button>");
-      } else {
-        h.push('<button class="btn xs ghost" data-act="plot:tap" data-plot="' + v.idx + '">' + Math.round(v.ratio * 100) + "%</button>");
-      }
+      if (v.empty) h.push('<button class="btn xs mint" data-act="plot:open" data-plot="' + v.idx + '">심기</button>');
+      else if (v.ready) h.push('<button class="btn xs maple" data-act="plot:harvest" data-plot="' + v.idx + '">수확 +' + Math.round(v.seed.reward * S.harvestMul()) + "P</button>");
+      else h.push('<button class="btn xs ghost" data-act="plot:tap" data-plot="' + v.idx + '">' + Math.round(v.ratio * 100) + "%</button>");
       h.push("</div>");
     });
     h.push("</div>");
-    h.push('<p class="tiny muted" style="margin-top:9px">📖 독서록을 쓰면 자라고 있는 작물이 <b>2시간</b>씩 빨리 자라요.</p>');
+    h.push('<p class="tiny muted" style="margin-top:9px">📖 독서록을 쓰면 자라고 있는 작물이 <b>2시간</b>씩 빨리 자라요' + (S.growthBoostHours() ? " · 농부 도구 +" + S.growthBoostHours() + "시간" : "") + ". 수확 보너스 ×" + S.harvestMul().toFixed(2) + "</p>");
     h.push("</section>");
 
-    // 집
     var lv = g.house || 1;
-    var nxt = lv < 10 ? S.CATALOG.house[lv] : null;
+    var nxt = lv < 10 ? C.HOUSE[lv] : null;
     h.push('<section class="card"><div class="card-head"><h2>🏡 집 키우기</h2><span class="sub">Lv.' + lv + " / 10</span></div>");
-    h.push('<div class="house-lv">');
-    h.push('<div class="badge">Lv.' + lv + "</div>");
-    h.push('<div class="grow"><div style="font-weight:900;font-size:14px">' + esc(S.CATALOG.house[lv - 1].name) + "</div>");
+    h.push('<div class="house-lv"><div class="badge">Lv.' + lv + "</div>");
+    h.push('<div class="grow"><div style="font-weight:900;font-size:14px">' + esc(C.HOUSE[lv - 1].name) + "</div>");
     h.push('<div class="tiny muted">' + (nxt ? "다음 단계 " + esc(nxt.name) + " · " + nxt.cost.toLocaleString() + "P" : "최고 단계예요! 🎉") + "</div>");
-    h.push('<div class="bar"><i style="width:' + (lv * 10) + '%"></i></div></div>');
-    h.push("</div>");
+    h.push('<div class="bar"><i style="width:' + (lv * 10) + '%"></i></div></div></div>');
     if (nxt) {
       var canUp = pts >= nxt.cost;
       h.push('<button class="btn block ' + (canUp ? "" : "ghost") + '" style="margin-top:12px" data-act="house:upgrade"' + (canUp ? "" : " disabled") + ">" +
@@ -669,122 +648,122 @@
     }
     h.push("</section>");
 
+    h.push('<section class="card tight"><div class="card-head"><h2>🎨 마당 테마</h2><span class="sub">' + esc(C.theme(g.theme).name) + "</span></div>");
+    h.push('<div class="theme-row">');
+    C.THEMES.forEach(function (t) {
+      var own = t.price === 0 || (g.own && g.own["theme_" + t.id]);
+      var on = (g.theme || "meadow") === t.id;
+      h.push('<button class="theme-chip' + (on ? " on" : "") + '" data-act="theme:set" data-id="' + t.id + '" aria-pressed="' + on + '">' +
+        '<span class="th-swatch" style="background:' + t.grass + '"></span>' + esc(t.name) +
+        (on ? " ✓" : own ? "" : '<span class="tiny">' + t.price + "P</span>") + "</button>");
+    });
+    h.push("</div></section>");
     h.push("</div>");
 
-    // 오른쪽: 마켓
     h.push('<div class="col" style="display:grid;gap:16px">');
-    h.push('<section class="card"><div class="card-head"><h2>🛒 씨앗 상점</h2><span class="sub">바로 심어요</span></div>');
-    h.push('<div class="catalog">');
-    S.CATALOG.seeds.forEach(function (sd) {
-      var can = pts >= sd.price;
-      h.push('<div class="cat" aria-disabled="' + (!can) + '"><div class="top"><span class="ic">' + sd.icon + "</span>" +
-        '<div><div class="nm">' + esc(sd.name) + '</div><div class="pr">' + sd.price + "P · " + sd.hours + "시간</div></div></div>" +
-        '<div class="ds">수확하면 +' + sd.reward + "P</div>" +
-        '<button class="btn xs ' + (can ? "mint" : "ghost") + '" data-act="seed:plant" data-seed="' + sd.id + '"' + (can ? "" : " disabled") + ">심기</button></div>");
-    });
-    h.push("</div></section>");
-
+    var decorOwned = Object.keys(g.own || {}).filter(function (id) { var it = C.item(id); return it && it.kind === "decor"; });
     var placedMap = {};
     items.forEach(function (it) { placedMap[it.id] = it; });
-    h.push('<section class="card"><div class="card-head"><h2>🎀 마당 꾸미기</h2><span class="sub">' + items.length + " / " + S.CATALOG.maxPlaced + " 배치</span></div>");
-    h.push('<p class="tiny muted" style="margin:-4px 0 10px">위 <b>🛠️ 소품 배치하기</b>에서 소품을 원하는 자리로 끌어 옮겨요.</p>');
-    h.push('<div class="catalog">');
-    S.CATALOG.items.forEach(function (it) {
-      var own = !!(g.own && g.own[it.id]);
-      var on = !!placedMap[it.id];
-      var can = pts >= it.price;
-      h.push('<div class="cat' + (own ? " owned" : "") + '"><div class="top"><span class="ic">' + it.icon + "</span>" +
-        '<div><div class="nm">' + esc(it.name) + '</div><div class="pr">' + (own ? (on ? "마당에 있음" : "보유 중") : it.price + "P") + "</div></div></div>" +
-        '<div class="ds">' + esc(it.note) + "</div>");
-      if (!own) {
-        h.push('<button class="btn xs ' + (can ? "" : "ghost") + '" data-act="item:buy" data-id="' + it.id + '"' + (can ? "" : " disabled") + ">구매</button>");
-      } else {
-        h.push('<button class="btn xs ' + (on ? "mint" : "ghost") + '" data-act="item:place" data-id="' + it.id + '">' + (on ? "✓ 마당에 있음" : "마당에 놓기") + "</button>");
-      }
+    h.push('<section class="card"><div class="card-head"><h2>🛠️ 마당 소품</h2><span class="sub">' + items.length + " / " + S.CATALOG.maxPlaced + " 배치</span></div>");
+    h.push('<p class="tiny muted" style="margin:-4px 0 10px">소품을 누르면 마당에 놓고, 배치 모드에서 <b>끌어서</b> 자리를 옮겨요.</p>');
+    if (!decorOwned.length) {
+      h.push('<div class="empty" style="padding:14px 10px"><span class="big">🎀</span>아직 가진 소품이 없어요.<br>마켓에서 포인트로 사 보세요!</div>');
+    } else {
+      h.push('<div class="owned-grid">');
+      decorOwned.forEach(function (id) {
+        var it = C.item(id), p = placedMap[id];
+        h.push('<div class="owned-card">' + K.icon(it, 44) +
+          '<div class="oc-b"><b>' + esc(it.name) + "</b><span>" + (p ? "마당에 있음" : "보관 중") + "</span></div>" +
+          '<button class="btn xs ' + (p ? "ghost" : "mint") + '" data-act="item:place" data-id="' + id + '">' + (p ? "치우기" : "놓기") + "</button></div>");
+      });
       h.push("</div>");
-    });
-    h.push("</div></section>");
+    }
+    h.push("</section>");
 
     h.push('<section class="card"><div class="card-head"><h2>🐾 함께 다닐 펫</h2></div>');
-    h.push('<div class="catalog">');
-    S.CATALOG.pets.forEach(function (pt) {
+    h.push('<div class="catalog compact">');
+    C.PETS.forEach(function (pt) {
       var own = !!(g.pets && g.pets[pt.id]);
       var on = g.pet === pt.id;
       var can = pts >= pt.price;
       h.push('<div class="cat' + (own ? " owned" : "") + '"><div class="top"><span class="ic">' + pt.icon + "</span>" +
         '<div><div class="nm">' + esc(pt.name) + '</div><div class="pr">' + (own ? "우리 친구" : pt.price + "P") + "</div></div></div>" +
         '<div class="ds">' + esc(pt.note) + "</div>");
-      if (!own) {
-        h.push('<button class="btn xs ' + (can ? "" : "ghost") + '" data-act="pet:buy" data-id="' + pt.id + '"' + (can ? "" : " disabled") + ">입양</button>");
-      } else {
-        h.push('<button class="btn xs ' + (on ? "mint" : "ghost") + '" data-act="pet:set" data-id="' + pt.id + '">' + (on ? "✓ 함께 걷는 중" : "데리고 다니기") + "</button>");
-      }
+      if (!own) h.push('<button class="btn xs ' + (can ? "" : "ghost") + '" data-act="pet:buy" data-id="' + pt.id + '"' + (can ? "" : " disabled") + ">입양</button>");
+      else if (on) h.push('<button class="btn xs mint" data-act="pet:set" data-id="' + pt.id + '">✓ 함께 걷는 중</button>');
+      else h.push('<button class="btn xs ghost" data-act="pet:set" data-id="' + pt.id + '">데리고 다니기</button>');
       h.push("</div>");
     });
     h.push("</div></section>");
+
+    h.push('<section class="card tight"><div class="card-head"><h2>🎨 내 캐릭터</h2></div>');
+    h.push('<div class="row" style="gap:10px;align-items:center">' + K.animal(av, 64) +
+      '<div class="grow"><div style="font-weight:900">' + speciesName(av.species) + "</div>" +
+      '<div class="tiny muted">' + esc(hatName(av.hat)) + " · " + esc((C.item(av.costume) || {}).name || "맨몸") + " · " + esc((C.item(av.accessory) || {}).name || "액세서리 없음") + "</div></div>" +
+      '<button class="btn sm" data-act="avatar:open">꾸미기</button></div></section>');
     h.push("</div></div></main>");
     return h.join("");
   }
 
-  /* ---------- 마을 산책 (모두의 마을) ---------- */
-  function villageHouseMembers(me) {
-    var members = S.liveMembers().slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
-    var list = [];
-    list.push(me);
-    members.forEach(function (m) { if (m.id !== me.id) list.push(m); });
-    return list;
+  function placeTray(g, items, pts) {
+    var owned = Object.keys(g.own || {}).filter(function (id) { var it = C.item(id); return it && it.kind === "decor"; });
+    var byId = {};
+    items.forEach(function (it) { byId[it.id] = it; });
+    var h = [];
+    h.push('<section class="card tight place-tray"><div class="card-head"><h2>🛠️ 소품 배치</h2><span class="sub">' + items.length + " / " + S.CATALOG.maxPlaced + " 놓임</span></div>");
+    h.push('<p class="tiny muted" style="margin-bottom:9px">마당의 소품을 <b>끌어서</b> 옮기거나, 소품을 <b>고른 뒤 바닥을 탭</b>해서 놓아요. 위치는 자동 저장!');
+    if (!owned.length) {
+      h.push('<div class="empty" style="padding:14px 10px"><span class="big">🎀</span>아직 가진 소품이 없어요.</div>');
+    } else {
+      h.push('<div class="place-grid">');
+      owned.forEach(function (id) {
+        var it = C.item(id), p = byId[id], sel = ui.placeSelected === id;
+        h.push('<div class="place-chip' + (sel ? " selected" : "") + (p ? " on" : "") + '">' +
+          '<button class="pc-main" data-act="place:select" data-id="' + id + '" aria-pressed="' + sel + '">' +
+          K.icon(it, 34) + '<span class="pc-nm">' + esc(it.name) + "</span>" +
+          '<span class="pc-st">' + (p ? "📍 마당" : "보관 중") + "</span></button>" +
+          (p ? '<button class="btn xs ghost" data-act="place:remove" data-id="' + id + '">치우기</button>'
+            : '<button class="btn xs mint" data-act="place:auto" data-id="' + id + '"' + (items.length >= S.CATALOG.maxPlaced ? " disabled" : "") + ">놓기</button>") +
+          "</div>");
+      });
+      h.push("</div>");
+    }
+    if (ui.placeSelected) {
+      var it2 = C.item(ui.placeSelected);
+      h.push('<p class="tiny" style="margin-top:9px;color:var(--forest);font-weight:800">👉 「' + esc(it2 ? it2.name : "") + "」 선택됨 — 3D 마당의 원하는 곳을 탭하세요!</p>");
+    }
+    h.push("</section>");
+    return h.join("");
   }
 
-  function villageTargets(me, members) {
-    var t = [{ kind: "cafe", id: "cafe", act: "village:enter", x: 330, y: 322, r: 66, label: "☕ OSS 스터디카페 들어가기" }];
-    members.slice(0, A.villageSlots.length).forEach(function (m, idx) {
-      var slot = idx === 0 ? A.villageSlots[0] : A.villageSlots[idx];
-      t.push({ kind: "house", id: m.id, act: "village:enter", x: slot.x, y: slot.y - 8, r: 58, label: "🚪 " + esc(m.name) + "네 집 들어가기" });
-    });
-    return t;
-  }
-
+  /* ---------- 마을 산책 ---------- */
   function villageView(me) {
     var now = Date.now();
-    var members = villageHouseMembers(me);
-    var av = S.avatarOf(me);
-    var houses = members.slice(0, A.villageSlots.length).map(function (m) {
-      var g = S.gardenOf(m.id);
-      var a = S.avatarOf(m);
-      return { id: m.id, name: m.name, house: g.house || 1, color: a.color, isMe: m.id === me.id };
-    });
-    var extra = members.slice(A.villageSlots.length);
+    var members = S.liveMembers().slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+    if (members[0] && members[0].id !== me.id) {
+      var idx = members.map(function (m) { return m.id; }).indexOf(me.id);
+      if (idx > 0) { var me0 = members.splice(idx, 1)[0]; members.unshift(me0); }
+    }
     var h = [];
-    h.push('<main class="view"><div class="two-col village-layout"><div class="col" style="display:grid;gap:16px">');
-    h.push('<div class="scene-wrap village-wrap">');
-    h.push('<div class="yard-stage village-stage" id="villageStage">');
-    h.push(A.villageScene({
-      houses: houses,
-      actor: { x: ui.pos.village.x, y: ui.pos.village.y, color: av.color, hat: av.hat }
-    }));
-    h.push('<button class="yard-prompt" type="button" hidden></button>');
+    h.push('<main class="view"><div class="world-wrap">');
+    h.push(stageHtml("village"));
+    h.push('<div class="world-hud">' + hudChip("🏘️ 모두의 마을 · " + members.length + "가구") + hudChip("☕ 스터디카페", "mint") + hudChip("🎣 힐링캠프 호수", "blue") + "</div>");
+    h.push('<div class="world-side">');
+    h.push('<button class="wbtn" data-act="world:center" title="시점 초기화">🎯</button>');
+    h.push("</div>");
     h.push(joystickHtml());
-    h.push(tapMarkHtml());
-    h.push('</div>');
-    h.push('<div class="scene-badge">🏘️ 모두의 마을 · ' + members.length + '가구</div>');
-    h.push('</div>');
-    h.push('<div class="yard-bar"><span class="yard-tip">' + (isTouch
-      ? "조이스틱·탭으로 마을을 걸어 다녀요. 집이나 카페 앞에 서면 들어가기 버튼이 떠요!"
-      : "방향키·WASD 또는 클릭으로 마을을 걸어 다녀요. 집이나 카페 앞에 서면 들어가기 버튼이 떠요!") + "</span></div>");
+    h.push('<div class="world-hint">' + worldHint("village") + "</div>");
+    h.push("</div>");
 
-    h.push('<section class="card tight"><div class="card-head"><h2>🏠 이웃 집 목록</h2><span class="sub">집을 눌러도 바로 들어가요</span></div><div class="row wrap" style="gap:6px">');
-    h.push('<button class="btn sm maple" data-act="village:cafe">☕ OSS 스터디카페</button>');
-    members.slice(0, A.villageSlots.length).forEach(function (m) {
+    h.push('<div class="row wrap" style="gap:8px;margin:12px 0">');
+    h.push('<button class="btn sm maple" data-act="village:cafe">☕ 스터디카페</button>');
+    h.push('<button class="btn sm blue" data-act="tab" data-tab="lake">🎣 호수 낚시</button>');
+    members.forEach(function (m) {
       h.push('<button class="btn sm ghost" data-act="village:house" data-id="' + m.id + '">' + (m.id === me.id ? "🏡 " : "🚪 ") + esc(m.name) + (m.id === me.id ? " (내 집)" : "네 집") + "</button>");
     });
     h.push("</div>");
-    if (extra.length) {
-      h.push('<div class="tiny muted" style="margin-top:8px">지도에 다 못 놓은 친구: ' + extra.map(function (m) { return '<button class="btn xs ghost" data-act="village:house" data-id="' + m.id + '">' + esc(m.name) + "</button>"; }).join(" ") + "</div>");
-    }
-    h.push("</section>");
-    h.push("</div>");
 
-    h.push('<div class="col" style="display:grid;gap:16px">');
+    h.push('<div class="two-col"><div class="col" style="display:grid;gap:16px">');
     h.push('<section class="card"><div class="card-head"><h2>☕ 마을 한가운데, OSS 스터디카페</h2></div>');
     var readers = [];
     S.CATALOG.seats.forEach(function (sd) { var sv = S.seatState(sd.id, now); if (sv && !sv.empty) readers.push({ def: sd, v: sv }); });
@@ -793,88 +772,100 @@
       h.push('<div class="list" style="margin-bottom:10px">');
       readers.slice(0, 4).forEach(function (r) {
         h.push('<div class="list-item"><span style="font-size:18px">' + r.def.icon + '</span><span class="grow"><b class="small">' + esc(r.v.name) + '</b> <span class="tiny muted">· ' + esc(r.def.name) + "</span><br>" +
-          '<span class="tiny muted">' + (r.v.book ? "📖 " + esc(r.v.book) + " · " : "") + '<span data-since-start="' + r.v.startedAt + '">' + Math.floor((now - r.v.startedAt) / 60000) + "분째</span>" + (r.v.mine ? ' · <b class="tiny">나</b>' : "") + "</span></span></div>");
+          '<span class="tiny muted">' + (r.v.book ? "📖 " + esc(r.v.book) + " · " : "") + Math.floor((now - r.v.startedAt) / 60000) + "분째" + (r.v.mine ? ' · <b class="tiny">나</b>' : "") + "</span></span></div>");
       });
       h.push("</div>");
     }
-    h.push('<button class="btn block" data-act="tab" data-tab="cafe">☕ 스터디카페 들어가기</button></section>');
+    h.push('<button class="btn block" data-act="tab" data-tab="cafe">☕ 스터디카페 들어가기 (15분 50P)</button></section>');
 
-    h.push('<section class="card tight"><div class="card-head"><h2>🧭 마을 산책 안내</h2></div><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:5px;color:var(--ink-2);font-weight:600">' +
-      "<li>내 캐릭터를 움직여 <b>친구네 집</b> 앞에 가면 <b>🚪 들어가기</b> 버튼이 떠요.</li>" +
-      "<li>친구 숲에 들어가면 친구가 배치한 소품·작물·펫을 구경하고 <b>한줄 대화·방명록</b>을 남길 수 있어요.</li>" +
-      "<li>가운데 <b>☕ OSS 스터디카페</b>에서 빈 자리에 앉으면 독서 타이머가 시작되고 포인트를 받아요.</li>" +
-      "<li>집을 직접 클릭해도 바로 들어갈 수 있어요.</li></ul></section>");
+    h.push('<section class="card tight"><div class="card-head"><h2>🧭 3D 마을 산책 안내</h2></div><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:5px;color:var(--ink-2);font-weight:600">' +
+      "<li>캐릭터를 움직여 <b>친구네 집</b>을 누르면 그 친구 숲으로 들어가요.</li>" +
+      "<li>가운데 <b>☕ 스터디카페</b>를 누르면 독서방으로!</li>" +
+      "<li>아래쪽 <b>🎣 힐링캠프 호수</b>를 누르면 바로 낚시터로 들어가요.</li>" +
+      "<li>마우스 <b>드래그</b>로 마을을 빙글빙글 돌려 볼 수 있어요.</li></ul></section>");
+    h.push("</div>");
+
+    h.push('<div class="col" style="display:grid;gap:16px">');
+    h.push('<section class="card tight"><div class="card-head"><h2>🏡 이웃 집</h2><span class="sub">' + (members.length - 1) + "곳</span></div>");
+    h.push('<div class="neighbor-list">');
+    members.forEach(function (m) {
+      var gg = S.gardenOf(m.id);
+      var av = S.avatarOf(m);
+      h.push('<button class="neighbor" data-act="village:house" data-id="' + m.id + '">' + K.animal(av, 40) +
+        '<span class="nb-tx"><b>' + esc(m.name) + (m.id === me.id ? " (나)" : "") + "</b><span>Lv." + (gg.house || 1) + " · " + S.stats(m.id).books + "권</span></span>" +
+        '<span class="nb-go">→</span></button>');
+    });
+    h.push("</div></section>");
+
+    h.push('<section class="card tight"><div class="card-head"><h2>✈️ 다음 여행</h2></div>');
+    var tr = S.travelInfo();
+    if (tr.next) {
+      h.push('<p class="small">' + tr.next.country.flag + " <b>" + esc(tr.next.country.name) + "</b>까지 <b>" + tr.next.remain.toLocaleString() + "P</b> 남았어요.</p>");
+      h.push('<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, Math.round(tr.points / tr.next.country.milestone * 100)) + '%"></i></div>');
+    } else {
+      h.push('<p class="small">모든 나라를 열었어요! 🎉</p>');
+    }
+    h.push('<button class="btn ghost block" style="margin-top:10px" data-act="tab" data-tab="travel">세계사 만화 보기</button></section>');
     h.push("</div></div></main>");
     return h.join("");
   }
 
-  /* ---------- 친구네 집 놀러가기 ---------- */
+  /* ---------- 친구 숲 ---------- */
   function visitView(me) {
     var m = S.memberById(ui.visitId);
     if (!m || m.id === me.id) { ui.tab = "village"; return villageView(me); }
     var now = Date.now();
     var g = S.gardenOf(m.id);
-    var items = S.gardenItems(g);
-    var plots = [];
-    for (var i = 0; i < S.CATALOG.plotCount; i++) plots.push(S.plotView(g, i, now));
     var st = S.stats(m.id);
-    var av = S.avatarOf(me);
     var gb = S.guestbookOf(m.id);
-    var myG = S.gardenOf(me.id);
-    var myPet = myG.pet || "";
     var h = [];
     h.push('<main class="view"><div class="visit-head"><button class="btn sm ghost" data-act="tab" data-tab="village">← 마을 산책</button>' +
       '<div class="grow"><b style="font-size:16px">🏡 ' + esc(m.name) + '의 숲</b> ' + rolePill(m.role) + "</div>" +
       '<div class="row" style="gap:6px"><button class="btn sm ghost" data-act="tab" data-tab="garden">내 숲 가기</button></div></div>');
-    h.push('<div class="two-col"><div class="col" style="display:grid;gap:16px">');
-    h.push('<div class="scene-wrap">');
-    h.push('<div class="yard-stage" id="visitStage">');
-    h.push(A.garden({
-      house: g.house || 1, items: items, pet: g.pet, plots: plots, name: m.name,
-      actor: { x: ui.pos.visit.x, y: ui.pos.visit.y, color: av.color, hat: av.hat },
-      petPos: myPet ? ui.petPos.visit : null, interactive: true
-    }));
+    h.push('<div class="world-wrap">');
+    h.push(stageHtml("visit"));
+    h.push('<div class="world-hud">' + hudChip("🏡 " + esc((C.HOUSE[(g.house || 1) - 1] || {}).name || "") + " Lv." + (g.house || 1)) +
+      hudChip("📚 " + st.books + "권") + hudChip("⏱️ " + fmtMin(st.time)) + "</div>");
+    h.push('<div class="world-side"><button class="wbtn" data-act="world:center" title="시점 초기화">🎯</button></div>');
     h.push(joystickHtml());
-    h.push(tapMarkHtml());
+    h.push('<div class="world-hint">' + worldHint("garden") + "</div>");
     h.push("</div>");
-    h.push('<div class="scene-badge">🏡 ' + esc((S.CATALOG.house[(g.house || 1) - 1] || {}).name || "작은 오두막") + " Lv." + (g.house || 1) + "</div>");
-    h.push('<div class="scene-pts">📚 ' + st.books + "권 · ⏱️ " + fmtMin(st.time) + "</div>");
-    h.push("</div>");
-    h.push('<div class="yard-bar"><span class="yard-tip">' + (isTouch ? "조이스틱·탭으로 친구 마당을 걸어 다니며 구경해요" : "방향키·WASD 또는 클릭으로 친구 마당을 걸어 다니며 구경해요") + "</span></div>");
+
+    h.push('<div class="two-col" style="margin-top:14px"><div class="col" style="display:grid;gap:16px">');
     h.push('<div class="stat-row">');
     h.push('<div class="stat"><div class="k">📚 읽은 책</div><div class="v">' + st.books + "<small>권</small></div></div>");
     h.push('<div class="stat"><div class="k">⏱️ 독서 시간</div><div class="v" style="font-size:15px">' + fmtMin(st.time) + "</div></div>");
     h.push('<div class="stat"><div class="k">🏡 집</div><div class="v" style="font-size:15px">Lv.' + (g.house || 1) + "</div></div>");
     h.push("</div>");
+    h.push('<section class="card tight"><div class="card-head"><h2>🎀 ' + esc(m.name) + "의 마당 소품</h2><span class=\"sub\">" + S.gardenItems(g).length + "개</span></div>");
+    if (!S.gardenItems(g).length) h.push('<p class="small muted">아직 마당에 놓은 소품이 없어요.</p>');
+    else h.push('<div class="owned-grid small">' + S.gardenItems(g).map(function (it) {
+      var d = C.item(it.id) || {};
+      return '<div class="owned-card plain">' + K.icon(d, 34) + '<div class="oc-b"><b>' + esc(d.name || it.id) + "</b></div></div>";
+    }).join("") + "</div>");
+    h.push("</section>");
     h.push("</div>");
 
     h.push('<div class="col" style="display:grid;gap:16px">');
     h.push('<section class="card"><div class="card-head"><h2>💬 실시간 한줄 대화 · 방명록</h2><span class="sub">' + gb.length + "개</span></div>");
-    h.push('<div class="chat-list" id="visitChat">');
+    h.push('<div class="chat-list">');
     if (!gb.length) h.push('<div class="empty" style="padding:16px 10px"><span class="big">💌</span>아직 남긴 말이 없어요.<br>' + esc(m.name) + "에게 첫 한마디를 남겨 보세요!</div>");
     else {
       gb.slice().reverse().forEach(function (e) {
         var from = S.memberById(e.fromId);
-        var av2 = from ? S.avatarOf(from) : { color: "#8A9187" };
-        h.push('<div class="chat-row' + (e.fromId === me.id ? " me" : "") + '">' +
-          '<span class="mini-ava" style="background:' + av2.color + '">' + esc(initial(e.fromName)) + "</span>" +
+        h.push('<div class="chat-row' + (e.fromId === me.id ? " me" : "") + '">' + K.animal(from ? S.avatarOf(from) : {}, 26) +
           '<div class="chat-bubble"><b>' + esc(e.fromName) + "</b> " + esc(e.text) + ' <span class="tiny muted">' + ago(e.ts) + "</span></div></div>");
       });
     }
     h.push("</div>");
     h.push('<div class="cmt-form" style="margin-top:10px"><input class="input" id="visitChatInput" maxlength="120" placeholder="' + esc(m.name) + '에게 응원 한마디 (최대 120자)" data-enter="guest:submit" data-id="' + m.id + '">' +
       '<button class="btn sm" data-act="guest:submit" data-id="' + m.id + '">남기기</button></div>');
-    h.push('<p class="tiny muted" style="margin-top:6px">친구가 남긴 말도 실시간으로 나타나요 ✨</p></section>');
-
-    h.push('<section class="card tight"><div class="card-head"><h2>🎀 ' + esc(m.name) + "의 마당 소품</h2><span class=\"sub\">" + items.length + "개</span></div>");
-    if (!items.length) h.push('<p class="small muted">아직 마당에 놓은 소품이 없어요.</p>');
-    else h.push('<div class="row wrap" style="gap:6px">' + items.map(function (it) { var d = S.itemById(it.id) || {}; return '<span class="pill">' + (d.icon || "🎀") + " " + esc(d.name || it.id) + "</span>"; }).join("") + "</div>");
-    h.push('<p class="tiny muted" style="margin-top:8px">📖 독서록 ' + st.books + "권 · ⏱️ 독서 시간 " + fmtMin(st.time) + (g.pet ? " · 🐾 " + esc((S.petById(g.pet) || {}).name || g.pet) : "") + "</p></section>");
+    h.push("</section>");
     h.push("</div></div></main>");
     return h.join("");
   }
 
-  /* ---------- ☕ OSS 스터디카페 ---------- */
+  /* ---------- ☕ 스터디카페 ---------- */
   function cafeView(me) {
     var now = Date.now();
     var seats = S.CATALOG.seats;
@@ -887,10 +878,9 @@
     var capNow = dbl ? S.CATALOG.studyDayCap * 2 : S.CATALOG.studyDayCap;
     var h = [];
     h.push('<main class="view"><div class="visit-head"><button class="btn sm ghost" data-act="tab" data-tab="village">← 마을 산책</button>' +
-      '<div class="grow"><b style="font-size:16px">☕ OSS 스터디카페</b> <span class="pill mint">함께 읽는 독서방</span></div>' +
+      '<div class="grow"><b style="font-size:16px">☕ OSS 스터디카페</b> <span class="pill mint">15분에 50P</span></div>' +
       (dbl ? '<span class="pill gold">🍁 2배 이벤트 중</span>' : "") + "</div>");
     h.push('<div class="two-col cafe-layout"><div class="col" style="display:grid;gap:16px">');
-
     h.push('<section class="card cafe-card" style="padding:0;overflow:hidden">');
     h.push('<div class="cafe-decor">' + A.cafeDecor() + "</div>");
     h.push('<div class="cafe-seats">');
@@ -906,7 +896,7 @@
         if (v.staleOf) h.push('<span class="seat-book tiny muted">' + esc(v.staleOf.name) + "님 잠시 자리 비움</span>");
       } else {
         var mm = S.memberById(v.memberId) || { name: v.name, color: "#2D6A4F" };
-        h.push('<span class="seat-vis">' + charSvgOf(mm, 32) + "</span>");
+        h.push('<span class="seat-vis">' + K.animal(S.avatarOf(mm), 34) + "</span>");
         h.push('<span class="seat-st"><span class="nm">' + esc(v.name) + (v.mine ? ' <small>(나)</small>' : "") + "</span>" +
           (v.mine
             ? '<span class="seat-timer" data-timer-start="' + v.startedAt + '">' + fmtClock(now - v.startedAt) + "</span>"
@@ -936,11 +926,11 @@
         '<span class="tiny muted" style="margin-left:auto">지금 ' + fmtMin(mins) + " 읽음</span></div>" +
         '<div class="bar"><i style="width:' + pct + '%"></i></div></div>');
       h.push('<button class="btn maple block" style="margin-top:12px" data-act="cafe:stand">☕ 일어서기 · 독서 마치기</button>');
-      h.push('<p class="tiny muted" style="margin-top:8px">10분 +50P · 20분 +100P · 30분 +150P · 60분 +250P · 하루 최대 300P' + (dbl ? " (지금 2배 이벤트! 🍁)" : "") + "</p>");
+      h.push('<p class="tiny muted" style="margin-top:8px">15분 +50P · 30분 +100P · 45분 +150P · 60분 +200P · 하루 최대 300P' + (dbl ? " (지금 2배 이벤트! 🍁)" : "") + "</p>");
       h.push("</section>");
     } else {
       h.push('<section class="card tight"><div class="row"><span style="font-size:24px">🪑</span><div class="grow"><b style="font-size:13.5px">빈 자리를 눌러 독서를 시작하세요!</b>' +
-        '<div class="tiny muted">앉는 순간부터 타이머가 시작되고, 일어설 때 읽은 시간이 쌓여요. 10분 넘게 읽으면 포인트도 받아요.</div></div></div></section>');
+        '<div class="tiny muted">앉는 순간부터 타이머가 시작되고, 일어설 때 읽은 시간이 쌓여요. 15분 넘게 읽으면 50P!</div></div></div></section>');
     }
     h.push("</div>");
 
@@ -956,93 +946,276 @@
     else {
       chat.slice(-30).forEach(function (c) {
         var from = S.memberById(c.memberId);
-        var av2 = from ? S.avatarOf(from) : { color: "#8A9187" };
-        if (c.stamp && !c.text) {
-          h.push('<div class="chat-row' + (c.memberId === me.id ? " me" : "") + '"><span class="mini-ava" style="background:' + av2.color + '">' + esc(initial(c.name)) + "</span>" +
-            '<div class="chat-bubble stamp"><b>' + esc(c.name) + '</b> <span class="stamp-emoji">' + esc(c.stamp) + '</span> <span class="tiny muted">' + ago(c.ts) + "</span></div></div>");
-        } else {
-          h.push('<div class="chat-row' + (c.memberId === me.id ? " me" : "") + '"><span class="mini-ava" style="background:' + av2.color + '">' + esc(initial(c.name)) + "</span>" +
-            '<div class="chat-bubble">' + (c.stamp ? '<span class="stamp-emoji small">' + esc(c.stamp) + "</span> " : "") + "<b>" + esc(c.name) + "</b> " + esc(c.text) + ' <span class="tiny muted">' + ago(c.ts) + "</span></div></div>");
-        }
+        h.push('<div class="chat-row' + (c.memberId === me.id ? " me" : "") + '">' + K.animal(from ? S.avatarOf(from) : {}, 26) +
+          '<div class="chat-bubble' + (c.stamp && !c.text ? " stamp" : "") + '">' + (c.stamp ? '<span class="stamp-emoji small">' + esc(c.stamp) + "</span> " : "") +
+          "<b>" + esc(c.name) + "</b> " + esc(c.text) + ' <span class="tiny muted">' + ago(c.ts) + "</span></div></div>");
       });
     }
     h.push("</div>");
-    h.push('<div class="cmt-form" style="margin-top:10px"><input class="input" id="cafeChatInput" maxlength="80" placeholder="함께 읽는 친구에게 한마디 (최대 80자)" data-enter="cafe:chat-submit">' +
+    h.push('<div class="cmt-form" style="margin-top:10px"><input class="input" id="cafeChatInput" maxlength="80" placeholder="함께 읽는 친구에게 한마디" data-enter="cafe:chat-submit">' +
       '<button class="btn sm" data-act="cafe:chat-submit">보내기</button></div></section>');
 
-    h.push('<section class="card tight"><div class="card-head"><h2>🎁 스터디카페 보상 안내</h2></div>');
+    h.push('<section class="card tight"><div class="card-head"><h2>🎁 스터디카페 보상 안내</h2><span class="sub">15분 = 50P</span></div>');
     h.push('<div class="tier-list">');
     S.CATALOG.studyTiers.slice().sort(function (a, b) { return a.min - b.min; }).forEach(function (t) {
       h.push('<div class="tier-row"><span>⏱️ ' + t.min + "분 이상</span><b>+" + t.base + "P</b></div>");
     });
     h.push("</div>");
-    h.push('<p class="tiny muted" style="margin:8px 0 4px">일어서기(독서 마치기)를 누르면 경과 시간이 <b>누적 독서 시간</b>에 기록돼요. 하루 보상은 기본 <b>300P</b>까지, 🍁 2배 이벤트 중에는 2배(최대 600P)로 받아요.</p>');
+    h.push('<p class="tiny muted" style="margin:8px 0 4px">일어서기를 누르면 경과 시간이 <b>누적 독서 시간</b>에 기록돼요. 하루 보상은 기본 <b>300P</b>까지, 🍁 2배 이벤트 중에는 2배(최대 600P)예요.</p>');
     h.push('<div class="kv"><span class="k">⏱️ 내 누적 독서 시간</span><span>' + fmtMin(st.minutes) + "</span></div>");
     h.push('<div class="kv"><span class="k">🎁 오늘 받은 보너스</span><span>' + st.todayPoints + "P / " + capNow + "P</span></div>");
     h.push('<div class="kv"><span class="k">📖 독서 세션</span><span>' + st.sessions + "번</span></div>");
-    h.push('<p class="tiny muted" style="margin-top:6px">내 캐릭터 한 명당 한 자리예요. 다른 자리를 누르면 옮겨 앉고 타이머는 이어져요. 앱을 5분 넘게 보고 있지 않으면 자리가 다른 친구에게 양보될 수 있어요.</p>');
+    h.push('<p class="tiny muted" style="margin-top:6px">한 명당 한 자리예요. 다른 자리를 누르면 옮겨 앉고 타이머는 이어져요.</p>');
     h.push("</section>");
     h.push("</div></div></main>");
     return h.join("");
   }
 
-  /* ---------- 장면 마운트 · 이동 ---------- */
-  function gardenStageTap(x, y) {
-    if (!ui.placeSelected) { toast("먼저 옮길 소품을 고르세요 (아래 소품 목록)", ""); return; }
-    var r = S.placeOwnedItem(ui.placeSelected, x, y);
-    if (!r.ok) { toast(r.msg || "옮길 수 없어요", "bad"); return; }
-    var it = S.itemById(ui.placeSelected) || {};
-    toast("📍 " + (it.name || "소품") + " 위치를 저장했어요 (" + r.x + ", " + r.y + ")", "good");
-  }
+  /* ---------- 🛒 마켓 ---------- */
+  function marketView(me) {
+    var g = S.gardenOf(me.id);
+    var pts = S.points(me.id);
+    var cat = ui.marketCat;
+    var list = C.ofCategory(cat);
+    var h = [];
+    h.push('<main class="view">');
+    h.push('<section class="market-head">');
+    h.push('<div><div class="mh-title">🛒 숲마을 마켓</div><div class="mh-sub">10가지 카테고리 · 산 아이템은 <b>80% 환불</b>할 수 있어요</div></div>');
+    h.push('<div class="wallet">🍁 <b>' + pts.toLocaleString() + "</b> P</div>");
+    h.push("</section>");
 
-  function openVisit(id) {
-    if (!S.memberById(id)) return;
-    if (S.me() && S.me().id === id) { ui.tab = "garden"; }
-    else { ui.visitId = id; ui.tab = "visit"; }
-    ui.placeMode = false; ui.placeSelected = "";
-    closeModal(); window.scrollTo(0, 0); render();
-  }
+    h.push('<div class="cat-tabs" role="tablist">');
+    C.CATEGORIES.forEach(function (c) {
+      h.push('<button role="tab" aria-selected="' + (cat === c.id) + '" data-act="market:cat" data-id="' + c.id + '">' +
+        '<span class="ct-ic">' + c.icon + "</span><span>" + c.name + "</span></button>");
+    });
+    h.push("</div>");
+    h.push('<p class="cat-desc">' + esc(C.category(cat).desc) + "</p>");
 
-  function mountScene() {
-    if (!window.Scene) return;
-    var me = S.me(); if (!me) { window.Scene.unmount(); return; }
-    var blocked = function () { return !!ui.modal; };
-    if (ui.tab === "garden") {
-      var g = S.gardenOf(me.id);
-      window.Scene.mount(document.getElementById("gardenStage"), {
-        kind: "garden",
-        bounds: { x1: 26, x2: 634, y1: 224, y2: 346, s0: 0.86, s1: 1.05 },
-        pos: ui.pos.garden, petPos: ui.petPos.garden, pet: g.pet || "",
-        speed: 150, placeMode: ui.placeMode, blocked: blocked,
-        onStageTap: gardenStageTap,
-        onItemMove: function (id, x, y) {
-          var r = S.placeOwnedItem(id, x, y);
-          if (r.ok) { var it = S.itemById(id) || {}; toast("📍 " + (it.name || "소품") + " 위치를 저장했어요 (" + r.x + ", " + r.y + ")", "good"); }
-          else toast(r.msg || "옮길 수 없어요", "bad");
-        },
-        onItemSelect: function (id) { ui.placeSelected = (ui.placeSelected === id) ? "" : id; render(); },
-        onDragStart: function () { ui.dragging = true; },
-        onDragEnd: function () { ui.dragging = false; if (ui.pendingRender) { ui.pendingRender = false; render(); } }
+    if (cat === "seed") {
+      h.push('<div class="market-grid">');
+      C.SEEDS.forEach(function (sd) {
+        var can = pts >= sd.price;
+        h.push('<article class="mcard">');
+        h.push('<div class="mc-art">' + K.icon(sd, 72) + "</div>");
+        h.push('<div class="mc-name">' + esc(sd.name) + "</div>");
+        h.push('<div class="mc-note">' + esc(sd.note) + "</div>");
+        h.push('<div class="mc-meta"><span class="mc-price">' + sd.price + "P</span><span class=\"mc-tag\">" + sd.hours + "시간 · +" + Math.round(sd.reward * S.harvestMul()) + "P</span></div>");
+        h.push('<button class="btn sm mint block" data-act="seed:plant" data-seed="' + sd.id + '"' + (can ? "" : " disabled") + ">심기</button>");
+        h.push("</article>");
       });
-    } else if (ui.tab === "visit" && ui.visitId) {
-      var myG = S.gardenOf(me.id);
-      window.Scene.mount(document.getElementById("visitStage"), {
-        kind: "visit",
-        bounds: { x1: 26, x2: 634, y1: 224, y2: 346, s0: 0.86, s1: 1.05 },
-        pos: ui.pos.visit, petPos: ui.petPos.visit, pet: myG.pet || "",
-        speed: 150, blocked: blocked
+      h.push("</div>");
+    } else if (cat === "land") {
+      h.push('<div class="house-ladder">');
+      C.HOUSE.forEach(function (hse) {
+        var cur = (g.house || 1);
+        var state = hse.lv <= cur ? "done" : hse.lv === cur + 1 ? "next" : "locked";
+        h.push('<div class="hl-row ' + state + '"><span class="hl-lv">Lv.' + hse.lv + "</span><span class=\"hl-nm\">" + esc(hse.name) + "</span>" +
+          '<span class="hl-cost">' + (hse.cost ? hse.cost.toLocaleString() + "P" : "기본") + "</span>" +
+          (hse.lv === cur + 1 && cur < 10 ? '<button class="btn xs" data-act="house:upgrade">올리기</button>' : "") +
+          "</div>");
       });
-    } else if (ui.tab === "village") {
-      window.Scene.mount(document.getElementById("villageStage"), {
-        kind: "village",
-        bounds: { x1: 30, x2: 630, y1: 150, y2: 408, s0: 0.80, s1: 1.02 },
-        pos: ui.pos.village, petPos: null, pet: "",
-        speed: 165, blocked: blocked,
-        targets: villageTargets(me, villageHouseMembers(me))
-      });
+      h.push("</div>");
+      h.push('<div class="market-grid" style="margin-top:14px">');
+      list.forEach(function (it) { h.push(marketCard(it, g, pts)); });
+      h.push("</div>");
     } else {
-      window.Scene.unmount();
+      h.push('<div class="market-grid">');
+      list.forEach(function (it) { h.push(marketCard(it, g, pts)); });
+      h.push("</div>");
     }
+    h.push('<p class="tiny muted" style="margin-top:14px">🛒 산 아이템은 보유 목록에서 <b>80% 환불</b>(수수료 20%)할 수 있어요. 장착한 옷·모자도 환불하면 자동으로 벗겨져요.</p>');
+    h.push("</main>");
+    return h.join("");
+  }
+
+  function marketCard(it, g, pts) {
+    var own = !!(g.own && g.own[it.id]);
+    var equipped = "";
+    if (it.kind === "wear") {
+      var av = S.avatarOf(S.me());
+      equipped = av[it.slot] === it.id;
+    }
+    var can = pts >= it.price;
+    var refund = Math.round(it.price * 0.8);
+    var h = [];
+    h.push('<article class="mcard' + (own ? " owned" : "") + '">');
+    if (own) h.push('<span class="mc-own">보유</span>');
+    h.push('<div class="mc-art">' + K.icon(it, 72) + "</div>");
+    h.push('<div class="mc-name">' + esc(it.name) + "</div>");
+    h.push('<div class="mc-note">' + esc(it.note) + "</div>");
+    h.push('<div class="mc-meta"><span class="mc-price">' + (own ? "보유 중" : it.price.toLocaleString() + "P") + "</span>" +
+      (it.kind === "wear" ? '<span class="mc-tag">' + ({ costume: "의상", hat: "모자", accessory: "액세서리" }[it.slot] || "장착") + "</span>" : "") +
+      (it.kind === "emote" ? '<span class="mc-tag">동작</span>' : "") +
+      "</div>");
+    if (!own) {
+      h.push('<button class="btn sm ' + (can ? "" : "ghost") + ' block" data-act="market:buy" data-id="' + it.id + '"' + (can ? "" : " disabled") + ">" +
+        (can ? "구매하기" : (it.price - pts).toLocaleString() + "P 더 필요") + "</button>");
+    } else {
+      h.push('<div class="mc-actions">');
+      if (it.kind === "wear") {
+        h.push('<button class="btn xs ' + (equipped ? "ghost" : "mint") + '" data-act="market:equip" data-id="' + it.id + '">' + (equipped ? "벗기" : "장착") + "</button>");
+      } else if (it.kind === "decor") {
+        h.push('<button class="btn xs mint" data-act="item:place" data-id="' + it.id + '">' + (g.placedItems.some(function (p) { return p.id === it.id; }) ? "마당에서 치우기" : "마당에 놓기") + "</button>");
+      } else if (it.kind === "theme") {
+        h.push('<button class="btn xs mint" data-act="theme:set" data-id="' + (it.theme || "") + '">적용</button>');
+      } else if (it.kind === "emote") {
+        h.push('<button class="btn xs mint" data-act="emote:play" data-id="' + it.id + '">동작 실행</button>');
+      }
+      h.push('<button class="btn xs ghost refund" data-act="market:refund" data-id="' + it.id + '">환불 +' + refund + "P</button>");
+      h.push("</div>");
+    }
+    h.push("</article>");
+    return h.join("");
+  }
+
+  /* ---------- 🎣 호수 낚시 ---------- */
+  function lakeView(me) {
+    var fi = S.fishInfo();
+    var fstate = ui.fishing || { phase: "idle" };
+    var h = [];
+    h.push('<main class="view">');
+    h.push('<div class="visit-head"><button class="btn sm ghost" data-act="tab" data-tab="village">← 마을 산책</button>' +
+      '<div class="grow"><b style="font-size:16px">🎣 힐링캠프 호수</b> <span class="pill blue">찌 던지기 미니게임</span></div>' +
+      '<div class="row" style="gap:6px"><span class="pill ' + (fi.rod ? "gold" : "") + '">' + (fi.rod ? (C.item(fi.rod) || {}).name : "맨손 낚시") + "</span></div></div>");
+    h.push('<div class="world-wrap lake-wrap">');
+    h.push(stageHtml("lake"));
+    h.push('<div class="world-hud">' + hudChip("🎣 오늘 " + fi.left + " / " + fi.max + "회") + hudChip("💰 판매 " + fi.sold + " / " + fi.cap + "P", fi.sold >= fi.cap ? "gold" : "") + "</div>");
+    h.push('<div class="lake-panel">');
+    if (fstate.phase === "idle") {
+      h.push('<button class="btn big-cast" data-act="fish:cast"' + (fi.left <= 0 ? " disabled" : "") + ">🎣 " + (fi.left <= 0 ? "오늘은 다 낚았어요" : "찌 던지기") + "</button>");
+      h.push('<p class="tiny muted">찌를 던지고 <b>❗ 입질</b>이 오면 1.5초 안에 당겨요!</p>');
+    } else if (fstate.phase === "wait") {
+      h.push('<div class="cast-status"><span class="ripple"></span>물결을 보며 기다리는 중…</div>');
+    } else if (fstate.phase === "bite") {
+      h.push('<button class="btn big-cast bite" data-act="fish:pull">❗ 입질 왔다! 당기기!</button>');
+    } else if (fstate.phase === "done") {
+      var c = fstate.caught;
+      if (c) {
+        h.push('<div class="catch-card" style="border-color:' + C.RARITY_COLOR[c.rarity] + '">' +
+          '<div class="cc-icon">' + c.icon + "</div>" +
+          '<div class="cc-body"><b>' + esc(c.name) + "</b><span>" + C.RARITY_LABEL[c.rarity] + " · " + c.value + "P</span></div></div>");
+      } else {
+        h.push('<div class="catch-card miss"><div class="cc-icon">💨</div><div class="cc-body"><b>놓쳤어요!</b><span>다음엔 조금 더 빨리 당겨 봐요</span></div></div>');
+      }
+      h.push('<div class="row" style="gap:8px;margin-top:10px">');
+      h.push('<button class="btn grow" data-act="fish:cast"' + (fi.left <= 0 ? " disabled" : "") + ">다시 던지기 (" + fi.left + "회)</button>");
+      if (fi.total > 0) h.push('<button class="btn maple grow" data-act="fish:sellall">💰 어시장에 팔기</button>');
+      h.push("</div>");
+    }
+    h.push("</div>");
+    h.push(joystickHtml());
+    h.push('<div class="world-hint">' + worldHint("lake") + "</div>");
+    h.push("</div>");
+
+    h.push('<div class="two-col" style="margin-top:14px"><div class="col" style="display:grid;gap:16px">');
+    h.push('<section class="card"><div class="card-head"><h2>📖 물고기 도감</h2><span class="sub">' + Object.keys(fi.caught).length + " / " + C.FISH.length + "종</span></div>");
+    h.push('<div class="dex-grid">');
+    C.FISH.forEach(function (f) {
+      var n = fi.caught[f.id] || 0;
+      h.push('<div class="dex-card' + (n ? " got" : "") + '">');
+      h.push('<div class="dx-ic">' + (n ? f.icon : "❔") + "</div>");
+      h.push('<div class="dx-nm">' + (n ? esc(f.name) : "???") + "</div>");
+      h.push('<div class="dx-r" style="color:' + C.RARITY_COLOR[f.rarity] + '">' + C.RARITY_LABEL[f.rarity] + "</div>");
+      h.push('<div class="dx-n">' + (n ? n + "마리 · " + f.value + "P" : "아직 못 만났어요") + "</div>");
+      if (n) h.push('<button class="btn xs ghost" data-act="fish:sell" data-id="' + f.id + '">1마리 팔기</button>');
+      h.push("</div>");
+    });
+    h.push("</div></section>");
+    h.push("</div>");
+
+    h.push('<div class="col" style="display:grid;gap:16px">');
+    h.push('<section class="card tight"><div class="card-head"><h2>🎣 낚시 규칙</h2></div><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px;color:var(--ink-2);font-weight:600">' +
+      "<li>하루 <b>" + fi.max + "번</b> 찌를 던질 수 있어요. (오늘 " + fi.casts + "번 사용)</li>" +
+      "<li>❗가 뜨면 <b>1.5초</b> 안에 당겨야 물고기를 잡아요.</li>" +
+      "<li>판매는 하루 <b>" + fi.cap + "P</b>까지 · 오늘 " + fi.sold + "P 팔았어요.</li>" +
+      "<li>🐟 <b>대나무 낚싯대</b>를 사면 희귀어 확률이 올라가요. 황금 낚싯대는 더 많이!</li>" +
+      "<li>독서가 먼저! 낚시는 하루 한도를 지켜요.</li></ul>" +
+      '<button class="btn ghost block" style="margin-top:10px" data-act="tab" data-tab="market">낚싯대 사러 마켓 가기</button></section>');
+    h.push('<section class="card tight"><div class="card-head"><h2>🏕️ 힐링캠프</h2></div>');
+    h.push('<p class="small muted">캠핑 소품을 마당에 놓으면 호숫가 기분을 집에서도 낼 수 있어요. 텐트·캠프파이어·캠핑 의자!</p>');
+    h.push('<button class="btn ghost block" style="margin-top:8px" data-act="market:go" data-id="camping">캠핑 용품 보기</button></section>');
+    h.push("</div></div></main>");
+    return h.join("");
+  }
+
+  /* ---------- ✈️ 세계사 여행 ---------- */
+  function travelView(me) {
+    var tr = S.travelInfo();
+    var h = [];
+    h.push('<main class="view">');
+    h.push('<section class="travel-hero">');
+    h.push('<div class="th-left"><div class="th-kicker">✈️ 모두의 힘을 모아 떠나는 세계 여행</div>');
+    h.push('<h1>우리 마을이 모은 <b>' + tr.points.toLocaleString() + "P</b></h1>");
+    h.push('<p class="small">여행 마일스톤을 넘을 때마다 새로운 나라가 열려요. 열린 나라에서 세계사 만화를 읽고 OX 퀴즈를 풀면 여권 도장 + <b>30P</b>!</p></div>');
+    h.push('<div class="th-right"><div class="passport-cover"><div class="pc-mark">🌍</div><div class="pc-title">숲마을 여권</div><div class="pc-stamp">' + tr.stamps + " / 8</div></div></div>");
+    h.push("</section>");
+
+    if (tr.next) {
+      var pct = Math.min(100, Math.round(tr.points / tr.next.country.milestone * 100));
+      h.push('<div class="card tight"><div class="row"><b class="small">다음 여행지 ' + tr.next.country.flag + " " + esc(tr.next.country.name) + "</b>" +
+        '<span class="tiny muted" style="margin-left:auto">' + tr.next.remain.toLocaleString() + "P 남음</span></div>" +
+        '<div class="bar" style="margin-top:8px"><i style="width:' + pct + '%"></i></div>' +
+        '<p class="tiny muted" style="margin-top:6px">책을 읽고, 작물을 수확하고, 낚시로 물고기를 팔면 함께 모은 P가 늘어나요.</p></div>');
+    }
+
+    h.push('<div class="country-grid">');
+    C.COUNTRIES.forEach(function (c) {
+      var row = tr.rows.filter(function (r) { return r.country.id === c.id; })[0];
+      h.push('<article class="country-card' + (row.unlocked ? "" : " locked") + (row.stamp ? " stamped" : "") + '">');
+      h.push('<div class="cc-flag" style="background:linear-gradient(135deg,' + c.bg[0] + ',' + c.bg[1] + ')"><span>' + c.flag + "</span>");
+      if (row.stamp) h.push('<span class="cc-stamp">도장 ✓</span>');
+      if (!row.unlocked) h.push('<span class="cc-lock">🔒</span>');
+      h.push("</div>");
+      h.push('<div class="cc-body"><div class="cc-title">' + esc(c.name) + ' <span class="tiny muted">' + esc(c.cities) + "</span></div>");
+      h.push('<div class="cc-theme">' + esc(c.theme) + "</div>");
+      h.push('<div class="cc-foot">' + (row.unlocked
+        ? (row.stamp ? '<span class="pill mint">여권 도장 ✓</span>' : '<span class="pill gold">퀴즈 풀고 도장 받기</span>')
+        : '<span class="tiny muted">' + c.milestone.toLocaleString() + "P 필요</span>") + "</div>");
+      h.push('<button class="btn sm ' + (row.unlocked ? "" : "ghost") + ' block" data-act="travel:open" data-id="' + c.id + '"' + (row.unlocked ? "" : " disabled") + ">" +
+        (row.unlocked ? "세계사 만화 보기" : (c.milestone - tr.points).toLocaleString() + "P 더 모으면 열려요") + "</button>");
+      h.push("</div></article>");
+    });
+    h.push("</div>");
+    h.push('<p class="tiny muted" style="margin-top:14px">📚 여행 순서: 캐나다 → 미국 → 멕시코 → 영국 → 프랑스 → 이탈리아 → 이집트 → 대한민국</p>');
+    h.push("</main>");
+    return h.join("");
+  }
+
+  function comicBody(cid) {
+    var c = C.country(cid);
+    if (!c) return "";
+    var me = S.me();
+    var tr = S.state.travel || { stamps: {}, quiz: {} };
+    var done = !!(tr.quiz[cid] && tr.quiz[cid][me.id]);
+    var h = [];
+    h.push('<div class="comic-head" style="background:linear-gradient(135deg,' + c.bg[0] + ',' + c.bg[1] + ')">' +
+      '<div class="ch-flag">' + c.flag + "</div><div><div class=\"ch-title\">" + esc(c.name) + " · " + esc(c.cities) + "</div>" +
+      '<div class="ch-sub">' + esc(c.theme) + "</div></div></div>");
+    h.push('<p class="small" style="margin:10px 0 12px">' + esc(c.intro) + "</p>");
+    h.push('<div class="comic-strip">');
+    c.panels.forEach(function (p, i) {
+      h.push('<div class="comic-cut scene-' + p.scene + '">' +
+        '<div class="cc-num">' + (i + 1) + "</div>" +
+        '<div class="cc-art">' + K.animal({ species: p.who, color: "#2D6A4F" }, 64) + "</div>" +
+        '<div class="cc-bubble">' + esc(p.text) + "</div></div>");
+    });
+    h.push("</div>");
+    h.push('<div class="fact-box"><h4>📌 ' + esc(c.name) + " 한눈에</h4><ul>" + c.facts.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></div>");
+    if (done) {
+      h.push('<div class="quiz-done">✓ 여권 도장을 받았어요! (+30P)<br><span class="tiny muted">정답: ' + esc(c.quiz.options[c.quiz.answer]) + "</span></div>");
+    } else {
+      h.push('<div class="quiz-box"><h4>🎯 세계사 퀴즈</h4><p class="small" style="font-weight:800;margin-bottom:8px">' + esc(c.quiz.q) + "</p>");
+      c.quiz.options.forEach(function (o, i) {
+        var picked = ui.quizPick === i;
+        h.push('<button class="quiz-opt' + (picked ? " picked" : "") + (ui.quizWrong && picked ? " wrong" : "") + '" data-act="travel:answer" data-cid="' + c.id + '" data-i="' + i + '">' + esc(o) + "</button>");
+      });
+      if (ui.quizWrong) h.push('<p class="tiny" style="color:var(--maple);font-weight:800;margin-top:6px">다시 생각해 보세요! 만화를 한 번 더 읽어 봐요.</p>');
+      h.push("</div>");
+    }
+    h.push('<div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost grow" data-act="modal:close">닫기</button>' +
+      (done ? "" : '<button class="btn grow" data-act="travel:next" data-cid="' + c.id + '">다음 나라 보기</button>') + "</div>");
+    return h.join("");
   }
 
   /* ---------- 순위 ---------- */
@@ -1074,35 +1247,12 @@
       var medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1);
       var sc = metric === "time" ? fmtMin(val) : (val + "<small>" + unit[metric] + "</small>");
       h.push('<div class="rank-row' + (r.m.id === me.id ? " me" : "") + '">' +
-        '<span class="pos' + (i < 3 ? " m" : "") + '">' + medal + "</span>" +
-        ava(r.m) +
+        '<span class="pos' + (i < 3 ? " m" : "") + '">' + medal + "</span>" + ava(r.m) +
         '<span class="nm">' + esc(r.m.name) + (r.m.id === me.id ? " <span class='tiny muted'>(나)</span>" : "") + "</span>" +
         '<span class="sc">' + sc + "</span></div>");
     });
     if (!sorted.length) h.push('<div class="empty"><span class="big">🏅</span>아직 순위가 없어요.</div>');
     h.push("</div></section>");
-    h.push("</div>");
-
-    h.push('<div class="col" style="display:grid;gap:16px">');
-    h.push('<section class="card"><div class="card-head"><h2>👋 친구네 숲 놀러가기</h2><span class="sub">' + (members.length - 1) + "명</span></div>");
-    var friends = members.filter(function (m) { return m.id !== me.id; });
-    if (!friends.length) {
-      h.push('<div class="empty"><span class="big">🌱</span>친구를 초대해 보세요!<br>모임 코드를 알려 주면 함께 읽을 수 있어요.</div>');
-    } else {
-      h.push('<div class="friend-grid">');
-      friends.forEach(function (f) {
-        var fg = S.gardenOf(f.id);
-        var fp = [];
-        for (var i = 0; i < S.CATALOG.plotCount; i++) fp.push(S.plotView(fg, i, Date.now()));
-        h.push('<button class="friend" data-act="visit:open" data-id="' + f.id + '">' +
-          '<div class="thumb">' + A.garden({ house: fg.house || 1, items: S.gardenItems(fg), pet: fg.pet, plots: fp, name: "" }) + "</div>" +
-          '<div class="fb"><div class="fn">' + esc(f.name) + rolePill(f.role) + "</div>" +
-          '<div class="fs">' + S.stats(f.id).books + "권 · " + esc((S.CATALOG.house[(fg.house || 1) - 1] || {}).name || "") + "</div></div></button>");
-      });
-      h.push("</div>");
-    }
-    h.push("</section>");
-
     h.push('<section class="card tight"><div class="card-head"><h2>🏅 이번 달 상</h2></div>');
     var ms = S.monthStats();
     var best = function (fn) {
@@ -1117,8 +1267,24 @@
     h.push('<div class="kv"><span class="k">🇨🇦 영어책 왕</span><span>' + (bEn ? esc(bEn.m.name) + " · " + bEn.v + "권" : "—") + "</span></div>");
     h.push('<div class="kv"><span class="k">💖 응원왕</span><span>' + (bCheer ? esc(bCheer.m.name) + " · " + bCheer.v + "번" : "—") + "</span></div>");
     h.push('<div class="kv"><span class="k">⏱️ 독서시간 왕</span><span>' + (bTime ? esc(bTime.m.name) + " · " + fmtMin(bTime.v) : "—") + "</span></div>");
-    h.push("</section>");
-    h.push("</div></div></main>");
+    h.push("</section></div>");
+
+    h.push('<div class="col" style="display:grid;gap:16px">');
+    h.push('<section class="card"><div class="card-head"><h2>👋 친구네 숲 놀러가기</h2><span class="sub">' + (members.length - 1) + "명</span></div>");
+    var friends = members.filter(function (m) { return m.id !== me.id; });
+    if (!friends.length) h.push('<div class="empty"><span class="big">🌱</span>친구를 초대해 보세요!<br>모임 코드를 알려 주면 함께 읽을 수 있어요.</div>');
+    else {
+      h.push('<div class="friend-grid">');
+      friends.forEach(function (f) {
+        var fg = S.gardenOf(f.id);
+        h.push('<button class="friend" data-act="visit:open" data-id="' + f.id + '">' +
+          '<div class="thumb">' + A.garden({ house: fg.house || 1, items: S.gardenItems(fg), pet: fg.pet, plots: plotsOf(fg), name: "" }) + "</div>" +
+          '<div class="fb"><div class="fn">' + esc(f.name) + rolePill(f.role) + "</div>" +
+          '<div class="fs">' + S.stats(f.id).books + "권 · " + esc((C.HOUSE[(fg.house || 1) - 1] || {}).name || "") + "</div></div></button>");
+      });
+      h.push("</div>");
+    }
+    h.push("</section></div></div></main>");
     return h.join("");
   }
 
@@ -1129,45 +1295,39 @@
     var members = S.liveMembers();
     var isAdmin = me.role === "admin";
     var isStaff = isAdmin || me.role === "sub";
+    var av = S.avatarOf(me);
     var h = [];
     h.push('<main class="view"><div class="two-col"><div class="col" style="display:grid;gap:16px">');
-
     h.push('<section class="card"><div class="card-head"><h2>👤 내 정보</h2>' + rolePill(me.role) + "</div>");
-    h.push('<div class="row" style="margin-bottom:12px">' + ava(me) +
-      '<div><div style="font-weight:900;font-size:16px">' + esc(me.name) + "</div>" +
+    h.push('<div class="row" style="margin-bottom:12px">' + K.animal(av, 56) +
+      '<div><div style="font-weight:900;font-size:16px">' + speciesName(av.species) + " " + esc(me.name) + "</div>" +
       '<div class="tiny muted">' + esc((S.state.config && S.state.config.code) || "") + " 마을 · " + roleLabel(me.role) + "</div></div></div>");
     h.push('<div class="kv"><span class="k">🍁 포인트</span><span>' + pts.toLocaleString() + "P</span></div>");
     h.push('<div class="kv"><span class="k">📚 읽은 책</span><span>' + st.books + "권 (🇨🇦 " + st.en + " / 🇰🇷 " + st.ko + ")</span></div>");
     h.push('<div class="kv"><span class="k">💖 보낸 응원</span><span>' + st.cheer + "번</span></div>");
     h.push('<div class="kv"><span class="k">⏱️ 독서 시간</span><span>' + fmtMin(st.time) + "</span></div>");
-    var av = S.avatarOf(me);
-    var hatName = "기본";
-    S.CATALOG.hats.forEach(function (hh) { if (hh.id === av.hat) hatName = hh.name; });
-    h.push('<div class="row" style="margin-top:4px;gap:10px">' + charSvg(av, 40) + '<div class="grow"><div class="tiny muted">내 캐릭터</div><div class="small" style="font-weight:800">' + esc(hatName) + '</div></div><button class="btn xs ghost" data-act="avatar:open">🎨 꾸미기</button></div>');
+    h.push('<div class="kv"><span class="k">✈️ 여권 도장</span><span>' + S.travelInfo().stamps + " / 8</span></div>");
+    h.push('<div class="kv"><span class="k">🎣 낚시 도감</span><span>' + Object.keys(S.fishInfo().caught).length + " / " + C.FISH.length + "종</span></div>");
+    h.push('<button class="btn block" style="margin-top:10px" data-act="avatar:open">🎨 캐릭터 꾸미기</button>');
     h.push("</section>");
-
     h.push('<section class="card"><div class="card-head"><h2>🔑 PIN 바꾸기</h2></div>');
     h.push('<div class="row" style="gap:8px;align-items:flex-end">');
     h.push('<div class="field grow" style="margin:0"><label for="pinOld">지금 PIN</label><input class="input" id="pinOld" inputmode="numeric" maxlength="4" type="password" placeholder="••••"></div>');
     h.push('<div class="field grow" style="margin:0"><label for="pinNew">새 PIN</label><input class="input" id="pinNew" inputmode="numeric" maxlength="4" type="password" placeholder="••••"></div>');
     h.push('<button class="btn sm" data-act="pin:change">변경</button>');
     h.push("</div></section>");
-
     h.push('<section class="card"><div class="card-head"><h2>📖 도움말</h2></div>');
     h.push('<button class="btn ghost block" data-act="guide:open">숲마을 가이드 열기</button>');
     h.push('<button class="btn ghost block" style="margin-top:8px" data-act="settings:logout">로그아웃</button>');
-    h.push("</section>");
-    h.push("</div>");
+    h.push("</section></div>");
 
     h.push('<div class="col" style="display:grid;gap:16px">');
-    // 공지 작성
     if (isStaff) {
       h.push('<section class="card"><div class="card-head"><h2>📣 공지 쓰기</h2><span class="sub">' + roleLabel(me.role) + "</span></div>");
       h.push('<div class="field"><label for="noticeTitle">제목</label><input class="input" id="noticeTitle" maxlength="60" placeholder="예) 이번 주 함께 읽을 책"></div>');
       h.push('<div class="field"><label for="noticeBody">내용</label><textarea class="textarea" id="noticeBody" maxlength="800" placeholder="마을 친구들에게 전할 말"></textarea></div>');
       h.push('<button class="btn block" data-act="notice:write">공지 올리기</button></section>');
     }
-
     if (isAdmin) {
       h.push('<section class="card"><div class="card-head"><h2>⚙️ 마을 운영</h2><span class="sub">총 관리자</span></div>');
       h.push('<div class="row" style="gap:8px;align-items:flex-end;margin-bottom:10px">');
@@ -1185,18 +1345,11 @@
       if (dbl) h.push('<p class="tiny muted" style="margin-top:8px">2배 이벤트 진행 중 · ' + remain(dbl.to - Date.now()) + "</p>");
       h.push("</section>");
     }
-
-    // 멤버 관리
-    h.push('<section class="card"><div class="card-head"><h2>👥 마을 친구 ' + members.length + "명</h2>" +
-      (isAdmin ? '<span class="sub">부관리자는 1명</span>' : "") + "</div>");
-    h.push('<div>');
+    h.push('<section class="card"><div class="card-head"><h2>👥 마을 친구 ' + members.length + "명</h2>" + (isAdmin ? '<span class="sub">부관리자는 1명</span>' : "") + "</div>");
     members.forEach(function (m) {
       h.push('<div class="member-row">' + ava(m) +
-        '<div class="grow" style="min-width:0"><div style="font-weight:800;font-size:13px">' + esc(m.name) +
-        (m.id === me.id ? ' <span class="tiny muted">(나)</span>' : "") + "</div>" +
-        '<div class="tiny muted">' + roleLabel(m.role) + " · " + S.stats(m.id).books + "권" +
-        (m.role === "parent" && m.kids && m.kids.length ? " · 자녀 " + m.kids.map(function (k) { var kk = S.memberById(k); return kk ? kk.name : ""; }).filter(Boolean).join(", ") : "") +
-        "</div></div>");
+        '<div class="grow" style="min-width:0"><div style="font-weight:800;font-size:13px">' + esc(m.name) + (m.id === me.id ? ' <span class="tiny muted">(나)</span>' : "") + "</div>" +
+        '<div class="tiny muted">' + roleLabel(m.role) + " · " + S.stats(m.id).books + "권 · " + speciesName(S.avatarOf(m).species) + "</div></div>");
       if (isAdmin && m.id !== me.id) {
         if (m.role === "sub") h.push('<button class="btn xs ghost" data-act="admin:role" data-id="' + m.id + '" data-role="parent">해제</button>');
         else h.push('<button class="btn xs ghost" data-act="admin:role" data-id="' + m.id + '" data-role="sub">부관리자</button>');
@@ -1205,8 +1358,7 @@
       }
       h.push("</div>");
     });
-    h.push("</div></section>");
-
+    h.push("</section>");
     if (isAdmin) {
       h.push('<section class="card" style="border-color:#F3CFCB;background:#FFFBF9"><div class="card-head"><h2 class="danger">⚠️ 마을 초기화</h2></div>');
       h.push('<p class="small muted" style="margin-bottom:10px">모든 독서록·마을·멤버가 지워지고 <b>총 관리자 계정과 환영 공지만</b> 남아요. 되돌릴 수 없어요.</p>');
@@ -1228,10 +1380,8 @@
     if (!ui.modal) { modalRoot.innerHTML = ""; return; }
     var t = ui.modal.type, d = ui.modal.data || {};
     var body = "", title = "";
-    if (t === "guide") {
-      title = "📖 숲마을 가이드";
-      body = guideBody();
-    } else if (t === "notice") {
+    if (t === "guide") { title = "📖 숲마을 가이드"; body = guideBody(); }
+    else if (t === "notice") {
       var n = S.state.notices[d.id];
       if (!n) { closeModal(); return; }
       title = "📣 마을 소식";
@@ -1249,6 +1399,10 @@
     } else if (t === "avatar") {
       title = "🎨 내 캐릭터 꾸미기";
       body = avatarBody();
+    } else if (t === "comic") {
+      var c = C.country(d.id);
+      title = "✈️ " + (c ? c.name + " 세계사 만화" : "세계사 만화");
+      body = comicBody(d.id);
     } else if (t === "studyDone") {
       title = "☕ 독서 완료!";
       body = studyDoneBody(d);
@@ -1258,7 +1412,7 @@
         '<div class="row" style="gap:8px"><button class="btn ghost grow" data-act="modal:close">취소</button>' +
         '<button class="btn maple grow" data-act="confirm:yes">' + esc(d.ok || "확인") + "</button></div>";
     }
-    var h = '<div class="modal-mask" data-act="modal:mask"><div class="modal" role="dialog" aria-modal="true">' +
+    var h = '<div class="modal-mask" data-act="modal:mask"><div class="modal' + (t === "comic" ? " modal-wide" : "") + '" role="dialog" aria-modal="true">' +
       '<div class="modal-head"><h3>' + title + '</h3><button class="x" data-act="modal:close" aria-label="닫기">✕</button></div>' +
       '<div class="modal-body">' + body + "</div></div></div>";
     modalRoot.innerHTML = h;
@@ -1267,11 +1421,11 @@
   function seedPicker(plotIdx) {
     var pts = S.points(S.me().id);
     var h = ['<p class="small muted">심으면 바로 자라기 시작해요. 독서록을 쓰면 2시간씩 빨라져요.</p><div class="catalog">'];
-    S.CATALOG.seeds.forEach(function (sd) {
+    C.SEEDS.forEach(function (sd) {
       var can = pts >= sd.price;
-      h.push('<div class="cat" aria-disabled="' + (!can) + '"><div class="top"><span class="ic">' + sd.icon + "</span>" +
+      h.push('<div class="cat" aria-disabled="' + (!can) + '"><div class="top"><span class="ic">' + K.icon(sd, 40) + "</span>" +
         '<div><div class="nm">' + esc(sd.name) + '</div><div class="pr">' + sd.price + "P · " + sd.hours + "시간</div></div></div>" +
-        '<div class="ds">수확 +' + sd.reward + "P</div>" +
+        '<div class="ds">수확 +' + Math.round(sd.reward * S.harvestMul()) + "P</div>" +
         '<button class="btn xs ' + (can ? "mint" : "ghost") + '" data-act="seed:plant" data-seed="' + sd.id + '" data-plot="' + plotIdx + '"' + (can ? "" : " disabled") + ">여기에 심기</button></div>");
     });
     h.push("</div>");
@@ -1281,57 +1435,79 @@
   function avatarBody() {
     var me = S.me();
     var av = ui.avatarDraft || S.avatarOf(me);
+    var g = S.gardenOf(me.id);
+    var owned = function (slot) {
+      return C.ITEMS.filter(function (i) { return i.kind === "wear" && i.slot === slot && g.own && g.own[i.id]; });
+    };
     var h = [];
-    h.push('<div class="avatar-preview">' + charSvg(av, 96) + '<div class="tiny muted">내 숲 · 마을 산책 · 스터디카페에 이 모습으로 나와요!</div></div>');
-    h.push('<div class="sec-title">모자 테마</div><div class="hat-grid">');
-    S.CATALOG.hats.forEach(function (hh) {
-      h.push('<button class="role-card hat-card" aria-pressed="' + (av.hat === hh.id) + '" data-act="avatar:hat" data-id="' + hh.id + '"><strong>' + hh.icon + ' ' + esc(hh.name) + '</strong><span>' + esc(hh.note) + '</span></button>');
+    h.push('<div class="avatar-preview">' + K.animal(av, 118) +
+      '<div class="av-info"><b>' + speciesName(av.species) + "</b><span>" + esc(hatName(av.hat)) + "</span><span>" +
+      esc((C.item(av.costume) || {}).name || "맨몸") + "</span><span>" + esc((C.item(av.accessory) || {}).name || "액세서리 없음") + "</span></div></div>");
+    h.push('<p class="tiny muted" style="text-align:center;margin-bottom:10px">이 모습으로 3D 숲·마을·호수에 나와요!</p>');
+    h.push('<div class="sec-title">동물 친구 (8종)</div><div class="species-grid">');
+    C.SPECIES.forEach(function (sp) {
+      h.push('<button class="sp-card" aria-pressed="' + (av.species === sp.id) + '" data-act="avatar:species" data-id="' + sp.id + '">' +
+        K.animal({ species: sp.id, color: av.color }, 52) + "<b>" + sp.name + "</b><span>" + esc(sp.note) + "</span></button>");
     });
-    h.push('</div><div class="sec-title">옷 색깔</div><div class="color-grid">');
-    S.CATALOG.colors.forEach(function (c) {
+    h.push("</div>");
+    h.push('<div class="sec-title">옷 색깔</div><div class="color-grid">');
+    C.COLORS.forEach(function (c) {
       h.push('<button class="color-dot" style="background:' + c + '" aria-pressed="' + (av.color === c) + '" data-act="avatar:color" data-id="' + c + '" aria-label="색 ' + c + '"></button>');
     });
-    h.push('</div><button class="btn block" data-act="avatar:save">이 모습으로 저장하기</button>');
+    h.push("</div>");
+    [["costume", "특별 의상", "👗"], ["hat", "모자", "👒"], ["accessory", "액세서리", "🧣"]].forEach(function (sec) {
+      var slot = sec[0];
+      var items = owned(slot);
+      h.push('<div class="sec-title">' + sec[2] + " " + sec[1] + "</div>");
+      if (!items.length) {
+        h.push('<p class="tiny muted" style="margin-bottom:8px">아직 산 ' + sec[1] + '이 없어요. <button class="btn xs ghost" data-act="market:go" data-slot="' + slot + '">마켓에서 사기</button></p>');
+        return;
+      }
+      h.push('<div class="wear-grid">');
+      h.push('<button class="wear-card" aria-pressed="' + (!av[slot]) + '" data-act="avatar:wear" data-slot="' + slot + '" data-id=""><span class="wr-ic">🚫</span><b>안 입기</b></button>');
+      items.forEach(function (it) {
+        h.push('<button class="wear-card" aria-pressed="' + (av[slot] === it.id) + '" data-act="avatar:wear" data-slot="' + slot + '" data-id="' + it.id + '">' +
+          K.icon(it, 44) + "<b>" + esc(it.name) + "</b></button>");
+      });
+      h.push("</div>");
+    });
+    h.push('<button class="btn block" style="margin-top:14px" data-act="avatar:save">이 모습으로 저장하기</button>');
     return h.join("");
   }
 
   function studyDoneBody(d) {
     var h = [];
     h.push('<div class="study-done">');
-    h.push('<div class="done-time">⏱️ ' + fmtMin(d.minutes || 0) + '</div>');
+    h.push('<div class="done-time">⏱️ ' + fmtMin(d.minutes || 0) + "</div>");
     if ((d.minutes || 0) < 1) {
       h.push('<p class="small muted" style="text-align:center">1분이 안 돼서 기록이 없어요.<br>다음엔 조금 더 읽어 봐요!</p>');
     } else {
       h.push('<p class="small" style="text-align:center;font-weight:700">독서 시간이 누적 기록에 저장됐어요!</p>');
       if (d.points > 0) {
-        h.push('<div class="done-pts">+' + d.points + 'P' + (d.doubled ? ' · 🍁 2배 이벤트 적용!' : '') + '</div>');
-        if (d.capped) h.push('<p class="tiny muted" style="text-align:center">오늘 보상 상한(기본 300P)에 닿아 +' + d.allowedBase + 'P만 받았어요.</p>');
+        h.push('<div class="done-pts">+' + d.points + "P" + (d.doubled ? " · 🍁 2배 이벤트 적용!" : "") + "</div>");
+        if (d.capped) h.push('<p class="tiny muted" style="text-align:center">오늘 보상 상한(기본 300P)에 닿아 +' + d.allowedBase + "P만 받았어요.</p>");
       } else if (d.rawBase > 0 && d.allowedBase === 0) {
         h.push('<p class="tiny muted" style="text-align:center">오늘 보상 상한(300P)을 모두 받았어요. 내일 또 받아요!</p>');
       } else {
-        h.push('<p class="tiny muted" style="text-align:center">10분 이상 읽으면 포인트를 받아요 (지금까지 ' + (d.minutes || 0) + '분). 읽은 시간은 차곡차곡 쌓였어요.</p>');
+        h.push('<p class="tiny muted" style="text-align:center">15분 이상 읽으면 50P를 받아요 (지금까지 ' + (d.minutes || 0) + "분). 읽은 시간은 차곡차곡 쌓였어요.</p>");
       }
-      h.push('<div class="kv"><span class="k">🎁 오늘 보상 한도 사용</span><span>' + d.usedAfter + 'P / 300P</span></div>');
+      h.push('<div class="kv"><span class="k">🎁 오늘 보상 한도 사용</span><span>' + d.usedAfter + "P / 300P</span></div>");
     }
-    if (d.book) h.push('<div class="kv"><span class="k">📖 읽은 책</span><span>' + esc(d.book) + '</span></div>');
-    h.push('</div>');
+    if (d.book) h.push('<div class="kv"><span class="k">📖 읽은 책</span><span>' + esc(d.book) + "</span></div>");
+    h.push("</div>");
     h.push('<div class="row" style="gap:8px">');
     h.push('<button class="btn ghost grow" data-act="modal:close">닫기</button>');
     h.push('<button class="btn grow" data-act="study:to-log">📖 방금 읽은 책 독서록으로 남기기</button>');
-    h.push('</div>');
+    h.push("</div>");
     return h.join("");
   }
 
   function visitBody(m) {
     var g = S.gardenOf(m.id);
-    var now = Date.now();
-    var plots = [];
-    for (var i = 0; i < S.CATALOG.plotCount; i++) plots.push(S.plotView(g, i, now));
     var st = S.stats(m.id);
     var gb = S.guestbookOf(m.id);
     var h = [];
-    h.push('<div class="scene-wrap">' + A.garden({ house: g.house || 1, items: S.gardenItems(g), pet: g.pet, plots: plots, name: m.name }) +
-      '<div class="scene-badge">🏡 ' + esc((S.CATALOG.house[(g.house || 1) - 1] || {}).name || "") + " Lv." + (g.house || 1) + "</div></div>");
+    h.push('<div class="home-yard">' + A.garden({ house: g.house || 1, items: S.gardenItems(g), pet: g.pet, plots: plotsOf(g), name: m.name }) + "</div>");
     h.push('<div class="stat-row">');
     h.push('<div class="stat"><div class="k">📚 읽은 책</div><div class="v">' + st.books + "<small>권</small></div></div>");
     h.push('<div class="stat"><div class="k">🇨🇦 영어</div><div class="v">' + st.en + "<small>권</small></div></div>");
@@ -1339,11 +1515,9 @@
     h.push("</div>");
     h.push('<div class="guide-sec"><h4>✍️ 방명록</h4>');
     if (!gb.length) h.push('<p class="tiny muted">아직 방명록이 없어요. 첫 응원을 남겨 보세요!</p>');
-    else {
-      gb.slice(0, 6).forEach(function (e) {
-        h.push('<div class="kv"><span class="k">' + esc(e.fromName) + "</span><span style='text-align:right;max-width:62%'>" + esc(e.text) + "</span></div>");
-      });
-    }
+    else gb.slice(0, 6).forEach(function (e) {
+      h.push('<div class="kv"><span class="k">' + esc(e.fromName) + "</span><span style='text-align:right;max-width:62%'>" + esc(e.text) + "</span></div>");
+    });
     h.push("</div>");
     if (m.id !== S.me().id) {
       h.push('<div class="cmt-form"><input class="input" id="guestInput" maxlength="120" placeholder="응원 한마디 남기기" data-enter="guest:submit" data-id="' + m.id + '">' +
@@ -1360,76 +1534,72 @@
     });
     h.push("</div>");
     if (ui.guideTab === "kid") {
-      h.push('<div class="guide-sec"><h4>🌳 숲마을은 어떤 곳?</h4><p>영어책과 한국책을 함께 읽고, 우리 마을을 키우는 곳이에요. 책을 한 권 읽을 때마다 마을 도서관이 자라고 내 밭에도 물이 와요.</p></div>');
+      h.push('<div class="guide-sec"><h4>🌳 숲마을은 어떤 곳?</h4><p>영어책과 한국책을 함께 읽고, 3D 숲마을을 키우는 곳이에요. 책을 한 권 읽을 때마다 내 밭이 자라고 포인트가 쌓여요.</p></div>');
       h.push('<div class="guide-sec"><h4>✍️ 독서록 쓰기</h4><ul>' +
         "<li>아래 <span class='kbd'>독서록</span> 탭에서 🇰🇷 한국책 / 🇨🇦 영어책을 고르고 제목을 적어요.</li>" +
         "<li>한국책 +150P, 영어책 +200P! 이벤트 때는 2배예요.</li>" +
-        "<li>한 줄 생각과 🎲 오늘의 미션은 하고 싶을 때만!</li></ul></div>");
-
-      h.push('<div class="guide-sec"><h4>🚶 내 숲에서 캐릭터 걷기</h4><ul>' +
-        "<li><span class='kbd'>내 숲</span> 탭에서 내 캐릭터가 마당을 걸어 다녀요.</li>" +
-        "<li><b>PC</b>: 방향키 ← ↑ ↓ → 또는 <span class='kbd'>W</span><span class='kbd'>A</span><span class='kbd'>S</span><span class='kbd'>D</span> / <b>모바일</b>: 왼쪽 아래 <b>조이스틱</b>을 밀거나 <b>마당을 탭</b>하면 그곳으로 걸어가요.</li>" +
-        "<li>입양한 펫은 내 캐릭터를 졸졸 따라다녀요 🐾</li>" +
-        "<li><b>🎨 캐릭터 꾸미기</b>에서 🇨🇦 캐나다 메이플 비니 / 🇰🇷 한국 태극 갓 같은 모자와 옷 색깔을 바꿀 수 있어요.</li></ul></div>");
-
+        "<li>마당에 독서용품을 사 두면 기록할 때 보너스 P가 붙어요.</li></ul></div>");
+      h.push('<div class="guide-sec"><h4>🚶 3D 내 숲에서 걷기</h4><ul>' +
+        "<li><span class='kbd'>내 숲</span> 탭에서 동물 캐릭터가 3D 마당을 걸어 다녀요.</li>" +
+        "<li><b>PC</b>: 방향키·WASD / <b>모바일</b>: 왼쪽 아래 <b>조이스틱</b> 또는 <b>바닥 탭</b>.</li>" +
+        "<li>마우스 드래그로 숲을 빙글빙글 돌리고, 휠·두 손가락으로 줌!</li>" +
+        "<li>입양한 펫은 내 캐릭터를 졸졸 따라다녀요 🐾</li></ul></div>");
       h.push('<div class="guide-sec"><h4>🛠️ 소품 위치 옮기기</h4><ul>' +
-        "<li><span class='kbd'>🛠️ 소품 배치하기</span>를 누르면 마당의 소품에 점선 틀이 생겨요.</li>" +
-        "<li><b>끌기</b>: 소품을 손가락(마우스)으로 잡고 원하는 자리로 끌어다 놓아요.</li>" +
-        "<li><b>탭</b>: 아래 목록에서 소품을 고른 뒤, 마당에서 놓고 싶은 곳을 탭해요.</li>" +
-        "<li>위치는 자동 저장돼서 친구가 놀러 왔을 때도 똑같이 보여요! (마당에는 최대 8개)</li></ul></div>");
-
-      h.push('<div class="guide-sec"><h4>🏘️ 마을 산책 · 친구 집 놀러가기</h4><ul>' +
-        "<li><span class='kbd'>산책</span> 탭에서 우리 마을 친구들의 집이 모인 마을 광장을 걸어 다녀요.</li>" +
-        "<li>친구네 집 앞에 가면 <b>🚪 OO네 집 들어가기</b> 버튼이 떠요. 집을 직접 눌러도 들어가요.</li>" +
-        "<li>친구 숲에서는 친구가 배치한 소품·작물·펫을 구경하고 <b>한줄 대화·방명록</b>을 남길 수 있어요. 친구가 남긴 말도 실시간으로 보여요!</li></ul></div>");
-
-      h.push('<div class="guide-sec"><h4>☕ OSS 스터디카페에서 독서하기</h4><ul>' +
-        "<li>마을 한가운데 <b>☕ OSS 스터디카페</b>에 들어가 빈 자리(창가석·단풍 테이블·메이플 소파·태극 책상 등 8석)를 누르면 내 캐릭터가 앉고 <b>그 순간부터 독서 타이머</b>가 시작돼요! (초·분·시로 계속 올라가요)</li>" +
-        "<li>읽는 책 제목은 선택! 적어 두면 다른 친구도 내가 무슨 책을 읽는지 볼 수 있어요.</li>" +
-        "<li><b>☕ 일어서기</b>를 누르면 읽은 시간이 <b>누적 독서 시간</b>에 저장되고 보상 포인트를 받아요:</li></ul>" +
-        '<div class="tier-list" style="margin-top:8px">' +
-        '<div class="tier-row"><span>⏱️ 10분 이상</span><b>+50P</b></div>' +
-        '<div class="tier-row"><span>⏱️ 20분 이상</span><b>+100P</b></div>' +
-        '<div class="tier-row"><span>⏱️ 30분 이상</span><b>+150P</b></div>' +
-        '<div class="tier-row"><span>⏱️ 60분 이상</span><b>+250P</b></div>' +
-        '</div>' +
-        '<ul style="margin-top:8px"><li>하루에 받을 수 있는 보상은 기본 <b>300P</b>까지! 🍁 2배 이벤트 중에는 보상이 2배(최대 600P)예요.</li>' +
-        "<li>함께 읽는 친구에게 ☕ 🔥 👏 <b>응원 스탬프</b>나 한줄 대화를 보내요.</li>" +
-        "<li>일어서면 <b>📖 방금 읽은 책 바로 독서록으로 남기기</b> 버튼이 떠요.</li>" +
-        "<li>다른 자리를 누르면 옮겨 앉을 수 있고 타이머는 이어져요. 한 명당 한 자리!</li></ul></div>");
-
-      h.push('<div class="guide-sec"><h4>👋 친구 응원하기</h4><p>친구 독서록에 👏 🍁 ❤️ 를 누르고 한마디 남겨요. <b>순위</b> 탭에서는 📚 전체·🇨🇦 영어·🇰🇷 한국·💖 응원·⏱️ 독서시간 왕을 볼 수 있어요.</p></div>');
+        "<li><span class='kbd'>🛠️</span> 버튼을 누르면 배치 모드가 돼요.</li>" +
+        "<li>3D 소품을 <b>끌어서</b> 원하는 자리로 옮겨요. 위치는 자동 저장!</li>" +
+        "<li>아래 목록에서 소품을 고른 뒤 <b>바닥을 탭</b>해도 놓여요. (최대 14개)</li></ul></div>");
+      h.push('<div class="guide-sec"><h4>🎨 동물 캐릭터 꾸미기</h4><ul>' +
+        "<li>토끼·곰·여우·다람쥐·부엉이·강아지·고양이·비버 <b>8종</b> 중에서 골라요.</li>" +
+        "<li>마켓에서 산 <b>의상·모자·액세서리</b>를 입으면 3D 캐릭터에 그대로 나타나요.</li>" +
+        "<li>🎵 동작을 사면 내 숲에서 버튼을 눌러 점프·춤·하트 뿅을 해요.</li></ul></div>");
+      h.push('<div class="guide-sec"><h4>🏘️ 3D 모두의 마을 산책</h4><ul>' +
+        "<li><span class='kbd'>산책</span> 탭에서 친구 집들이 모인 3D 마을을 걸어 다녀요.</li>" +
+        "<li>친구 집을 누르면 그 친구 숲으로 들어가 방명록을 남길 수 있어요.</li>" +
+        "<li>가운데 <b>☕ 스터디카페</b>, 아래쪽 <b>🎣 힐링캠프 호수</b>를 누르면 바로 들어가요!</li></ul></div>");
+      h.push('<div class="guide-sec"><h4>🛒 마켓 &amp; 환불</h4><ul>' +
+        "<li>10가지 카테고리: 씨앗·집과 땅·농부 도구·독서용품·특별 의상·동작·장식·캠핑·모자·액세서리.</li>" +
+        "<li>산 아이템은 <b>80% 환불</b>할 수 있어요(수수료 20%).</li></ul></div>');
+      h.push('<div class="guide-sec"><h4>🎣 힐링캠프 호수 낚시</h4><ul>' +
+        "<li><b>찌 던지기</b> → 물결을 기다리고 → <b>❗ 입질</b>이 뜨면 1.5초 안에 당겨요!</li>" +
+        "<li>물고기는 10종. 도감을 채우고 <b>어시장에 팔기</b>로 포인트를 받아요.</li>" +
+        "<li>하루 10번까지, 판매는 800P까지! 낚싯대를 사면 희귀어가 잘 걸려요.</li></ul></div>");
+      h.push('<div class="guide-sec"><h4>✈️ 세계사 여행 만화</h4><ul>' +
+        "<li>모두가 모은 P가 마일스톤을 넘으면 나라가 열려요.</li>" +
+        "<li>4~6컷 만화를 읽고 OX·객관식 퀴즈를 맞히면 <b>여권 도장 + 30P</b>!</li></ul></div>");
+      h.push('<div class="guide-sec"><h4>☕ 스터디카페 (15분 50P)</h4><ul>' +
+        "<li>빈 자리에 앉으면 바로 타이머가 시작돼요.</li>" +
+        "<li><b>15분 50P · 30분 100P · 45분 150P · 60분 200P</b> (하루 300P까지, 2배 이벤트 시 2배)</li></ul></div>');
+      h.push('<div class="guide-sec"><h4>👋 친구 응원하기</h4><p>친구 독서록에 👏 🍁 ❤️ 를 누르고 한마디 남겨요. <b>순위</b> 탭에서는 전체·영어·한국·응원·독서시간 왕을 볼 수 있어요.</p></div>');
     } else if (ui.guideTab === "parent") {
       h.push('<div class="guide-sec"><h4>🚪 가입은 1분</h4><ul>' +
         "<li>처음 가입 탭 → <b>학부모</b> 선택 → 이름과 4자리 PIN → 모임 코드 입력.</li>" +
         "<li>아이가 먼저 가입해 있으면 목록에서 <b>내 자녀</b>를 골라 연결해요.</li>" +
-        "<li>학부모도 본인 독서록과 마을 꾸미기에 참여할 수 있어요.</li></ul></div>");
+        "<li>가입할 때 처음 만날 동물 친구를 고를 수 있어요(나중에 변경 가능).</li></ul></div>");
       h.push('<div class="guide-sec"><h4>📚 아이 기록 보기</h4><p>독서록 탭에서 아이가 올린 기록을 모두 볼 수 있고, 👏 🍁 ❤️ 와 응원 댓글을 남길 수 있어요. 순위 탭에서 영어책·한국책·독서시간 순위도 확인해요.</p></div>');
-      h.push('<div class="guide-sec"><h4>🍁 포인트와 이벤트</h4><p>한국책 150P, 영어책 200P. 관리자가 2배 이벤트를 켜면 그동안은 2배로 쌓여요. 포인트는 씨앗·집·꾸미기·펫에 써요.</p></div>');
-      h.push('<div class="guide-sec"><h4>🏘️ 마을 산책과 친구 집</h4><p>아이가 <b>산책</b> 탭에서 마을을 걸어 다니며 친구 집에 놀러 가고 방명록(한줄 대화)을 남길 수 있어요. 아이가 남긴 말은 모두에게 실시간으로 보이니 함께 살펴봐 주세요.</p></div>');
+      h.push('<div class="guide-sec"><h4>🍁 포인트와 이벤트</h4><p>한국책 150P, 영어책 200P. 독서용품 보너스는 최대 +25P. 관리자가 2배 이벤트를 켜면 2배로 쌓여요. 포인트는 씨앗·집·의상·소품·낚싯대에 써요.</p></div>');
+      h.push('<div class="guide-sec"><h4>🎮 3D 숲과 화면 사용</h4><p>3D 화면은 드래그로 회전, 휠/두 손가락으로 줌, 조이스틱·키보드로 이동해요. 태블릿·PC에서 가장 쾌적하고, 오래된 기기에서는 자동으로 가볍게 그려요.</p></div>');
       h.push('<div class="guide-sec"><h4>☕ 스터디카페와 독서 시간</h4><ul>' +
-        "<li>스터디카페 빈 자리에 앉으면 즉시 독서 타이머가 시작되고, 일어서면 누적 독서 시간이 기록돼요.</li>" +
-        "<li>보상: 10분 +50P · 20분 +100P · 30분 +150P · 60분 +250P (하루 최대 300P, 2배 이벤트 시 2배).</li>" +
-        "<li>10분이 안 되면 포인트는 없지만 읽은 시간은 누적돼요. 아이가 스스로 집중 시간을 늘려 가도록 응원해 주세요!</li>" +
-        "<li>5분 넘게 앱을 보고 있지 않으면 그 자리는 다른 친구에게 양보될 수 있어요.</li></ul></div>");
-      h.push('<div class="guide-sec"><h4>🛠️ 소품 배치와 캐릭터 꾸미기</h4><p>아이가 내 숲에서 캐릭터를 걸어 다니게 하고, 소품을 원하는 자리로 끌어 옮기고, 🇨🇦/🇰🇷 테마 모자와 색으로 캐릭터를 꾸밀 수 있어요. 위치는 자동 저장됩니다.</p></div>');
-      h.push('<div class="guide-sec"><h4>🛠️ 부관리자</h4><p>총 관리자가 부관리자로 지정하면 공지 작성과 이벤트 발동을 할 수 있어요. (부관리자는 1명)</p></div>');
+        "<li>빈 자리에 앉으면 즉시 타이머가 시작되고, 일어서면 누적 독서 시간이 기록돼요.</li>" +
+        "<li>보상: <b>15분 +50P · 30분 +100P · 45분 +150P · 60분 +200P</b> (하루 최대 300P, 2배 이벤트 시 2배).</li>" +
+        "<li>15분이 안 되면 포인트는 없지만 읽은 시간은 누적돼요.</li></ul></div>");
+      h.push('<div class="guide-sec"><h4>🎣 낚시와 독서의 균형</h4><p>낚시는 하루 10회·판매 800P로 제한해 두어 독서가 먼저가 되도록 했어요. 아이가 낚시만 하려 한다면 하루 한도를 함께 확인해 주세요.</p></div>');
+      h.push('<div class="guide-sec"><h4>✈️ 세계사 만화</h4><p>8개국 만화는 초등 사회·세계사와 연결돼 있어요. 함께 읽고 퀴즈를 풀면 여권 도장이 쌓여요.</p></div>');
     } else {
       h.push('<div class="guide-sec"><h4>👑 총 관리자 계정</h4><p>처음 상태에 <b>지윤 / 5905</b> 계정이 들어 있어요. 설정 → PIN 바꾸기에서 꼭 바꿔 주세요.</p></div>');
       h.push('<div class="guide-sec"><h4>⚙️ 마을 운영</h4><ul>' +
         "<li>모임 코드와 이번 달 목표(권)를 바꿀 수 있어요.</li>" +
         "<li>🍁 독서포인트 2배(24시간), ⏩ 작물 6시간 빨리감기를 발동할 수 있어요.</li>" +
-        "<li>2배 이벤트를 켜면 독서록 포인트뿐 아니라 <b>스터디카페 보상</b>도 2배(최대 600P)로 지급돼요.</li>" +
         "<li>멤버 목록에서 <b>부관리자 지정</b>(1명), PIN 초기화, 내보내기가 가능해요.</li></ul></div>");
-      h.push('<div class="guide-sec"><h4>📣 공지</h4><p>설정 탭에서 제목과 내용을 적어 공지를 올리면 홈 화면 맨 위에 보여요.</p></div>');
-      h.push('<div class="guide-sec"><h4>☕ 스터디카페 운영</h4><ul>' +
-        "<li>좌석 8석(창가석 A/B, 단풍 테이블 A/B, 메이플 소파, 태극 책상, 책장 옆 자리, 스탠드 자리)이 마을 광장 가운데에 있어요.</li>" +
-        "<li>착석 정보·시작 시각·책 제목은 Firebase <span class=\"kbd\">studyCafe/seats</span>, 응원·대화는 <span class=\"kbd\">studyCafe/chat</span>에 실시간 저장돼요.</li>" +
-        "<li>보상 기준: 10분 50P · 20분 100P · 30분 150P · 60분 250P. 하루 기본 상한 300P(2배 이벤트 중 600P).</li>" +
-        "<li>앱이 열려 있는 동안 60초마다 착석 신호를 보내고, 5분 넘게 신호가 없으면 그 자리는 빈 자리로 회복돼요.</li>" +
-        "<li>포인트 내역은 <span class=\"kbd\">ledger</span>에 <b>kind: study</b>로 남아 순위의 ⏱️ 독서시간 왕에 반영돼요.</li></ul></div>");
-      h.push('<div class="guide-sec"><h4>🛠️ 마당 소품 좌표</h4><p>멤버 마당의 소품 위치는 <span class="kbd">gardens[memberId].placedItems</span>에 <span class="kbd">[{id, x, y}]</span>로 저장돼요. 다른 친구가 놀러 오면 같은 배치를 그대로 봅니다.</p></div>');
-      h.push('<div class="guide-sec"><h4>⚠️ 초기화</h4><p>설정 맨 아래에서 마을을 초기 상태(총 관리자 + 환영 공지)로 되돌릴 수 있어요. 스터디카페 좌석·대화도 함께 지워지며 되돌릴 수 없어요.</p></div>');
+      h.push('<div class="guide-sec"><h4>☕ 스터디카페 운영 (15분 50P)</h4><ul>' +
+        "<li>보상 기준: <b>15분 50P · 30분 100P · 45분 150P · 60분 200P</b>. 하루 기본 상한 300P(2배 이벤트 중 600P).</li>" +
+        "<li>착석 정보는 <span class='kbd'>studyCafe/seats</span>, 응원은 <span class='kbd'>studyCafe/chat</span>에 실시간 저장돼요.</li>" +
+        "<li>포인트 내역은 <span class='kbd'>ledger</span>에 <b>kind: study</b>로 남아요.</li></ul></div>");
+      h.push('<div class="guide-sec"><h4>🧩 v3 데이터 구조</h4><ul>' +
+        "<li>캐릭터: <span class='kbd'>members[id].avatar = {species, hat, costume, accessory, color}</span></li>" +
+        "<li>마당: <span class='kbd'>gardens[id] = {house, theme, own, placedItems[{id,x,y}], plots, pets, fish}</span></li>" +
+        "<li>낚시 기록: <span class='kbd'>gardens[id].fish.caught</span>, 하루 한도 <span class='kbd'>fishDay</span></li>" +
+        "<li>여행 도장: <span class='kbd'>travel.stamps[국가][멤버]</span>, 퀴즈 <span class='kbd'>travel.quiz</span></li></ul></div>");
+      h.push('<div class="guide-sec"><h4>⚠️ 초기화</h4><p>설정 맨 아래에서 마을을 초기 상태로 되돌릴 수 있어요. 되돌릴 수 없어요.</p></div>');
     }
     return h.join("");
   }
@@ -1462,7 +1632,8 @@
       modalRoot.innerHTML = "";
       ui.modal = null;
       document.getElementById("boot").hidden = true;
-      if (window.Scene) window.Scene.unmount();
+      if (window.World3D) window.World3D.unmount();
+      ui.worldEl = null;
       restoreFields(fields);
       return;
     }
@@ -1472,6 +1643,9 @@
     else if (ui.tab === "village") body = villageView(me);
     else if (ui.tab === "feed") body = feedView(me);
     else if (ui.tab === "garden") body = gardenView(me);
+    else if (ui.tab === "market") body = marketView(me);
+    else if (ui.tab === "lake") body = lakeView(me);
+    else if (ui.tab === "travel") body = travelView(me);
     else if (ui.tab === "rank") body = rankView(me);
     else if (ui.tab === "cafe") body = cafeView(me);
     else if (ui.tab === "visit") body = visitView(me);
@@ -1480,11 +1654,9 @@
     root.innerHTML = topbar(me) + navTabs("top") + body + navTabs("bottom");
     document.getElementById("boot").hidden = true;
     window.scrollTo(0, sy);
-
     restoreFields(fields);
-
+    mountWorld(me);
     if (ui.modal) renderModal();
-    mountScene();
   }
 
   function restoreFields(fields) {
@@ -1493,19 +1665,204 @@
       var n = document.getElementById(f.id);
       if (!n) continue;
       if (n.value !== f.v) n.value = f.v;
-      if (f.focused) {
-        try { n.focus(); n.setSelectionRange(f.s, f.e); } catch (err) { }
-      }
+      if (f.focused) { try { n.focus(); n.setSelectionRange(f.s, f.e); } catch (err) { } }
     }
+  }
+
+  /* ---------- 3D 월드 마운트 ---------- */
+  function avatarForView(owner) {
+    var av = S.avatarOf(owner);
+    return { species: av.species, hat: av.hat, costume: av.costume, accessory: av.accessory, color: av.color };
+  }
+
+  function gardenOpts(owner, key, interactive) {
+    var g = S.gardenOf(owner.id);
+    var plots = [];
+    for (var i = 0; i < S.plotCountOf(g); i++) {
+      var v = S.plotView(g, i);
+      plots.push(v.empty ? { empty: true } : { empty: false, seedId: v.seed.id, stage: v.stage, ready: v.ready });
+    }
+    return {
+      kind: "garden", key: key, theme: g.theme || "meadow", house: g.house || 1,
+      plots: plots, items: S.gardenItems(g), pet: g.pet || "",
+      avatar: avatarForView(owner),
+      placeMode: !!ui.placeMode && interactive, selected: ui.placeSelected,
+      flag: (S.avatarOf(owner).hat === "hat_ca") ? "ca" : "kr",
+      onWalk: function (x, z) { },
+      onFloor: function (x, y) {
+        if (!ui.placeSelected) { toast("먼저 아래에서 옮길 소품을 고르세요", ""); return; }
+        var r = S.placeOwnedItem(ui.placeSelected, x, y);
+        if (!r.ok) { toast(r.msg || "옮길 수 없어요", "bad"); return; }
+        var it = C.item(ui.placeSelected) || {};
+        toast("📍 " + (it.name || "소품") + " 위치를 저장했어요", "good");
+      },
+      onItemMove: function (id, x, y) {
+        var r = S.placeOwnedItem(id, x, y);
+        if (r.ok) {
+          var it = C.item(id) || {};
+          toast("📍 " + (it.name || "소품") + " 위치를 저장했어요", "good");
+        } else toast(r.msg || "옮길 수 없어요", "bad");
+      },
+      onSelectItem: function (id) {
+        if (!ui.placeMode) return;
+        ui.placeSelected = (ui.placeSelected === id) ? "" : id;
+        if (window.World3D && window.World3D.setPlaceMode) window.World3D.setPlaceMode(ui.placeMode, ui.placeSelected);
+        render();
+      }
+    };
+  }
+
+  function villageOpts(me) {
+    var members = S.liveMembers().slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+    if (members.length && members[0].id !== me.id) {
+      var idx = members.map(function (m) { return m.id; }).indexOf(me.id);
+      if (idx > 0) { var m0 = members.splice(idx, 1)[0]; members.unshift(m0); }
+    }
+    return {
+      kind: "village", key: "village", theme: "meadow",
+      members: members.map(function (m) {
+        var g = S.gardenOf(m.id);
+        return {
+          id: m.id, name: m.name, house: g.house || 1, color: S.avatarOf(m).color,
+          species: S.avatarOf(m).species, isMe: m.id === me.id,
+          flag: S.avatarOf(m).hat === "hat_ca" ? "ca" : "kr"
+        };
+      }),
+      avatar: avatarForView(me), pet: S.gardenOf(me.id).pet || "",
+      onHouse: function (id) { openVisit(id); },
+      onCafe: function () { goTab("cafe"); },
+      onLake: function () { goTab("lake"); },
+      onWalk: function () { }
+    };
+  }
+
+  function lakeOpts(me) {
+    var g = S.gardenOf(me.id);
+    return {
+      kind: "lake", key: "lake", theme: g.theme || "meadow",
+      avatar: avatarForView(me), pet: "", rod: S.bestRod(),
+      onCastTap: function () { if ((!ui.fishing || ui.fishing.phase === "idle" || ui.fishing.phase === "done")) startFishing(); }
+    };
+  }
+
+  function mountWorld(me) {
+    var kind = (ui.tab === "garden") ? "garden" : (ui.tab === "visit") ? "visit" : (ui.tab === "village") ? "village" : (ui.tab === "lake") ? "lake" : "";
+    if (!kind) {
+      if (window.World3D) window.World3D.unmount();
+      ui.worldEl = null; ui.worldKey = "";
+      return;
+    }
+    var placeholder = document.getElementById(kind + "Stage");
+    if (!placeholder) return;
+    var key = kind === "visit" ? (ui.visitId || "") : kind;
+    if (ui.worldEl && ui.worldKey === key) {
+      placeholder.parentNode.replaceChild(ui.worldEl, placeholder);
+    } else {
+      ui.worldEl = document.createElement("div");
+      ui.worldEl.className = "world-stage";
+      ui.worldEl.id = kind + "Stage";
+      ui.worldKey = key;
+      placeholder.parentNode.replaceChild(ui.worldEl, placeholder);
+    }
+    if (!window.World3D || !window.World3D.ready) {
+      ui.worldEl.innerHTML = '<div class="world-loading">3D 숲을 준비하고 있어요…</div>';
+      return;
+    }
+    var opts;
+    if (kind === "garden") opts = gardenOpts(me, "me", true);
+    else if (kind === "visit") {
+      var m = S.memberById(ui.visitId);
+      if (!m) return;
+      opts = gardenOpts(m, "visit:" + m.id, false);
+    } else if (kind === "village") opts = villageOpts(me);
+    else opts = lakeOpts(me);
+    window.World3D.mount(ui.worldEl, opts);
+    bindJoystick(ui.worldEl.parentNode);
+  }
+
+  function bindJoystick(scope) {
+    if (!scope) return;
+    var base = scope.querySelector("[data-joy-base]");
+    var knob = scope.querySelector("[data-joy-knob]");
+    if (!base || !knob || base._bound) return;
+    base._bound = true;
+    var R = 40, active = false, id = null;
+    function set(dx, dy) {
+      var d = Math.hypot(dx, dy);
+      if (d > R) { dx = dx / d * R; dy = dy / d * R; }
+      knob.style.transform = "translate(" + dx + "px," + dy + "px)";
+      if (window.World3D) window.World3D.setStick(dx / R, dy / R);
+    }
+    base.addEventListener("pointerdown", function (e) {
+      active = true; id = e.pointerId;
+      base.setPointerCapture(e.pointerId);
+      var r = base.getBoundingClientRect();
+      set(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
+      e.preventDefault();
+    });
+    base.addEventListener("pointermove", function (e) {
+      if (!active) return;
+      var r = base.getBoundingClientRect();
+      set(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
+    });
+    function end() {
+      active = false; knob.style.transform = "translate(0,0)";
+      if (window.World3D) window.World3D.setStick(0, 0);
+    }
+    base.addEventListener("pointerup", end);
+    base.addEventListener("pointercancel", end);
+    base.addEventListener("pointerleave", function () { if (active) end(); });
+  }
+
+  /* ---------- 낚시 흐름 ---------- */
+  function startFishing() {
+    if (ui.fishing && (ui.fishing.phase === "wait" || ui.fishing.phase === "bite")) return;
+    var r = S.startCast();
+    if (!r.ok) { toast(r.msg || "지금은 낚시할 수 없어요", "bad"); return; }
+    var token = Date.now();
+    ui.fishing = { phase: "wait", token: token };
+    if (window.World3D) window.World3D.prepareCast();
+    render();
+    clearTimeout(ui.fishTimer);
+    ui.fishTimer = setTimeout(function () {
+      if (!ui.fishing || ui.fishing.token !== token || ui.fishing.phase !== "wait") return;
+      ui.fishing.phase = "bite";
+      if (window.World3D) window.World3D.setBite(true);
+      render();
+      ui.fishTimer = setTimeout(function () {
+        if (!ui.fishing || ui.fishing.token !== token || ui.fishing.phase !== "bite") return;
+        landFish(false);
+      }, C.FISHING.promptOpenMs);
+    }, r.waitMs);
+  }
+
+  function landFish(hit) {
+    clearTimeout(ui.fishTimer);
+    var r = S.landFish(hit);
+    if (!r.ok) { toast(r.msg || "낚시에 실패했어요", "bad"); return; }
+    if (window.World3D) { if (r.caught) window.World3D.catchEffect(); else window.World3D.resetBobber(); }
+    ui.fishing = { phase: "done", caught: r.caught || null };
+    render();
+    if (r.caught) toast("🎣 " + r.caught.name + " 획득! (" + C.RARITY_LABEL[r.caught.rarity] + ")", "good");
+    else toast("놓쳤어요! 다음엔 조금 더 빨리!", "");
+  }
+
+  /* ---------- 이동 ---------- */
+  function goTab(tab) {
+    if (tab !== "garden") { ui.placeMode = false; ui.placeSelected = ""; }
+    ui.tab = tab; closeModal(); window.scrollTo(0, 0); render();
+  }
+  function openVisit(id) {
+    if (!S.memberById(id)) return;
+    if (S.me() && S.me().id === id) ui.tab = "garden";
+    else { ui.visitId = id; ui.tab = "visit"; }
+    ui.placeMode = false; ui.placeSelected = "";
+    closeModal(); window.scrollTo(0, 0); render();
   }
 
   /* ---------- 동작 ---------- */
   var ACTIONS = {
-    "tab": function (el) {
-      var t = el.dataset.tab;
-      if (t !== "garden") { ui.placeMode = false; ui.placeSelected = ""; }
-      ui.tab = t; closeModal(); window.scrollTo(0, 0); render();
-    },
+    "tab": function (el) { goTab(el.dataset.tab); },
     "auth:tab": function (el) { ui.authTab = el.dataset.tab; render(); },
     "auth:role": function (el) { ui.signupRole = el.dataset.role; render(); },
     "auth:kid": function (el) {
@@ -1513,6 +1870,7 @@
       if (i >= 0) ui.signupKids.splice(i, 1); else ui.signupKids.push(id);
       render();
     },
+    "auth:species": function (el) { ui.signupSpecies = el.dataset.id; render(); },
     "auth:login": authLogin,
     "auth:signup": authSignup,
     "modal:close": closeModal,
@@ -1520,9 +1878,7 @@
     "guide:open": function () { openModal("guide"); },
     "guide:tab": function (el) { ui.guideTab = el.dataset.tab; renderModal(); },
     "notice:open": function (el) { openModal("notice", { id: el.dataset.id }); },
-    "notice:del": function (el) {
-      S.deleteNotice(el.dataset.id); closeModal(); render(); toast("공지를 지웠어요");
-    },
+    "notice:del": function (el) { S.deleteNotice(el.dataset.id); closeModal(); render(); toast("공지를 지웠어요"); },
     "log:lang": function (el) { ui.draft.lang = el.dataset.lang; render(); },
     "log:finished": function () { ui.draft.finished = !ui.draft.finished; render(); },
     "log:dice": function () {
@@ -1543,25 +1899,16 @@
       var inp = document.getElementById("cmt-" + id);
       var r = S.addComment(id, inp ? inp.value : "");
       if (!r.ok) { toast(r.msg || "한마디를 적어 주세요", "bad"); return; }
-      var freshC = document.getElementById("cmt-" + id);
-      if (freshC) freshC.value = "";
       toast("응원을 남겼어요 💖", "good");
       render();
     },
     "log:del": function (el) {
-      var id = el.dataset.id;
-      ui.pendingConfirm = { title: "독서록 지우기", msg: "이 독서록을 지울까요? 포인트도 함께 사라져요.", ok: "지우기", act: "log:del-yes", id: id };
-      openModal("confirm", ui.pendingConfirm);
+      openModal("confirm", { title: "독서록 지우기", msg: "이 독서록을 지울까요? 포인트도 함께 사라져요.", ok: "지우기", act: "log:del-yes", id: el.dataset.id });
     },
-    "log:del-yes": function () {
-      S.deleteLog(ui.modal.data.id); closeModal(); render(); toast("독서록을 지웠어요");
-    },
+    "log:del-yes": function () { S.deleteLog(ui.modal.data.id); closeModal(); render(); toast("독서록을 지웠어요"); },
     "react": function (el) { S.react(el.dataset.id, el.dataset.type); },
     "feed:more": function () { ui.feedLimit += 20; render(); },
-    "plot:open": function (el) { 
-      var idx = parseInt(el.dataset.plot, 10) || 0;
-      openModal("plant", { plot: idx });
-    },
+    "plot:open": function (el) { openModal("plant", { plot: parseInt(el.dataset.plot, 10) || 0 }); },
     "plot:tap": function (el) {
       var g = S.gardenOf(S.me().id);
       var v = S.plotView(g, parseInt(el.dataset.plot, 10));
@@ -1577,6 +1924,7 @@
     },
     "seed:plant": function (el) {
       var seedId = el.dataset.seed;
+      var g = S.gardenOf(S.me().id);
       var plotIdx = el.dataset.plot !== undefined ? parseInt(el.dataset.plot, 10) : firstEmptyPlot();
       if (plotIdx < 0) { toast("빈 밭이 없어요. 먼저 수확해 주세요", "bad"); return; }
       var r = S.plant(plotIdx, seedId);
@@ -1588,23 +1936,21 @@
       var r = S.upgradeHouse();
       if (!r.ok) { toast(r.msg, "bad"); return; }
       toast("집이 「" + r.name + "」 단계가 됐어요! 🏡", "good");
+      render();
     },
-    "item:buy": function (el) {
-      var r = S.buyItem(el.dataset.id);
-      if (!r.ok) { toast(r.msg, "bad"); return; }
-      toast(r.placed ? "샀어요! 마당에 놓였어요 🎀" : "샀어요! 마당이 가득 차 보관 중이에요 — 🛠️ 소품 배치하기에서 놓아요", "good");
-    },
+    "item:buy": function (el) { buyItem(el.dataset.id); },
     "item:place": function (el) {
       var r = S.togglePlace(el.dataset.id);
       if (!r.ok) { toast(r.msg, "bad"); return; }
-      toast(r.placed ? "마당에 놓았어요 🎀 🛠️ 소품 배치하기에서 위치를 옮길 수 있어요" : "마당에서 치웠어요", "");
+      toast(r.placed ? "마당에 놓았어요 🎀 배치 모드에서 끌어 옮겨요" : "마당에서 치웠어요", "");
+      render();
     },
     "pet:buy": function (el) {
       var r = S.buyPet(el.dataset.id);
       if (!r.ok) { toast(r.msg, "bad"); return; }
       toast("새 친구가 생겼어요! 🐾", "good");
     },
-    "pet:set": function (el) { S.setPet(el.dataset.id); toast("함께 다녀요 🐾", "good"); },
+    "pet:set": function (el) { S.setPet(el.dataset.id); toast("함께 다녀요 🐾", "good"); render(); },
     "rank:metric": function (el) { ui.rankMetric = el.dataset.metric; render(); },
     "visit:open": function (el) { openVisit(el.dataset.id); },
     "guest:submit": function (el) {
@@ -1612,46 +1958,44 @@
       var inp = document.getElementById("visitChatInput") || document.getElementById("guestInput");
       var r = S.addGuest(id, inp ? inp.value : "");
       if (!r.ok) { toast(r.msg || "한마디를 적어 주세요", "bad"); return; }
-      var fresh = document.getElementById("visitChatInput") || document.getElementById("guestInput");
-      if (fresh) fresh.value = "";
       toast("한마디를 남겼어요 💌", "good");
       render();
     },
     "place:toggle": function () {
       ui.placeMode = !ui.placeMode;
       ui.placeSelected = "";
+      if (window.World3D && window.World3D.setPlaceMode) window.World3D.setPlaceMode(ui.placeMode, "");
       render();
-      toast(ui.placeMode ? "🛠️ 소품 배치 모드! 소품을 끌거나 고른 뒤 마당을 탭하세요" : "배치를 마쳤어요 🎀", ui.placeMode ? "" : "good");
+      toast(ui.placeMode ? "🛠️ 배치 모드! 소품을 끌거나 고른 뒤 바닥을 탭하세요" : "배치를 마쳤어요 🎀", ui.placeMode ? "" : "good");
     },
     "place:select": function (el) {
       var id = el.dataset.id;
       ui.placeSelected = (ui.placeSelected === id) ? "" : id;
+      if (window.World3D && window.World3D.setPlaceMode) window.World3D.setPlaceMode(ui.placeMode, ui.placeSelected);
       render();
     },
-    "place:remove": function (el) {
-      var id = el.dataset.id;
-      S.removeOwnedItem(id);
-      if (ui.placeSelected === id) ui.placeSelected = "";
-      toast("소품을 마당에서 치웠어요", "");
-      render();
-    },
+    "place:remove": function (el) { S.removeOwnedItem(el.dataset.id); if (ui.placeSelected === el.dataset.id) ui.placeSelected = ""; toast("소품을 마당에서 치웠어요", ""); render(); },
     "place:auto": function (el) {
       var r = S.autoPlace(el.dataset.id);
       if (!r.ok) { toast(r.msg || "놓을 수 없어요", "bad"); return; }
       toast("마당에 놓았어요! 끌어서 위치를 옮겨 보세요 🎀", "good");
+      render();
     },
     "avatar:open": function () {
       ui.avatarDraft = S.avatarOf(S.me());
       openModal("avatar");
     },
-    "avatar:hat": function (el) {
+    "avatar:species": function (el) {
       if (!ui.avatarDraft) ui.avatarDraft = S.avatarOf(S.me());
-      ui.avatarDraft.hat = el.dataset.id;
-      renderModal();
+      ui.avatarDraft.species = el.dataset.id; renderModal();
     },
     "avatar:color": function (el) {
       if (!ui.avatarDraft) ui.avatarDraft = S.avatarOf(S.me());
-      ui.avatarDraft.color = el.dataset.id;
+      ui.avatarDraft.color = el.dataset.id; renderModal();
+    },
+    "avatar:wear": function (el) {
+      if (!ui.avatarDraft) ui.avatarDraft = S.avatarOf(S.me());
+      ui.avatarDraft[el.dataset.slot] = el.dataset.id || "";
       renderModal();
     },
     "avatar:save": function () {
@@ -1663,12 +2007,99 @@
       render();
       toast("캐릭터를 꾸몄어요! 🎨", "good");
     },
+    "emote:play": function (el) {
+      var it = C.item(el.dataset.id);
+      if (!it) return;
+      if (!S.owns(it.id)) { toast("먼저 마켓에서 구매해 주세요", "bad"); return; }
+      if (window.World3D && window.World3D.emote) window.World3D.emote(it.id);
+      if (ui.tab !== "garden") goTab("garden");
+      toast("🎵 " + it.name + "!", "good");
+    },
+    "theme:set": function (el) {
+      var tid = el.dataset.id;
+      if (!tid) return;
+      var t = C.theme(tid);
+      var g = S.gardenOf(S.me().id);
+      var owned = tid === "meadow" || (g.own && g.own["theme_" + tid]);
+      if (!owned) { ui.marketCat = "land"; goTab("market"); toast("마켓에서 테마를 먼저 사 주세요", ""); return; }
+      S.mutate(function (st) { var gg = S.ensureGarden(S.me().id); gg.theme = tid; gg.updatedAt = Date.now(); });
+      toast("마당 테마를 「" + t.name + "」로 바꿨어요 🎨", "good");
+      render();
+    },
+    "world:center": function () {
+      if (window.World3D && window.World3D.resetView) window.World3D.resetView();
+      toast("시점과 자리를 처음으로 돌렸어요", "");
+      render();
+    },
     "village:house": function (el) { openVisit(el.dataset.id); },
-    "village:cafe": function () { ui.tab = "cafe"; ui.placeMode = false; closeModal(); window.scrollTo(0, 0); render(); },
-    "village:enter": function (el) {
-      var kind = el.dataset.kind, id = el.dataset.target;
-      if (kind === "cafe") { ui.tab = "cafe"; ui.placeMode = false; closeModal(); window.scrollTo(0, 0); render(); }
-      else if (kind === "house" && id) { openVisit(id); }
+    "village:cafe": function () { goTab("cafe"); },
+    "market:cat": function (el) { ui.marketCat = el.dataset.id; render(); window.scrollTo(0, 0); },
+    "market:go": function (el) {
+      if (el.dataset.id) ui.marketCat = el.dataset.id;
+      if (el.dataset.slot) {
+        ui.marketCat = { costume: "costume", hat: "hat", accessory: "accessory" }[el.dataset.slot] || "costume";
+      }
+      goTab("market");
+    },
+    "market:buy": function (el) { buyItem(el.dataset.id); },
+    "market:equip": function (el) {
+      var it = C.item(el.dataset.id);
+      if (!it) return;
+      var cur = S.avatarOf(S.me())[it.slot];
+      var r = S.equip(it.slot, cur === it.id ? "" : it.id);
+      if (!r.ok) { toast(r.msg || "장착할 수 없어요", "bad"); return; }
+      toast(cur === it.id ? "벗었어요" : "장착! 3D 캐릭터에 바로 보여요 ✨", "good");
+      render();
+    },
+    "market:refund": function (el) {
+      var it = C.item(el.dataset.id);
+      if (!it) return;
+      var amount = S.refundAmount(it.id);
+      openModal("confirm", {
+        title: "환불하기", msg: "「" + it.name + "」을(를) 환불하면 " + amount.toLocaleString() + "P를 돌려받아요 (구입가의 80%, 수수료 20%). 계속할까요?",
+        ok: "환불 +" + amount + "P", act: "market:refund-yes", id: it.id
+      });
+    },
+    "market:refund-yes": function () {
+      var r = S.refund(ui.modal.data.id);
+      closeModal();
+      if (!r.ok) { toast(r.msg || "환불할 수 없어요", "bad"); return; }
+      render();
+      toast("💸 " + r.name + " 환불 완료 +" + r.amount + "P", "good");
+    },
+    "fish:cast": function () { startFishing(); },
+    "fish:pull": function () { landFish(true); },
+    "fish:sell": function (el) {
+      var r = S.sellFish(el.dataset.id, 1);
+      if (!r.ok) { toast(r.msg || "팔 수 없어요", "bad"); return; }
+      render();
+      toast("💰 " + r.fish.name + " ×" + r.n + " 판매 +" + r.amount + "P", "good");
+    },
+    "fish:sellall": function () {
+      var r = S.sellAllFish();
+      if (!r.ok) { toast("팔 물고기가 없어요", ""); return; }
+      render();
+      toast("💰 물고기 " + r.n + "마리 판매 +" + r.amount + "P", "good");
+    },
+    "travel:open": function (el) { ui.quizPick = null; ui.quizWrong = false; openModal("comic", { id: el.dataset.id }); },
+    "travel:answer": function (el) {
+      var cid = el.dataset.cid, i = parseInt(el.dataset.i, 10);
+      var c = C.country(cid);
+      ui.quizPick = i;
+      if (i !== c.quiz.answer) { ui.quizWrong = true; renderModal(); return; }
+      var r = S.completeCountry(cid, true);
+      ui.quizWrong = false;
+      renderModal();
+      if (r.ok && r.bonus) toast("🎉 정답! 여권 도장 + 30P", "good");
+      render();
+    },
+    "travel:next": function (el) {
+      var cid = el.dataset.cid;
+      var i = C.COUNTRIES.map(function (c) { return c.id; }).indexOf(cid);
+      var next = C.COUNTRIES.slice(i + 1).filter(function (c) { return S.travelInfo().rows.filter(function (r) { return r.country.id === c.id; })[0].unlocked; })[0];
+      if (!next) { closeModal(); toast("지금 열린 나라는 여기까지예요 ✈️", ""); return; }
+      ui.quizPick = null; ui.quizWrong = false;
+      openModal("comic", { id: next.id });
     },
     "cafe:seat": function (el) {
       var seatId = el.dataset.seat;
@@ -1681,7 +2112,7 @@
       }
       var r = S.sitAt(seatId);
       if (!r.ok) { toast(r.msg || "앉을 수 없어요", "bad"); return; }
-      toast(r.moved ? "자리를 옮겼어요. 타이머는 계속돼요 ⏱️" : "🪑 앉았어요! 지금부터 독서 타이머가 시작돼요 ⏱️", "good");
+      toast(r.moved ? "자리를 옮겼어요. 타이머는 계속돼요 ⏱️" : "🪑 앉았어요! 지금부터 독서 타이머가 시작돼요", "good");
       setTimeout(function () {
         var panel = document.querySelector(".study-mine");
         if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -1708,8 +2139,6 @@
       var inp = document.getElementById("cafeChatInput");
       var r = S.cafeChatSend(inp ? inp.value : "", "");
       if (!r.ok) { toast(r.msg || "한마디를 적어 주세요", "bad"); return; }
-      var fresh = document.getElementById("cafeChatInput");
-      if (fresh) fresh.value = "";
       toast("한마디를 보냈어요 💬", "good");
       render();
     },
@@ -1721,7 +2150,7 @@
       ui.tab = "feed";
       window.scrollTo(0, 0);
       render();
-      toast(book ? "📖 독서록에 책 제목을 채워 두었어요! 감상을 적어 보세요" : "📖 독서록에 오늘 읽은 책을 남겨 보세요", "good");
+      toast(book ? "📖 독서록에 책 제목을 채워 두었어요!" : "📖 독서록에 오늘 읽은 책을 남겨 보세요", "good");
     },
     "pin:change": function () {
       var o = (document.getElementById("pinOld") || {}).value;
@@ -1736,20 +2165,16 @@
       var b = (document.getElementById("noticeBody") || {}).value;
       var r = S.addNotice(t, b);
       if (!r.ok) { toast(r.msg, "bad"); return; }
-      var a = document.getElementById("noticeTitle"); if (a) a.value = "";
-      var c = document.getElementById("noticeBody"); if (c) c.value = "";
       toast("공지를 올렸어요 📣", "good");
       render();
     },
     "admin:code": function () {
-      var v = (document.getElementById("cfgCode") || {}).value;
-      var r = S.setConfig({ code: v });
+      var r = S.setConfig({ code: (document.getElementById("cfgCode") || {}).value });
       if (!r.ok) { toast(r.msg, "bad"); return; }
       toast("모임 코드를 바꿨어요", "good"); render();
     },
     "admin:goal": function () {
-      var v = (document.getElementById("cfgGoal") || {}).value;
-      var r = S.setConfig({ goal: v });
+      var r = S.setConfig({ goal: (document.getElementById("cfgGoal") || {}).value });
       if (!r.ok) { toast(r.msg, "bad"); return; }
       toast("목표를 바꿨어요", "good"); render();
     },
@@ -1772,26 +2197,19 @@
     "admin:pin": function (el) {
       var m = S.memberById(el.dataset.id);
       if (!m) return;
-      ui.pendingConfirm = { title: m.name + " PIN 초기화", msg: m.name + "의 PIN을 0000으로 바꿀까요? 본인에게 알려 주세요.", ok: "0000으로", act: "admin:pin-yes", id: m.id };
-      openModal("confirm", ui.pendingConfirm);
+      openModal("confirm", { title: m.name + " PIN 초기화", msg: m.name + "의 PIN을 0000으로 바꿀까요?", ok: "0000으로", act: "admin:pin-yes", id: m.id });
     },
-    "admin:pin-yes": function () {
-      S.resetPin(ui.modal.data.id, "0000"); closeModal(); render(); toast("PIN을 0000으로 바꿨어요");
-    },
+    "admin:pin-yes": function () { S.resetPin(ui.modal.data.id, "0000"); closeModal(); render(); toast("PIN을 0000으로 바꿨어요"); },
     "admin:kick": function (el) {
       var m = S.memberById(el.dataset.id);
       if (!m) return;
-      ui.pendingConfirm = { title: m.name + " 내보내기", msg: m.name + "을(를) 마을에서 내보낼까요? 기록은 남지만 목록에서 사라져요.", ok: "내보내기", act: "admin:kick-yes", id: m.id };
-      openModal("confirm", ui.pendingConfirm);
+      openModal("confirm", { title: m.name + " 내보내기", msg: m.name + "을(를) 마을에서 내보낼까요? 기록은 남지만 목록에서 사라져요.", ok: "내보내기", act: "admin:kick-yes", id: m.id });
     },
-    "admin:kick-yes": function () {
-      S.kick(ui.modal.data.id); closeModal(); render(); toast("내보냈어요");
-    },
+    "admin:kick-yes": function () { S.kick(ui.modal.data.id); closeModal(); render(); toast("내보냈어요"); },
     "admin:reset": function () {
       var w = (document.getElementById("resetWord") || {}).value || "";
       if (w.trim() !== "초기화") { toast("확인 문구가 맞지 않아요", "bad"); return; }
-      ui.pendingConfirm = { title: "마을 초기화", msg: "정말 초기화할까요? 모든 독서록과 마을 기록이 지워지고, 총 관리자 계정과 환영 공지만 남아요.", ok: "초기화", act: "admin:reset-yes", id: "" };
-      openModal("confirm", ui.pendingConfirm);
+      openModal("confirm", { title: "마을 초기화", msg: "정말 초기화할까요? 모든 독서록과 마을 기록이 지워져요.", ok: "초기화", act: "admin:reset-yes", id: "" });
     },
     "admin:reset-yes": function () {
       closeModal();
@@ -1813,17 +2231,28 @@
     "settings:logout": function () {
       S.logout();
       ui.authForm = { name: "", pin: "", code: "", sname: "", spin: "", scode: "" };
-      ui.authTab = "login"; ui.tab = "home";
-      ui.visitId = null; ui.placeMode = false; ui.placeSelected = ""; ui.avatarDraft = null;
+      ui.authTab = "login"; ui.tab = "home"; ui.visitId = null;
+      ui.placeMode = false; ui.placeSelected = ""; ui.avatarDraft = null;
       closeModal();
-      if (window.Scene) window.Scene.unmount();
+      if (window.World3D) window.World3D.unmount();
+      ui.worldEl = null; ui.worldKey = "";
       render(); toast("로그아웃했어요");
     }
   };
 
+  function buyItem(id) {
+    var r = S.buy(id);
+    if (!r.ok) { toast(r.msg || "구매하지 못했어요", "bad"); return; }
+    if (r.applied) toast("테마를 적용했어요 🎨", "good");
+    else if (r.slot) toast("구매 완료! 캐릭터에 장착했어요 ✨", "good");
+    else if (r.placed) toast("구매 완료! 마당에 놓았어요 🎀", "good");
+    else toast("구매 완료! 🛍️", "good");
+    render();
+  }
+
   function firstEmptyPlot() {
     var g = S.gardenOf(S.me().id);
-    for (var i = 0; i < S.CATALOG.plotCount; i++) {
+    for (var i = 0; i < S.plotCountOf(g); i++) {
       var v = S.plotView(g, i);
       if (v.empty) return i;
     }
@@ -1848,7 +2277,7 @@
   });
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { if (ui.modal) { closeModal(); } return; }
+    if (e.key === "Escape") { if (ui.modal) closeModal(); return; }
     if (e.key !== "Enter") return;
     var el = e.target;
     if (!el || !el.dataset) return;
@@ -1888,9 +2317,13 @@
     if (!b) return;
     var tmp = document.createElement("div");
     tmp.innerHTML = syncBadge();
-    b.replaceWith(tmp.firstChild);
+    if (tmp.firstChild) b.replaceWith(tmp.firstChild);
   };
   S.toast = toast;
+
+  window.addEventListener("world3d:ready", function () {
+    if (started && S.me()) render();
+  });
 
   function boot() {
     S.init().then(function () {
@@ -1906,7 +2339,6 @@
   }
   boot();
 
-  // 1초마다 타이머·"N분째" 표시만 갱신 (전체 재렌더 없이)
   setInterval(function () {
     if (!started || !S.me()) return;
     var now = Date.now();
@@ -1922,7 +2354,6 @@
     }
   }, 1000);
 
-  // 스터디카페 착석 신호 (앱이 열려 있는 동안 30초마다 확인 → 약 60초 간격으로 저장)
   setInterval(function () {
     if (!started || !S.me()) return;
     if (document.visibilityState === "hidden") return;
@@ -1932,12 +2363,11 @@
     S.heartbeatSeat();
   }, 30000);
 
-  // 1분마다 시간 표시 갱신 (입력 중이 아닐 때만)
   setInterval(function () {
     if (!started || !S.me()) return;
     var a = document.activeElement;
     if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) return;
     if (ui.dragging || ui.modal) return;
-    if (ui.tab === "garden" || ui.tab === "home" || ui.tab === "visit") render();
+    if (ui.tab === "home" || ui.tab === "cafe") render();
   }, 60000);
 })();

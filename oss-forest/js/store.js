@@ -11,67 +11,25 @@
   var K_SESSION = "ossForest.session";
   var K_CLIENT = "ossForest.clientId";
 
-  /* ---------- 카탈로그 ---------- */
-  var SEEDS = [
-    { id: "carrot", name: "당근", icon: "🥕", price: 60, hours: 6, reward: 130, note: "가장 빨리 자라요" },
-    { id: "clover", name: "클로버", icon: "🍀", price: 70, hours: 7, reward: 150, note: "행운을 부르는 풀" },
-    { id: "strawberry", name: "딸기", icon: "🍓", price: 80, hours: 8, reward: 170, note: "새콤달콤" },
-    { id: "blueberry", name: "블루베리", icon: "🫐", price: 90, hours: 9, reward: 190, note: "캐나다 숲의 보석" },
-    { id: "apple", name: "사과", icon: "🍎", price: 100, hours: 10, reward: 210, note: "매일 하나씩" },
-    { id: "rose", name: "무궁화", icon: "🌺", price: 110, hours: 10, reward: 230, note: "우리나라 꽃" },
-    { id: "maple", name: "메이플 묘목", icon: "🍁", price: 120, hours: 12, reward: 260, note: "캐나다의 가을" },
-    { id: "sunflower", name: "해바라기", icon: "🌻", price: 130, hours: 12, reward: 280, note: "키가 쑥쑥" },
-    { id: "pumpkin", name: "호박", icon: "🎃", price: 140, hours: 14, reward: 300, note: "가을 수확" },
-    { id: "cherry", name: "벚나무", icon: "🌸", price: 160, hours: 16, reward: 340, note: "봄이 오면" }
-  ];
-  var ITEMS = [
-    { id: "mailbox", name: "우체통", icon: "📮", price: 120, note: "친구 편지를 받아요" },
-    { id: "birdhouse", name: "새집", icon: "🪶", price: 130, note: "새가 놀러와요" },
-    { id: "lamp", name: "가로등", icon: "🏮", price: 140, note: "밤에도 환해요" },
-    { id: "flag_ca", name: "캐나다 국기", icon: "🇨🇦", price: 150, note: "단풍잎 깃발" },
-    { id: "flag_kr", name: "태극기", icon: "🇰🇷", price: 150, note: "우리 깃발" },
-    { id: "bench", name: "나무 벤치", icon: "🪑", price: 160, note: "앉아서 책 읽기" },
-    { id: "table", name: "티 테이블", icon: "☕", price: 170, note: "마당 티타임" },
-    { id: "campfire", name: "캠프파이어", icon: "🔥", price: 180, note: "캐나다 캠핑의 밤" },
-    { id: "flowerbed", name: "꽃밭", icon: "🌷", price: 190, note: "사계절 꽃" },
-    { id: "swing", name: "그네", icon: "🛝", price: 200, note: "흔들흔들" },
-    { id: "bookcase", name: "야외 책장", icon: "📚", price: 220, note: "마당 작은 도서관" },
-    { id: "lantern", name: "등불", icon: "✨", price: 110, note: "은은한 불빛" },
-    { id: "hammock", name: "해먹", icon: "🌴", price: 260, note: "누워서 읽기" },
-    { id: "fountain", name: "분수", icon: "⛲", price: 350, note: "마당의 자랑" }
-  ];
-  var PETS = [
-    { id: "rabbit", name: "토끼", icon: "🐇", price: 200, note: "깡총깡총" },
-    { id: "cat", name: "고양이", icon: "🐈", price: 240, note: "햇살 좋은 자리" },
-    { id: "jindo", name: "진돗개", icon: "🐕", price: 280, note: "충직한 친구" },
-    { id: "beaver", name: "비버", icon: "🦫", price: 300, note: "캐나다의 상징" },
-    { id: "owl", name: "부엉이", icon: "🦉", price: 320, note: "밤의 책벌레" },
-    { id: "moose", name: "무스", icon: "🫎", price: 400, note: "숲의 대장" }
-  ];
-  var HOUSE = [
-    { lv: 1, name: "작은 오두막", cost: 0 },
-    { lv: 2, name: "굴뚝 있는 집", cost: 300 },
-    { lv: 3, name: "꽃집", cost: 450 },
-    { lv: 4, name: "현관 있는 집", cost: 650 },
-    { lv: 5, name: "2층 집", cost: 900 },
-    { lv: 6, name: "발코니 하우스", cost: 1200 },
-    { lv: 7, name: "정원 하우스", cost: 1600 },
-    { lv: 8, name: "탑이 있는 집", cost: 2100 },
-    { lv: 9, name: "단풍 저택", cost: 2800 },
-    { lv: 10, name: "숲마을 성", cost: 3600 }
-  ];
+  /* ---------- 카탈로그 (v3: Catalog 공유) ---------- */
+  var CAT = global.Catalog;
+  var SEEDS = CAT.SEEDS;
+  var ITEMS = CAT.ITEMS.filter(function (i) { return i.kind === "decor"; });
+  var PETS = CAT.PETS;
+  var HOUSE = CAT.HOUSE;
   var STAGE_NAMES = [
     "빈 터", "텐트 서재", "묘목 마당", "단풍 정자", "작은 오두막 도서관",
     "우정 도서관", "2층 도서관", "시계탑 도서관", "숲속 대도서관", "별빛 도서관"
   ];
   var PLOT_COUNT = 4;
-  var MAX_PLACED = 8;
-  var COLORS = ["#2D6A4F", "#D62828", "#1D4ED8", "#B5651D", "#7B4FA0", "#0F766E", "#C2410C", "#3F6212", "#9333EA", "#B45309"];
-  var HATS = [
-    { id: "none", name: "꾸밈 없음", icon: "🙂", note: "기본 머리 그대로" },
-    { id: "ca", name: "캐나다 메이플 비니", icon: "🇨🇦", note: "빨간 비니에 단풍잎 배지" },
-    { id: "kr", name: "한국 태극 갓", icon: "🇰🇷", note: "갓에 태극 문양" }
-  ];
+  var MAX_PLOTS = 6;
+  var MAX_PLACED = 14;
+  var COLORS = CAT.COLORS;
+  var HATS = [{ id: "", name: "꾸밈 없음", icon: "🙂", note: "기본 머리 그대로" }].concat(
+    CAT.ITEMS.filter(function (i) { return i.slot === "hat"; }).map(function (i) {
+      return { id: i.id, name: i.name, icon: i.icon, note: i.note };
+    })
+  );
   var SEATS = [
     { id: "s1", name: "창가석 A", icon: "🪟", note: "햇살 드는 창가" },
     { id: "s2", name: "창가석 B", icon: "🪟", note: "단풍 나무가 보여요" },
@@ -82,28 +40,48 @@
     { id: "s7", name: "책장 옆 자리", icon: "📚", note: "책 향기가 솔솔" },
     { id: "s8", name: "스탠드 자리", icon: "💡", note: "은은한 조명 아래" }
   ];
-  var STUDY_TIERS = [
-    { min: 60, base: 250 },
-    { min: 30, base: 150 },
-    { min: 20, base: 100 },
-    { min: 10, base: 50 }
-  ];
-  var STUDY_DAY_CAP = 300;
+  var STUDY_TIERS = CAT.STUDY_TIERS;
+  var STUDY_DAY_CAP = CAT.STUDY_DAY_CAP;
   var SEAT_STALE = 5 * 60 * 1000;
   var ITEM_SPOTS = [
-    [112, 336], [192, 342], [272, 344], [352, 346], [432, 342], [512, 338], [592, 334],
-    [120, 268], [200, 262], [440, 262], [520, 266], [600, 268], [348, 302], [428, 302]
-  ];
+    [-4.4, 3.4], [-2.8, 3.6], [-1.2, 3.8], [0.4, 3.9], [2.0, 3.7], [3.6, 3.5],
+    [4.8, 2.0], [4.9, 0.4], [4.8, -1.2], [-5.4, -1.0], [-5.6, 0.8], [-1.6, 5.0], [1.4, 5.2], [3.2, 5.0]
+  ].map(function (p) { return [Math.round(330 + p[0] * 40), Math.round(330 + p[1] * 40)]; });
 
   function seedById(id) { for (var i = 0; i < SEEDS.length; i++) if (SEEDS[i].id === id) return SEEDS[i]; return null; }
-  function itemById(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
+  function itemById(id) { return CAT.item(id); }
+  function decorById(id) { var it = CAT.item(id); return (it && it.kind === "decor") ? it : null; }
+  function placeable(id) { return !!decorById(id); }
   function petById(id) { for (var i = 0; i < PETS.length; i++) if (PETS[i].id === id) return PETS[i]; return null; }
   function seatById(id) { for (var i = 0; i < SEATS.length; i++) if (SEATS[i].id === id) return SEATS[i]; return null; }
-  function hatValid(id) { for (var i = 0; i < HATS.length; i++) if (HATS[i].id === id) return id; return "none"; }
+  function hatValid(id) {
+    var map = { none: "", ca: "hat_ca", kr: "hat_kr" };
+    id = map[String(id || "")] !== undefined ? map[String(id || "")] : String(id || "");
+    for (var i = 0; i < HATS.length; i++) if (HATS[i].id === id) return id;
+    return "";
+  }
+  function slotValid(slot, id) {
+    if (!id) return "";
+    for (var i = 0; i < CAT.ITEMS.length; i++) {
+      var it = CAT.ITEMS[i];
+      if (it.id === id && it.kind === "wear" && it.slot === slot) return id;
+    }
+    return "";
+  }
+  function speciesValid(id) {
+    for (var i = 0; i < CAT.SPECIES.length; i++) if (CAT.SPECIES[i].id === id) return id;
+    return "rabbit";
+  }
   function colorValid(c) { return /^#[0-9A-Fa-f]{6}$/.test(String(c || "")) ? String(c) : ""; }
   function normAvatar(a, fallback) {
     a = isObj(a) ? a : {};
-    return { hat: hatValid(a.hat), color: colorValid(a.color) || colorValid(fallback) || "#2D6A4F" };
+    return {
+      species: speciesValid(a.species),
+      hat: hatValid(a.hat),
+      costume: slotValid("costume", a.costume),
+      accessory: slotValid("accessory", a.accessory),
+      color: colorValid(a.color) || colorValid(fallback) || "#2D6A4F"
+    };
   }
 
   /* ---------- 기본값 ---------- */
@@ -113,6 +91,7 @@
       config: { code: "OSS2026", goal: 100, updatedAt: 0 },
       members: {}, notices: {}, logs: {}, reactions: {}, comments: {},
       gardens: {}, guestbook: {}, ledger: {}, boostEvents: {}, doubleEvents: {},
+      travel: { stamps: {}, quiz: {} },
       studyCafe: { seats: {}, chat: {} }
     };
   }
@@ -133,7 +112,11 @@
     return st;
   }
   function newGarden() {
-    return { house: 1, own: {}, placedItems: [], pets: {}, pet: "", plots: {}, updatedAt: Date.now() };
+    return {
+      house: 1, theme: "meadow", own: {}, placedItems: [], pets: {}, pet: "", plots: {},
+      fish: { caught: {} }, fishDay: { day: "", casts: 0, sold: 0 },
+      updatedAt: Date.now()
+    };
   }
   function normGarden(g) {
     if (!isObj(g)) return newGarden();
@@ -152,7 +135,7 @@
       g.placedItems.forEach(function (it) {
         if (!isObj(it) || !itemById(it.id)) return;
         if (typeof it.x !== "number" || typeof it.y !== "number" || !isFinite(it.x) || !isFinite(it.y)) return;
-        if (clean.length < MAX_PLACED) clean.push({ id: it.id, x: clamp(Math.round(it.x), 24, 636), y: clamp(Math.round(it.y), 218, 348) });
+        if (clean.length < MAX_PLACED) clean.push({ id: it.id, x: clamp(Math.round(it.x), 90, 570), y: clamp(Math.round(it.y), 170, 530) });
       });
       g.placedItems = clean;
     }
@@ -161,6 +144,10 @@
     if (!isObj(g.plots)) g.plots = {};
     if (!g.pet) g.pet = "";
     if (!num(g.house)) g.house = 1;
+    if (!g.theme) g.theme = "meadow";
+    if (!isObj(g.fish)) g.fish = { caught: {} };
+    if (!isObj(g.fish.caught)) g.fish.caught = {};
+    if (!isObj(g.fishDay)) g.fishDay = { day: "", casts: 0, sold: 0 };
     return g;
   }
   function mergeStudyCafe(a, b) {
@@ -255,6 +242,27 @@
     return out;
   }
 
+  function mergeTravel(a, b) {
+    a = isObj(a) ? a : {}; b = isObj(b) ? b : {};
+    var out = { stamps: {}, quiz: {} };
+    ["stamps", "quiz"].forEach(function (k) {
+      var x = isObj(a[k]) ? a[k] : {}, y = isObj(b[k]) ? b[k] : {};
+      Object.keys(x).concat(Object.keys(y)).forEach(function (cid) {
+        var p = x[cid], q = y[cid];
+        if (!isObj(p) || !isObj(q)) { out[k][cid] = isObj(q) ? q : p; return; }
+        var m = {};
+        Object.keys(p).concat(Object.keys(q)).forEach(function (mid) {
+          var e1 = p[mid], e2 = q[mid];
+          if (!e2) { m[mid] = e1; return; }
+          if (!e1) { m[mid] = e2; return; }
+          m[mid] = (num(e2.ts) > num(e1.ts)) ? e2 : e1;
+        });
+        out[k][cid] = m;
+      });
+    });
+    return out;
+  }
+
   function mergeState(local, remote) {
     if (!isObj(remote)) return local;
     if (!isObj(local) || !Object.keys(local.members || {}).length) return remote;
@@ -304,6 +312,7 @@
       out.gardens[mid] = normGarden(g);
     });
 
+    out.travel = mergeTravel(local.travel, remote.travel);
     out.studyCafe = mergeStudyCafe(local.studyCafe, remote.studyCafe);
     return out;
   }
@@ -471,6 +480,7 @@
       if (m.avatar !== undefined && m.avatar !== null) m.avatar = normAvatar(m.avatar, m.color);
     });
     Object.keys(out.gardens).forEach(function (id) { out.gardens[id] = normGarden(out.gardens[id]); });
+    out.travel = mergeTravel(out.travel, {});
     var sc = isObj(out.studyCafe) ? out.studyCafe : {};
     out.studyCafe = {
       seats: isObj(sc.seats) ? sc.seats : {},
@@ -595,9 +605,17 @@
     return g.placedItems.map(function (it) { return { id: it.id, x: num(it.x), y: num(it.y) }; });
   };
   Store.avatarOf = function (m) {
-    if (!m) return { hat: "none", color: "#2D6A4F" };
+    if (!m) return { species: "rabbit", hat: "", costume: "", accessory: "", color: "#2D6A4F" };
     return normAvatar(m.avatar, m.color);
   };
+  Store.plotCountOf = function (g) {
+    g = g || {};
+    var n = PLOT_COUNT;
+    if (g.own && g.own.plot5) n = 5;
+    if (g.own && g.own.plot6) n = 6;
+    return n;
+  };
+  Store.themeOf = function (g) { return CAT.theme((g && g.theme) || "meadow"); };
   function freeSpot(list) {
     var spots = ITEM_SPOTS;
     for (var i = 0; i < spots.length; i++) {
@@ -608,14 +626,14 @@
       }
       if (ok) return { x: sx, y: sy };
     }
-    return { x: 120 + Math.round(Math.random() * 470), y: 252 + Math.round(Math.random() * 84) };
+    return { x: Math.round(330 + (Math.random() - 0.5) * 260), y: Math.round(330 + (Math.random() - 0.3) * 260) };
   }
   Store.placeOwnedItem = function (itemId, x, y) {
     var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
-    var it = itemById(itemId); if (!it) return { ok: false, msg: "소품을 찾을 수 없어요" };
+    var it = decorById(itemId); if (!it) return { ok: false, msg: "마당에 놓을 수 있는 소품이 아니에요" };
     var g = Store.gardenOf(me.id);
     if (!g.own || !g.own[itemId]) return { ok: false, msg: "아직 가지고 있지 않아요" };
-    x = Math.round(clamp(num(x), 26, 634)); y = Math.round(clamp(num(y), 220, 348));
+    x = Math.round(clamp(num(x), 90, 570)); y = Math.round(clamp(num(y), 170, 530));
     var list = Store.gardenItems(g);
     var found = false;
     list.forEach(function (p) { if (p.id === itemId) { p.x = x; p.y = y; found = true; } });
@@ -643,6 +661,7 @@
   };
   Store.autoPlace = function (itemId) {
     var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
+    if (!decorById(itemId)) return { ok: false, msg: "마당에 놓을 수 있는 소품이 아니에요" };
     var g = Store.gardenOf(me.id);
     if (!g.own || !g.own[itemId]) return { ok: false, msg: "아직 가지고 있지 않아요" };
     var list = Store.gardenItems(g);
@@ -656,7 +675,13 @@
     var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
     patch = patch || {};
     var cur = Store.avatarOf(me);
-    var av = normAvatar({ hat: patch.hat !== undefined ? patch.hat : cur.hat, color: patch.color !== undefined ? patch.color : cur.color }, me.color);
+    var av = normAvatar({
+      species: patch.species !== undefined ? patch.species : cur.species,
+      hat: patch.hat !== undefined ? patch.hat : cur.hat,
+      costume: patch.costume !== undefined ? patch.costume : cur.costume,
+      accessory: patch.accessory !== undefined ? patch.accessory : cur.accessory,
+      color: patch.color !== undefined ? patch.color : cur.color
+    }, me.color);
     Store.mutate(function (st) {
       var m = st.members[me.id];
       if (!m) return;
@@ -671,7 +696,7 @@
     if (!p || !p.seed) return { empty: true, idx: idx };
     var sd = seedById(p.seed);
     if (!sd) return { empty: true, idx: idx };
-    var boostH = num(p.boost) + 6 * Store.boostCount(p.plantedAt);
+    var boostH = num(p.boost) + 6 * Store.boostCount(p.plantedAt) + Store.growthBoostHours();
     var total = sd.hours * 3600 * 1000;
     var elapsed = (now - num(p.plantedAt)) + boostH * 3600 * 1000;
     var ratio = clamp(elapsed / total, 0, 1.4);
@@ -710,7 +735,8 @@
     var lang = o.lang === "en" ? "en" : "ko";
     var base = lang === "en" ? 200 : 150;
     var dbl = Store.activeDouble();
-    var pts = dbl ? base * 2 : base;
+    var readBonus = Store.readBonus();
+    var pts = (dbl ? base * 2 : base) + readBonus;
     var now = Date.now();
     Store.mutate(function (st) {
       var id = nid("l");
@@ -730,7 +756,7 @@
       });
       g.updatedAt = now;
     });
-    return { ok: true, points: pts, doubled: !!dbl };
+    return { ok: true, points: pts, doubled: !!dbl, bonus: readBonus };
   };
 
   Store.deleteLog = function (logId) {
@@ -793,6 +819,7 @@
     var g = Store.gardenOf(me.id);
     var cur = g.plots && g.plots["p" + plotIdx];
     if (cur && cur.seed) return { ok: false, msg: "이미 자라고 있어요" };
+    if (plotIdx >= Store.plotCountOf(g)) return { ok: false, msg: "아직 밭이 없어요" };
     var now = Date.now();
     Store.mutate(function (st) {
       var gg = Store.ensureGarden(me.id);
@@ -813,18 +840,19 @@
     var g = Store.gardenOf(me.id);
     var v = Store.plotView(g, plotIdx);
     if (v.empty || !v.ready) return { ok: false, msg: "아직 다 자라지 않았어요" };
-    var now = Date.now();
+    var now = Date.now(), reward = v.seed.reward;
     Store.mutate(function (st) {
       var gg = Store.ensureGarden(me.id);
       gg.plots["p" + plotIdx] = { seed: "", plantedAt: 0, boost: 0, updatedAt: now };
       gg.updatedAt = now;
       var id = nid("t");
+      reward = Math.round(v.seed.reward * Store.harvestMul());
       st.ledger[id] = {
-        id: id, memberId: me.id, amount: v.seed.reward, kind: "harvest",
+        id: id, memberId: me.id, amount: reward, kind: "harvest",
         label: v.seed.name + " 수확", ts: now
       };
     });
-    return { ok: true, points: v.seed.reward, name: v.seed.name };
+    return { ok: true, points: reward, name: v.seed.name };
   };
 
   Store.harvestAll = function () {
@@ -842,8 +870,9 @@
       ready.forEach(function (r) {
         gg.plots["p" + r.i] = { seed: "", plantedAt: 0, boost: 0, updatedAt: now };
         var id = nid("t");
-        st.ledger[id] = { id: id, memberId: me.id, amount: r.v.seed.reward, kind: "harvest", label: r.v.seed.name + " 수확", ts: now };
-        sum += r.v.seed.reward;
+        var rw = Math.round(r.v.seed.reward * Store.harvestMul());
+        st.ledger[id] = { id: id, memberId: me.id, amount: rw, kind: "harvest", label: r.v.seed.name + " 수확", ts: now };
+        sum += rw;
       });
       gg.updatedAt = now;
     });
@@ -1315,11 +1344,363 @@
     return limit ? out.slice(-limit) : out;
   };
 
+  /* ===========================================================
+     v3 · 마켓 · 장착 · 환불 · 여행 · 낚시
+     =========================================================== */
+  Store.catalogItem = function (id) { return CAT.item(id); };
+  Store.owns = function (id) {
+    var me = Store.me(); if (!me) return false;
+    var g = Store.gardenOf(me.id);
+    if (id === "hat_none" || !id) return true;
+    if (g.own && g.own[id]) return true;
+    if (g.pets && g.pets[id]) return true;
+    return false;
+  };
+  Store.ownedIds = function (memberId) {
+    var g = Store.gardenOf(memberId || (Store.me() || {}).id);
+    var out = [];
+    Object.keys(g.own || {}).forEach(function (k) { if (g.own[k] && CAT.item(k)) out.push(k); });
+    return out;
+  };
+  Store.equipped = function (slot) {
+    var av = Store.avatarOf(Store.me());
+    return av[slot] || "";
+  };
+  Store.refundAmount = function (id) {
+    var it = CAT.item(id);
+    if (!it) { it = CAT.PETS.filter(function (p) { return p.id === id; })[0]; }
+    if (!it || !it.price) return 0;
+    return Math.round(it.price * 0.8);
+  };
+
+  Store.buy = function (id) {
+    var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
+    var it = CAT.item(id);
+    if (!it) return { ok: false, msg: "상품을 찾을 수 없어요" };
+    var g = Store.gardenOf(me.id);
+    if (it.kind === "theme") {
+      if (g.theme === it.theme) return { ok: false, msg: "이미 이 테마를 쓰고 있어요" };
+      if (g.own && g.own[id]) {
+        var now0 = Date.now();
+        Store.mutate(function (st) { var gg = Store.ensureGarden(me.id); gg.theme = it.theme; gg.updatedAt = now0; });
+        return { ok: true, applied: true, theme: it.theme };
+      }
+    } else if (g.own && g.own[id]) {
+      return { ok: false, msg: "이미 가지고 있어요" };
+    }
+    if (Store.points(me.id) < it.price) return { ok: false, msg: "포인트가 모자라요 (책을 더 읽어요!)" };
+    var now = Date.now();
+    var placed = false, spot = null;
+    var list = Store.gardenItems(g);
+    if (it.kind === "decor" && list.length < MAX_PLACED) { spot = freeSpot(list); placed = true; }
+    Store.mutate(function (st) {
+      var gg = Store.ensureGarden(me.id);
+      gg.own = gg.own || {};
+      gg.own[id] = true;
+      if (it.kind === "theme") gg.theme = it.theme;
+      if (spot) {
+        var cur = Store.gardenItems(gg);
+        cur.push({ id: id, x: spot.x, y: spot.y });
+        gg.placedItems = cur.slice(0, MAX_PLACED);
+      }
+      gg.placed = {};
+      gg.updatedAt = now;
+      var tid = nid("t");
+      st.ledger[tid] = {
+        id: tid, memberId: me.id, amount: -it.price, kind: "buy",
+        label: it.name + " 구매", ts: now
+      };
+    });
+    var equipped = "";
+    if (it.kind === "wear") {
+      equipped = it.slot;
+      Store.equip(it.slot, id);
+    }
+    return { ok: true, placed: placed, spot: spot, slot: equipped, item: it };
+  };
+
+  Store.equip = function (slot, id) {
+    var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
+    if (["costume", "hat", "accessory"].indexOf(slot) < 0) return { ok: false, msg: "장착할 수 없는 자리예요" };
+    if (id) {
+      var it = CAT.item(id);
+      if (!it || it.slot !== slot) return { ok: false, msg: "그 자리에 맞는 아이템이 아니에요" };
+      if (!Store.owns(id)) return { ok: false, msg: "먼저 마켓에서 구매해 주세요" };
+    }
+    var patch = {};
+    patch[slot] = id || "";
+    var r = Store.setAvatar(patch);
+    if (r.ok) r.slot = slot;
+    return r;
+  };
+
+  Store.setSpecies = function (id) {
+    var r = Store.setAvatar({ species: id });
+    if (r.ok) r.species = id;
+    return r;
+  };
+
+  Store.refund = function (id) {
+    var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
+    var g = Store.gardenOf(me.id);
+    var it = CAT.item(id);
+    var pet = CAT.PETS.filter(function (p) { return p.id === id; })[0];
+    var price = it ? it.price : (pet ? pet.price : 0);
+    if (!it && !pet) return { ok: false, msg: "환불할 수 있는 상품이 아니에요" };
+    var ownedItem = !!(g.own && g.own[id]);
+    var ownedPet = !!(g.pets && g.pets[id]);
+    if (!ownedItem && !ownedPet) return { ok: false, msg: "가지고 있지 않은 상품이에요" };
+    if (id === "plot5") {
+      var p4 = g.plots && g.plots.p4;
+      if (p4 && p4.seed) return { ok: false, msg: "5번 밭에 작물이 자라고 있어요. 수확한 뒤 환불해 주세요" };
+    }
+    if (id === "plot6") {
+      var p5 = g.plots && g.plots.p5;
+      if (p5 && p5.seed) return { ok: false, msg: "6번 밭에 작물이 자라고 있어요. 수확한 뒤 환불해 주세요" };
+    }
+    var amount = Math.round(price * 0.8);
+    var av = Store.avatarOf(me);
+    var now = Date.now();
+    Store.mutate(function (st) {
+      var gg = Store.ensureGarden(me.id);
+      if (ownedItem) {
+        delete gg.own[id];
+        if (Array.isArray(gg.placedItems)) gg.placedItems = gg.placedItems.filter(function (p) { return p.id !== id; });
+        if (it && it.kind === "theme" && gg.theme === it.theme) gg.theme = "meadow";
+      }
+      if (ownedPet) {
+        delete gg.pets[id];
+        if (gg.pet === id) gg.pet = "";
+      }
+      gg.placed = {};
+      gg.updatedAt = now;
+      var m = st.members[me.id];
+      if (m && it && it.kind === "wear") {
+        var cur = normAvatar(m.avatar, m.color);
+        if (cur[it.slot] === id) { cur[it.slot] = ""; m.avatar = cur; m.updatedAt = now; }
+      }
+      var tid = nid("t");
+      st.ledger[tid] = {
+        id: tid, memberId: me.id, amount: amount, kind: "refund",
+        label: (it ? it.name : pet.name) + " 환불 (80%)", ts: now
+      };
+    });
+    return { ok: true, amount: amount, name: it ? it.name : pet.name };
+  };
+
+  Store.readBonus = function () {
+    var me = Store.me(); if (!me) return 0;
+    var g = Store.gardenOf(me.id);
+    var sum = 0;
+    Object.keys(g.own || {}).forEach(function (k) {
+      var it = CAT.item(k);
+      if (it && it.readBonus) sum += it.readBonus;
+    });
+    return Math.min(25, sum);
+  };
+  Store.growthBoostHours = function () {
+    var me = Store.me(); if (!me) return 0;
+    var g = Store.gardenOf(me.id);
+    var sum = 0;
+    Object.keys(g.own || {}).forEach(function (k) {
+      var it = CAT.item(k);
+      if (it && it.boost) sum += it.boost;
+    });
+    return sum;
+  };
+  Store.harvestMul = function () {
+    var me = Store.me(); if (!me) return 1;
+    var g = Store.gardenOf(me.id);
+    var bonus = 0;
+    Object.keys(g.own || {}).forEach(function (k) {
+      var it = CAT.item(k);
+      if (it && it.harvest) bonus += it.harvest;
+    });
+    return 1 + bonus;
+  };
+
+  /* ---------- 함께 모은 포인트 · 세계 여행 ---------- */
+  Store.sharedPoints = function () {
+    var p = 0;
+    var lg = Store.state.ledger || {};
+    Object.keys(lg).forEach(function (k) {
+      var e = lg[k];
+      if (e && !e.deleted && num(e.amount) > 0) p += num(e.amount);
+    });
+    var ls = Store.state.logs || {};
+    Object.keys(ls).forEach(function (k) {
+      var l = ls[k];
+      if (l && !l.deleted) p += num(l.points);
+    });
+    return Math.round(p);
+  };
+  Store.travelInfo = function () {
+    var sp = Store.sharedPoints();
+    var tr = isObj(Store.state.travel) ? Store.state.travel : { stamps: {}, quiz: {} };
+    var me = Store.me();
+    var rows = CAT.COUNTRIES.map(function (c) {
+      var st = (tr.stamps[c.id] || {});
+      var mine = me ? st[me.id] : null;
+      return {
+        country: c, unlocked: sp >= c.milestone, remain: Math.max(0, c.milestone - sp),
+        stamp: !!mine, stampCount: Object.keys(st).length, by: mine ? mine.name : ""
+      };
+    });
+    var next = null;
+    rows.forEach(function (r) { if (!r.unlocked && (!next || r.country.milestone < next.country.milestone)) next = r; });
+    var unlocked = rows.filter(function (r) { return r.unlocked; });
+    return { points: sp, rows: rows, next: next, unlocked: unlocked.length, stamps: rows.filter(function (r) { return r.stamp; }).length };
+  };
+  Store.completeCountry = function (cid, correct) {
+    var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
+    var c = CAT.country(cid);
+    if (!c) return { ok: false, msg: "여행지를 찾을 수 없어요" };
+    if (Store.sharedPoints() < c.milestone) return { ok: false, msg: "아직 마일스톤을 채우지 못했어요" };
+    var tr = isObj(Store.state.travel) ? Store.state.travel : { stamps: {}, quiz: {} };
+    var done = !!(tr.quiz[cid] && tr.quiz[cid][me.id]);
+    var now = Date.now();
+    if (!correct) return { ok: true, correct: false, bonus: 0, already: done };
+    if (done) return { ok: true, correct: true, bonus: 0, already: true };
+    Store.mutate(function (st) {
+      if (!isObj(st.travel)) st.travel = { stamps: {}, quiz: {} };
+      if (!isObj(st.travel.stamps)) st.travel.stamps = {};
+      if (!isObj(st.travel.quiz)) st.travel.quiz = {};
+      st.travel.stamps[cid] = st.travel.stamps[cid] || {};
+      st.travel.quiz[cid] = st.travel.quiz[cid] || {};
+      st.travel.stamps[cid][me.id] = { ts: now, name: me.name };
+      st.travel.quiz[cid][me.id] = { ts: now, name: me.name };
+      var tid = nid("t");
+      st.ledger[tid] = {
+        id: tid, memberId: me.id, amount: 30, kind: "travel",
+        label: "✈️ " + c.name + " 여권 스탬프", ts: now
+      };
+    });
+    return { ok: true, correct: true, bonus: 30, already: false, country: c };
+  };
+
+  /* ---------- 낚시 ---------- */
+  Store.fishInfo = function () {
+    var me = Store.me(); if (!me) return { casts: 0, max: CAT.FISHING.dailyCasts, sold: 0, cap: CAT.FISHING.dailySellCap, caught: {}, total: 0 };
+    var g = Store.gardenOf(me.id);
+    var today = dayKey(Date.now());
+    var day = isObj(g.fishDay) ? g.fishDay : { day: "", casts: 0, sold: 0 };
+    var casts = day.day === today ? num(day.casts) : 0;
+    var sold = day.day === today ? num(day.sold) : 0;
+    var caught = isObj(g.fish.caught) ? g.fish.caught : {};
+    var total = 0;
+    Object.keys(caught).forEach(function (k) { total += num(caught[k]); });
+    return {
+      casts: casts, max: CAT.FISHING.dailyCasts, left: Math.max(0, CAT.FISHING.dailyCasts - casts),
+      sold: sold, cap: CAT.FISHING.dailySellCap, soldLeft: Math.max(0, CAT.FISHING.dailySellCap - sold),
+      caught: caught, total: total, rod: Store.bestRod()
+    };
+  };
+  Store.bestRod = function () {
+    var me = Store.me(); if (!me) return "";
+    var g = Store.gardenOf(me.id);
+    if (g.own && g.own.rod_gold) return "rod_gold";
+    if (g.own && g.own.rod_bamboo) return "rod_bamboo";
+    return "";
+  };
+  Store.startCast = function () {
+    var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
+    var g = Store.gardenOf(me.id);
+    var today = dayKey(Date.now());
+    var day = isObj(g.fishDay) ? g.fishDay : { day: today, casts: 0, sold: 0 };
+    var casts = day.day === today ? num(day.casts) : 0;
+    if (casts >= CAT.FISHING.dailyCasts) return { ok: false, msg: "오늘은 " + CAT.FISHING.dailyCasts + "번 다 낚시했어요. 내일 또 와요!" };
+    var now = Date.now();
+    var wait = Math.round(CAT.FISHING.waitMin + Math.random() * (CAT.FISHING.waitMax - CAT.FISHING.waitMin));
+    Store.mutate(function (st) {
+      var gg = Store.ensureGarden(me.id);
+      gg.fishDay = { day: today, casts: casts + 1, sold: day.day === today ? num(day.sold) : 0, last: now };
+      gg.updatedAt = now;
+    });
+    return { ok: true, waitMs: wait, left: CAT.FISHING.dailyCasts - casts - 1 };
+  };
+  Store.landFish = function (hit) {
+    var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
+    var g = Store.gardenOf(me.id);
+    if (!hit) return { ok: true, caught: null, miss: true };
+    var rod = Store.bestRod();
+    var rodIt = rod ? CAT.item(rod) : null;
+    var rareBoost = rodIt && rodIt.rare ? rodIt.rare : 0;
+    var pool = CAT.FISH.map(function (f) {
+      var rare = f.rarity === "rare" || f.rarity === "epic" || f.rarity === "legend";
+      var w = f.weight * (rare ? (1 + rareBoost * 12) : Math.max(0.4, 1 - rareBoost * 2));
+      return { f: f, w: w };
+    });
+    var sum = pool.reduce(function (a, b) { return a + b.w; }, 0);
+    var r = Math.random() * sum;
+    var got = pool[pool.length - 1].f;
+    for (var i = 0; i < pool.length; i++) { r -= pool[i].w; if (r <= 0) { got = pool[i].f; break; } }
+    var now = Date.now();
+    Store.mutate(function (st) {
+      var gg = Store.ensureGarden(me.id);
+      gg.fish = isObj(gg.fish) ? gg.fish : { caught: {} };
+      gg.fish.caught = isObj(gg.fish.caught) ? gg.fish.caught : {};
+      gg.fish.caught[got.id] = num(gg.fish.caught[got.id]) + 1;
+      gg.fish.last = got.id;
+      gg.updatedAt = now;
+    });
+    return { ok: true, caught: got, rod: rod };
+  };
+  Store.sellFish = function (fishId, count) {
+    var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
+    var f = CAT.fish(fishId);
+    if (!f) return { ok: false, msg: "물고기를 찾을 수 없어요" };
+    var g = Store.gardenOf(me.id);
+    var have = num((g.fish.caught || {})[fishId]);
+    if (have <= 0) return { ok: false, msg: "가지고 있는 물고기가 없어요" };
+    var n = Math.min(have, Math.max(1, num(count) || 1));
+    var today = dayKey(Date.now());
+    var day = isObj(g.fishDay) ? g.fishDay : { day: today, casts: 0, sold: 0 };
+    var sold = day.day === today ? num(day.sold) : 0;
+    var left = Math.max(0, CAT.FISHING.dailySellCap - sold);
+    if (left <= 0) return { ok: false, msg: "오늘은 판매 한도(" + CAT.FISHING.dailySellCap + "P)를 다 채웠어요" };
+    if (left < f.value) return { ok: false, msg: "오늘 판매 한도가 " + left + "P 남아 " + f.name + "을(를) 팔 수 없어요. 내일 또 와요!" };
+    n = Math.min(n, Math.floor(left / f.value));
+    var amount = f.value * n;
+    var now = Date.now();
+    Store.mutate(function (st) {
+      var gg = Store.ensureGarden(me.id);
+      gg.fish.caught[fishId] = Math.max(0, num(gg.fish.caught[fishId]) - n);
+      if (!gg.fish.caught[fishId]) delete gg.fish.caught[fishId];
+      gg.fishDay = { day: today, casts: num(day.casts), sold: sold + amount, last: now };
+      gg.updatedAt = now;
+      var tid = nid("t");
+      st.ledger[tid] = {
+        id: tid, memberId: me.id, amount: amount, kind: "fish",
+        label: "🎣 " + f.name + " ×" + n + " 판매", ts: now
+      };
+    });
+    return { ok: true, amount: amount, n: n, fish: f, soldLeft: left - amount };
+  };
+  Store.sellAllFish = function () {
+    var info = Store.fishInfo();
+    var out = { ok: false, n: 0, amount: 0 };
+    Object.keys(info.caught).forEach(function (id) {
+      if (num(info.caught[id]) > 0) {
+        var r = Store.sellFish(id, info.caught[id]);
+        if (r.ok) { out.n += r.n; out.amount += r.amount; out.ok = true; }
+      }
+    });
+    return out;
+  };
+  Store.fishDex = function () {
+    var info = Store.fishInfo();
+    return CAT.FISH.map(function (f) {
+      return { fish: f, count: num(info.caught[f.id]) };
+    });
+  };
+
   Store.DB_URL = DB;
   Store.CATALOG = {
     seeds: SEEDS, items: ITEMS, pets: PETS, house: HOUSE, stageNames: STAGE_NAMES,
-    plotCount: PLOT_COUNT, maxPlaced: MAX_PLACED, hats: HATS, colors: COLORS,
-    seats: SEATS, studyTiers: STUDY_TIERS, studyDayCap: STUDY_DAY_CAP, seatStale: SEAT_STALE
+    plotCount: PLOT_COUNT, maxPlots: MAX_PLOTS, maxPlaced: MAX_PLACED, hats: HATS, colors: COLORS,
+    seats: SEATS, studyTiers: STUDY_TIERS, studyDayCap: STUDY_DAY_CAP, seatStale: SEAT_STALE,
+    categories: CAT.CATEGORIES, fish: CAT.FISH, countries: CAT.COUNTRIES, species: CAT.SPECIES,
+    themes: CAT.THEMES, fishing: CAT.FISHING
   };
   Store.seedById = seedById;
   Store.itemById = itemById;

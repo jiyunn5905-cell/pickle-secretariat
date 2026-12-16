@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2D6A4F">
-<title>OSS 숲마을 · 함께 읽는 우리 마을</title>
-<meta name="description" content="캐나다에서 배운 영어책, 한국에서 피우는 이야기. OSS 숲마을에서 가족과 친구들이 함께 책을 읽고 마을을 키웁니다.">
+<title>OSS 숲마을 · 3D 입체 숲에서 함께 읽는 우리 마을</title>
+<meta name="description" content="캐나다에서 배운 영어책, 한국에서 피우는 이야기. OSS 숲마을에서 가족과 친구들이 3D 숲을 걷고, 마켓에서 꾸미고, 호수에서 낚시하며 함께 책을 읽습니다.">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232D6A4F'/%3E%3Cpath d='M32 14l14 10-6 22H24l-6-22z' fill='%2352B788'/%3E%3Cpath d='M32 22l6 5-3 11h-6l-3-11z' fill='%23FDFBF7'/%3E%3C/svg%3E">
 </head>
@@ -18,7 +18,7 @@
         <path d="M32 26l4 4-2 9h-4l-2-9z" fill="#FDFBF7"/>
       </svg>
     </div>
-    <p>숲마을을 여는 중…</p>
+    <p>3D 숲마을을 여는 중…</p>
   </div>
 
   <div id="app" class="app" hidden></div>
@@ -26,8 +26,14 @@
   <div id="toastRoot" class="toast-root" aria-live="polite"></div>
 
   <script src="js/art.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/store.js"></script>
-  <script src="js/scene.js"></script>
   <script src="js/app.js"></script>
+
+  <script type="importmap">
+  { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+  <script type="module" src="js/world3d.js"></script>
 </body>
 </html>
