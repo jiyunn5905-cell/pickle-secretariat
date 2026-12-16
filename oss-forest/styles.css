@@ -665,3 +665,4 @@ main.view{padding-top:16px; display:grid; gap:16px;}
   .chat-list{max-height:360px;}
   .hat-grid{grid-template-columns:repeat(3,1fr);}
 }
+.village-stage .yard-prompt{top:48px; bottom:auto;}

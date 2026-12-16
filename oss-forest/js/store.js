@@ -187,7 +187,7 @@
     var keys = Object.keys(v).filter(function (k) {
       var x = v[k];
       if (x === null || x === undefined) return false;
-      if (typeof x === "object" && Object.keys(x).length === 0) return false;
+      if (typeof x === "object" && stable(x) === (Array.isArray(x) ? "[]" : "{}")) return false;
       return true;
     }).sort();
     return "{" + keys.map(function (k) { return JSON.stringify(k) + ":" + stable(v[k]); }).join(",") + "}";
