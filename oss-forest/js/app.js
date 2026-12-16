@@ -617,7 +617,7 @@
     h.push('</div>');
     h.push('<div class="scene-badge">🏡 ' + esc((S.CATALOG.house[(g.house || 1) - 1] || {}).name || "작은 오두막") + " Lv." + (g.house || 1) + "</div>");
     h.push('<div class="scene-pts">🍁 ' + pts.toLocaleString() + "P</div>");
-    if (ui.placeMode) h.push('<div class="place-banner">🛠️ 소품 배치 모드 — 소품을 끌거나, 고른 뒤 원하는 곳을 탭!</div>');
+    if (ui.placeMode) h.push('<div class="place-banner">🛠️ 배치 모드 — 끌거나, 고른 뒤 탭!</div>');
     h.push("</div>");
 
     h.push('<div class="yard-bar">');

@@ -666,3 +666,10 @@ main.view{padding-top:16px; display:grid; gap:16px;}
   .hat-grid{grid-template-columns:repeat(3,1fr);}
 }
 .village-stage .yard-prompt{top:48px; bottom:auto;}
+@media (max-width:759px){
+  .joy-base{width:68px; height:68px;}
+  .joy-knob{width:28px; height:28px;}
+  .joy-label{display:none;}
+  .joy-arrow{font-size:7px;}
+  .place-banner{max-width:none;}
+}
