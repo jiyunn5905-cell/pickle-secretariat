@@ -977,7 +977,7 @@ function addVillage(opts) {
   const n = Math.max(members.length, 1);
   const vw = (state.container && state.container.clientWidth) || 1;
   const vh = (state.container && state.container.clientHeight) || 1;
-  const narrow = (vw / vh) < 0.95;
+  const narrow = vw < 520 || (vw / vh) < 0.95;
   const R = narrow
     ? (n <= 2 ? 6.2 : n <= 4 ? 7.4 : 8.7)
     : (n <= 2 ? 8.2 : n <= 4 ? 9.6 : n <= 6 ? 10.6 : 11.4);
@@ -1222,7 +1222,7 @@ function setupCamera(opts) {
   const isTravel = state.kind === "travel";
   const cw = (state.container && state.container.clientWidth) || 1;
   const ch = (state.container && state.container.clientHeight) || 1;
-  const narrow = (cw / ch) < 0.95;
+  const narrow = cw < 520 || (cw / ch) < 0.95;
   const startPos = isVillage ? (narrow ? [0, 23, 15] : [0, 16.5, 21.5])
     : isLake ? [5.0, 6.2, 10.4]
     : isTravel ? (narrow ? [0, 11.2, 11.6] : [0, 8.4, 12.4])
