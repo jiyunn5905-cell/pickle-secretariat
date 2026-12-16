@@ -982,7 +982,7 @@ function addVillage(opts) {
 
   // 호수 (마을 안 미니 호수)
   const lakeGroup = new THREE.Group();
-  lakeGroup.position.set(0, 0, 7.4);
+  lakeGroup.position.set(6.4, 0, 6.6);
   const lw = new THREE.Mesh(new THREE.CircleGeometry(2.4, 36), new THREE.MeshStandardMaterial({ color: "#4E9DBF", roughness: 0.42, metalness: 0.08 }));
   lw.rotation.x = -Math.PI / 2;
   lw.position.y = 0.04;
@@ -1222,8 +1222,8 @@ function onPointerUp(ev) {
     }
     const p = groundPoint();
     if (p) {
-      const d = Math.hypot(p.x, p.z - 7.4);
-      if (d < 3.0 && state.opts.onLake) { state.opts.onLake(); return; }
+      const d = Math.hypot(p.x - 6.4, p.z - 6.6);
+      if (d < 2.8 && state.opts.onLake) { state.opts.onLake(); return; }
       if (Math.hypot(p.x, p.z) < 2.2 && state.opts.onCafe) { state.opts.onCafe(); return; }
       if (state.opts.onWalk) state.opts.onWalk(p.x, p.z);
     }
