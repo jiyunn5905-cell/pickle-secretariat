@@ -528,7 +528,7 @@
       '<g>' + ears + '</g>' +
       '<ellipse cx="52" cy="70" rx="34" ry="32" fill="' + fur + '"/>' +
       extra +
-      '<ellipse cx="52" cy="85" rx="17" ry="12" fill="' + belly + '" opacity=".85"/>' +
+      '<ellipse cx="52" cy="94" rx="15" ry="9" fill="' + belly + '" opacity=".7"/>' +
       eyes + brows +
       '<ellipse cx="52" cy="79" rx="4.4" ry="3.4" fill="#B0576A"/>' +
       mouth +

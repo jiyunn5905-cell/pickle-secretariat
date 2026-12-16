@@ -1661,8 +1661,8 @@ function addCountryGround(opts) {
     const river = waterAt(6.4, 5.2, 2.6);
     river.scale.set(1.4, 1, 0.6);
   } else if (cid === "italy") {
-    const canal = waterAt(2.0, 1.4, 1.5);
-    canal.scale.set(2.6, 1, 0.7);
+    const canal = waterAt(4.6, 0.4, 1.5);
+    canal.scale.set(2.0, 1, 0.62);
   } else if (cid === "egypt") {
     const nile = waterAt(-8.6, 3.0, 3.0);
     nile.scale.set(0.65, 1, 1.5);
@@ -2005,7 +2005,7 @@ function addCountryLandmarks(cid, opts) {
     gond.add(prow);
     gond.add(mesh(new THREE.BoxGeometry(0.5, 0.3, 0.4), mat("#B4813F"), -0.3, 0.38, 0));
     gond.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), mat("#8B6B45"), 0.8, 0.7, 0));
-    gond.position.set(2.0, 0.05, 1.4);
+    gond.position.set(4.6, 0.05, 0.4);
     gond.rotation.y = -0.4;
     add(gond);
     [[-8.6, -1.4, 1.0], [8.4, -1.2, 0.9]].forEach(([x, z, s]) => {
@@ -2031,8 +2031,9 @@ function addCountryLandmarks(cid, opts) {
     sphinx.add(mesh(new THREE.BoxGeometry(0.5, 0.4, 0.6), mat("#C9A46A"), 1.0, 0.3, -0.5));
     sphinx.add(mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), mat("#B48F58"), -1.35, 1.1, 0));
     sphinx.add(mesh(new THREE.BoxGeometry(1.0, 0.5, 1.0), mat("#D9B87A"), -1.35, 1.5, 0));
-    sphinx.position.set(0, 0, -1.0);
-    sphinx.rotation.y = 0.15;
+    sphinx.position.set(-6.6, 0, 5.0);
+    sphinx.rotation.y = 0.9;
+    sphinx.scale.setScalar(1.35);
     add(sphinx);
     // 나일강 오아시스 야자수
     [[-9.2, 1.0], [-8.0, 3.0], [-9.4, 4.6]].forEach(([x, z]) => {
@@ -2049,7 +2050,7 @@ function addCountryLandmarks(cid, opts) {
       add(g);
     });
     flagPole("eg", 8.4, 2.6, 3.0);
-    [[-3.0, 3.6], [3.4, 3.8]].forEach(([x, z]) => {
+    [[-3.2, 3.4], [3.6, 4.4]].forEach(([x, z]) => {
       const d = mesh(new THREE.SphereGeometry(1.4, 14, 9), mat("#E9CB90", { roughness: 0.98 }), x, -0.5, z);
       d.scale.set(1.8, 0.5, 1.2);
       add(d);
