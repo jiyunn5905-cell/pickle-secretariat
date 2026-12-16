@@ -975,7 +975,12 @@ function addVillage(opts) {
   const C = window.Catalog;
   const members = opts.members || [];
   const n = Math.max(members.length, 1);
-  const R = n <= 2 ? 8.2 : n <= 4 ? 9.6 : n <= 6 ? 10.6 : 11.4;
+  const vw = (state.container && state.container.clientWidth) || 1;
+  const vh = (state.container && state.container.clientHeight) || 1;
+  const narrow = (vw / vh) < 0.95;
+  const R = narrow
+    ? (n <= 2 ? 6.2 : n <= 4 ? 7.4 : 8.7)
+    : (n <= 2 ? 8.2 : n <= 4 ? 9.6 : n <= 6 ? 10.6 : 11.4);
   const labels = [];
 
   const yardFrame = (a) => {
