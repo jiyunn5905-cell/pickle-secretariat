@@ -1080,7 +1080,7 @@
       '<div class="row" style="gap:6px"><span class="pill ' + (fi.rod ? "gold" : "") + '">' + (fi.rod ? (C.item(fi.rod) || {}).name : "맨손 낚시") + "</span></div></div>");
     h.push('<div class="world-wrap lake-wrap">');
     h.push(stageHtml("lake"));
-    h.push('<div class="world-hud lake-hud">' + hudChip("🎣 남은 " + fi.left + "회 / " + fi.max) + hudChip("💰 판매 " + fi.sold + " / " + fi.cap + "P", fi.sold >= fi.cap ? "gold" : "") + "</div>");
+    h.push('<div class="world-hud lake-hud">' + hudChip("🎣 오늘 " + fi.casts + " / " + fi.max + "회") + hudChip("💰 판매 " + fi.sold + " / " + fi.cap + "P", fi.sold >= fi.cap ? "gold" : "") + "</div>");
     h.push('<div class="lake-panel">' + fishPanelHtml(fi, fstate) + "</div>");
     h.push(joystickHtml());
     h.push("</div>");
