@@ -22,8 +22,25 @@
     guideTab: "kid",
     modal: null,
     feedLimit: 20,
-    authForm: { name: "", pin: "", code: "", sname: "", spin: "", scode: "" }
+    authForm: { name: "", pin: "", code: "", sname: "", spin: "", scode: "" },
+    visitId: null,
+    pos: {
+      garden: { x: 330, y: 334 },
+      visit: { x: 330, y: 334 },
+      village: { x: 330, y: 356 }
+    },
+    petPos: {
+      garden: { x: 298, y: 342 },
+      visit: { x: 298, y: 342 },
+      village: { x: 298, y: 362 }
+    },
+    placeMode: false,
+    placeSelected: "",
+    dragging: false,
+    pendingRender: false,
+    avatarDraft: null
   };
+  var isTouch = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
 
   var MISSIONS = [
     "주인공에게 한마디 해 보기",
@@ -93,6 +110,33 @@
   }
   function cropTile(seedId, stage) {
     return '<svg viewBox="-30 -54 60 62" width="58" height="60" aria-hidden="true">' + A.crop(seedId, stage) + "</svg>";
+  }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtClock(ms) {
+    var s = Math.floor(Math.max(0, ms) / 1000);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    return pad2(h) + ":" + pad2(m) + ":" + pad2(ss);
+  }
+  function fmtMin(mins) {
+    mins = Math.max(0, Math.floor(mins || 0));
+    var h = Math.floor(mins / 60), m = mins % 60;
+    if (h > 0) return h + "시간" + (m > 0 ? " " + m + "분" : "");
+    return m + "분";
+  }
+  function charSvg(av, size) {
+    av = av || {};
+    return '<svg class="char-svg" viewBox="-24 -88 48 92" width="' + size + '" height="' + Math.round(size * 92 / 48) + '" aria-hidden="true">' +
+      A.character({ color: av.color, hat: av.hat }) + "</svg>";
+  }
+  function charSvgOf(member, size) {
+    if (!member) return charSvg({ color: "#2D6A4F", hat: "none" }, size);
+    return charSvg(S.avatarOf(member), size);
+  }
+  function joystickHtml() {
+    return '<div class="joystick" data-no-move aria-hidden="true"><div class="joy-base"><span class="joy-arrow up">▲</span><span class="joy-arrow down">▼</span><span class="joy-arrow left">◀</span><span class="joy-arrow right">▶</span><div class="joy-knob"></div></div><span class="joy-label">조이스틱</span></div>';
+  }
+  function tapMarkHtml() {
+    return "";
   }
 
   /* ---------- 로그인/가입 ---------- */
@@ -191,6 +235,7 @@
   /* ---------- 상단 ---------- */
   var TABS = [
     { id: "home", label: "마을", icon: "🏡" },
+    { id: "village", label: "산책", icon: "🏘️" },
     { id: "feed", label: "독서록", icon: "📖" },
     { id: "garden", label: "내 숲", icon: "🌱" },
     { id: "rank", label: "순위", icon: "🏆" },
@@ -325,14 +370,21 @@
 
     // 오른쪽 열
     h.push('<div class="col">');
+    var readingNow = 0;
+    S.CATALOG.seats.forEach(function (sd) { var sv = S.seatState(sd.id, now); if (!sv.empty) readingNow++; });
+    h.push('<section class="card tight" style="background:linear-gradient(125deg,#EAF7EF,#FDF3EE);border-color:#D9EFE1">' +
+      '<div class="row"><span style="font-size:24px">🏘️</span><div class="grow"><div style="font-weight:900;font-size:14px">마을 산책 &amp; ☕ 스터디카페</div>' +
+      '<div class="tiny muted">친구 집에 놀러 가고, 스터디카페에서 함께 책을 읽어요' + (readingNow ? ' · 지금 ' + readingNow + '명 독서 중!' : '') + '</div></div></div>' +
+      '<div class="row" style="margin-top:10px;gap:6px"><button class="btn sm grow" data-act="tab" data-tab="village">🏘️ 마을 산책</button>' +
+      '<button class="btn sm maple grow" data-act="tab" data-tab="cafe">☕ 스터디카페</button></div></section>');
     var g = S.gardenOf(me.id);
-    var placed = Object.keys(g.placed || {});
+    var placedItems = S.gardenItems(g);
     var plots = [];
     for (var pi = 0; pi < S.CATALOG.plotCount; pi++) plots.push(S.plotView(g, pi, now));
     h.push('<section class="card tight"><div class="card-head"><h2>🌱 내 숲</h2>' +
       '<span class="sub"><button class="btn xs ghost" data-act="tab" data-tab="garden">가기</button></span></div>');
     h.push('<div style="border-radius:14px;overflow:hidden;border:1px solid var(--line)">' +
-      A.garden({ house: g.house || 1, items: placed, pet: g.pet, plots: plots, name: "" }) + "</div>");
+      A.garden({ house: g.house || 1, items: placedItems, pet: g.pet, plots: plots, name: "" }) + "</div>");
     h.push('<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">' +
       '<span class="pill mint">🏡 ' + esc((S.CATALOG.house[(g.house || 1) - 1] || {}).name || "작은 오두막") + "</span>" +
       '<span class="pill">📚 내 기록 ' + myStats.books + "권</span>" +
@@ -427,13 +479,16 @@
     h.push('<div class="stat"><div class="k">🍁 포인트</div><div class="v">' + st.points.toLocaleString() + '<small>P</small></div></div>');
     h.push('<div class="stat"><div class="k">🇨🇦 영어</div><div class="v">' + st.en + '<small>권</small></div></div>');
     h.push('<div class="stat"><div class="k">🇰🇷 한국</div><div class="v">' + st.ko + '<small>권</small></div></div>');
+    h.push('<div class="stat"><div class="k">⏱️ 독서 시간</div><div class="v" style="font-size:15px">' + fmtMin(st.time) + '</div></div>');
+    h.push('<div class="stat"><div class="k">☕ 스터디카페</div><div class="v">' + S.studyStats(me.id).sessions + '<small>회</small></div></div>');
     h.push("</div></section>");
 
     h.push('<section class="card tight"><div class="card-head"><h2>💡 기록 팁</h2></div>');
     h.push('<ul class="small" style="margin:0;padding-left:18px;display:grid;gap:5px;color:var(--ink-2);font-weight:600">' +
       "<li>하루에 여러 권도 좋아요. 한 권마다 포인트가 쌓여요.</li>" +
       "<li>독서 1권은 내 밭 작물을 <b>2시간</b> 빨리 자라게 해요.</li>" +
-      "<li>친구 기록에 👏 🍁 ❤️ 를 누르면 응원왕이 될 수 있어요.</li></ul></section>");
+      "<li>친구 기록에 👏 🍁 ❤️ 를 누르면 응원왕이 될 수 있어요.</li>" +
+      "<li>☕ 스터디카페에서 읽으면 <b>독서 시간</b>이 쌓이고 포인트도 받아요!</li></ul></section>");
     h.push("</div></div></main>");
     return h.join("");
   }
@@ -507,21 +562,73 @@
   }
 
   /* ---------- 내 숲 ---------- */
+  function placeTray(g, items, pts) {
+    var owned = Object.keys(g.own || {}).filter(function (id) { return !!S.itemById(id); });
+    var byId = {};
+    items.forEach(function (it) { byId[it.id] = it; });
+    var h = [];
+    h.push('<section class="card tight place-tray"><div class="card-head"><h2>🛠️ 소품 배치</h2><span class="sub">' + items.length + ' / ' + S.CATALOG.maxPlaced + ' 놓임</span></div>');
+    h.push('<p class="tiny muted" style="margin-bottom:9px">마당에 있는 소품을 <b>직접 끌어서</b> 옮기거나, 아래에서 소품을 <b>고른 뒤 마당을 탭</b>해서 원하는 자리에 놓아요. 위치는 자동 저장되어 친구가 놀러 왔을 때도 똑같이 보여요.</p>');
+    if (!owned.length) {
+      h.push('<div class="empty" style="padding:14px 10px"><span class="big">🎀</span>아직 가진 소품이 없어요.<br>아래 상점에서 포인트로 먼저 사 보세요!</div>');
+    } else {
+      h.push('<div class="place-grid">');
+      owned.forEach(function (id) {
+        var it = S.itemById(id); var p = byId[id]; var sel = ui.placeSelected === id;
+        h.push('<div class="place-chip' + (sel ? " selected" : "") + (p ? " on" : "") + '">' +
+          '<button class="pc-main" data-act="place:select" data-id="' + id + '" aria-pressed="' + sel + '">' +
+          '<span class="pc-ic">' + it.icon + '</span><span class="pc-nm">' + esc(it.name) + '</span>' +
+          '<span class="pc-st">' + (p ? '📍 ' + p.x + ', ' + p.y : '아직 안 놓음') + '</span></button>' +
+          (p
+            ? '<button class="btn xs ghost" data-act="place:remove" data-id="' + id + '">치우기</button>'
+            : '<button class="btn xs mint" data-act="place:auto" data-id="' + id + '"' + (items.length >= S.CATALOG.maxPlaced ? ' disabled' : '') + '>놓기</button>') +
+          '</div>');
+      });
+      h.push('</div>');
+    }
+    if (ui.placeSelected) {
+      var selIt = S.itemById(ui.placeSelected);
+      h.push('<p class="tiny" style="margin-top:9px;color:var(--forest);font-weight:800">👉 「' + esc(selIt ? selIt.icon + ' ' + selIt.name : '') + '」 선택됨 — 마당의 원하는 곳을 탭하세요!</p>');
+    }
+    h.push('</section>');
+    return h.join("");
+  }
+
   function gardenView(me) {
     var now = Date.now();
     var g = S.gardenOf(me.id);
     var pts = S.points(me.id);
-    var placed = Object.keys(g.placed || {});
-    var plots = [], views = [];
-    for (var i = 0; i < S.CATALOG.plotCount; i++) { var v = S.plotView(g, i, now); views.push(v); }
+    var items = S.gardenItems(g);
+    var views = [];
+    for (var i = 0; i < S.CATALOG.plotCount; i++) views.push(S.plotView(g, i, now));
+    var av = S.avatarOf(me);
     var h = [];
     h.push('<main class="view"><div class="two-col"><div class="col" style="display:grid;gap:16px">');
 
     h.push('<div class="scene-wrap">');
-    h.push(A.garden({ house: g.house || 1, items: placed, pet: g.pet, plots: views, name: me.name }));
+    h.push('<div class="yard-stage' + (ui.placeMode ? " place-mode" : "") + '" id="gardenStage">');
+    h.push(A.garden({
+      house: g.house || 1, items: items, pet: g.pet, plots: views, name: me.name,
+      actor: { x: ui.pos.garden.x, y: ui.pos.garden.y, color: av.color, hat: av.hat },
+      petPos: ui.petPos.garden, interactive: true, placeMode: ui.placeMode, selected: ui.placeSelected
+    }));
+    h.push(joystickHtml());
+    h.push(tapMarkHtml());
+    h.push('</div>');
     h.push('<div class="scene-badge">🏡 ' + esc((S.CATALOG.house[(g.house || 1) - 1] || {}).name || "작은 오두막") + " Lv." + (g.house || 1) + "</div>");
     h.push('<div class="scene-pts">🍁 ' + pts.toLocaleString() + "P</div>");
+    if (ui.placeMode) h.push('<div class="place-banner">🛠️ 소품 배치 모드 — 소품을 끌거나, 고른 뒤 원하는 곳을 탭!</div>');
     h.push("</div>");
+
+    h.push('<div class="yard-bar">');
+    h.push('<button class="btn sm ' + (ui.placeMode ? "maple" : "ghost") + '" data-act="place:toggle">' + (ui.placeMode ? "✅ 배치 완료" : "🛠️ 소품 배치하기") + '</button>');
+    h.push('<button class="btn sm ghost" data-act="avatar:open">🎨 캐릭터 꾸미기</button>');
+    h.push('<span class="yard-tip">' + (ui.placeMode
+      ? "소품을 직접 끌거나, 소품을 고른 뒤 마당을 탭하세요"
+      : (isTouch ? "조이스틱이나 마당을 탭해 걸어 다녀요 · 펫이 따라와요 🐾" : "방향키·WASD 또는 마당을 클릭해 걸어 다녀요 · 펫이 따라와요 🐾")) + "</span>");
+    h.push("</div>");
+
+    if (ui.placeMode) h.push(placeTray(g, items, pts));
 
     // 밭
     h.push('<section class="card"><div class="card-head"><h2>🌾 내 밭</h2><span class="sub">' +
@@ -577,14 +684,17 @@
     });
     h.push("</div></section>");
 
-    h.push('<section class="card"><div class="card-head"><h2>🎀 마당 꾸미기</h2><span class="sub">' + placed.length + " / " + S.CATALOG.maxPlaced + " 배치</span></div>");
+    var placedMap = {};
+    items.forEach(function (it) { placedMap[it.id] = it; });
+    h.push('<section class="card"><div class="card-head"><h2>🎀 마당 꾸미기</h2><span class="sub">' + items.length + " / " + S.CATALOG.maxPlaced + " 배치</span></div>");
+    h.push('<p class="tiny muted" style="margin:-4px 0 10px">위 <b>🛠️ 소품 배치하기</b>에서 소품을 원하는 자리로 끌어 옮겨요.</p>');
     h.push('<div class="catalog">');
     S.CATALOG.items.forEach(function (it) {
       var own = !!(g.own && g.own[it.id]);
-      var on = !!(g.placed && g.placed[it.id]);
+      var on = !!placedMap[it.id];
       var can = pts >= it.price;
       h.push('<div class="cat' + (own ? " owned" : "") + '"><div class="top"><span class="ic">' + it.icon + "</span>" +
-        '<div><div class="nm">' + esc(it.name) + '</div><div class="pr">' + (own ? "보유 중" : it.price + "P") + "</div></div></div>" +
+        '<div><div class="nm">' + esc(it.name) + '</div><div class="pr">' + (own ? (on ? "마당에 있음" : "보유 중") : it.price + "P") + "</div></div></div>" +
         '<div class="ds">' + esc(it.note) + "</div>");
       if (!own) {
         h.push('<button class="btn xs ' + (can ? "" : "ghost") + '" data-act="item:buy" data-id="' + it.id + '"' + (can ? "" : " disabled") + ">구매</button>");
@@ -616,39 +726,358 @@
     return h.join("");
   }
 
+  /* ---------- 마을 산책 (모두의 마을) ---------- */
+  function villageHouseMembers(me) {
+    var members = S.liveMembers().slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+    var list = [];
+    list.push(me);
+    members.forEach(function (m) { if (m.id !== me.id) list.push(m); });
+    return list;
+  }
+
+  function villageTargets(me, members) {
+    var t = [{ kind: "cafe", id: "cafe", act: "village:enter", x: 330, y: 322, r: 66, label: "☕ OSS 스터디카페 들어가기" }];
+    members.slice(0, A.villageSlots.length).forEach(function (m, idx) {
+      var slot = idx === 0 ? A.villageSlots[0] : A.villageSlots[idx];
+      t.push({ kind: "house", id: m.id, act: "village:enter", x: slot.x, y: slot.y - 8, r: 58, label: "🚪 " + esc(m.name) + "네 집 들어가기" });
+    });
+    return t;
+  }
+
+  function villageView(me) {
+    var now = Date.now();
+    var members = villageHouseMembers(me);
+    var av = S.avatarOf(me);
+    var houses = members.slice(0, A.villageSlots.length).map(function (m) {
+      var g = S.gardenOf(m.id);
+      var a = S.avatarOf(m);
+      return { id: m.id, name: m.name, house: g.house || 1, color: a.color, isMe: m.id === me.id };
+    });
+    var extra = members.slice(A.villageSlots.length);
+    var h = [];
+    h.push('<main class="view"><div class="two-col village-layout"><div class="col" style="display:grid;gap:16px">');
+    h.push('<div class="scene-wrap village-wrap">');
+    h.push('<div class="yard-stage village-stage" id="villageStage">');
+    h.push(A.villageScene({
+      houses: houses,
+      actor: { x: ui.pos.village.x, y: ui.pos.village.y, color: av.color, hat: av.hat }
+    }));
+    h.push('<button class="yard-prompt" type="button" hidden></button>');
+    h.push(joystickHtml());
+    h.push(tapMarkHtml());
+    h.push('</div>');
+    h.push('<div class="scene-badge">🏘️ 모두의 마을 · ' + members.length + '가구</div>');
+    h.push('</div>');
+    h.push('<div class="yard-bar"><span class="yard-tip">' + (isTouch
+      ? "조이스틱·탭으로 마을을 걸어 다녀요. 집이나 카페 앞에 서면 들어가기 버튼이 떠요!"
+      : "방향키·WASD 또는 클릭으로 마을을 걸어 다녀요. 집이나 카페 앞에 서면 들어가기 버튼이 떠요!") + "</span></div>");
+
+    h.push('<section class="card tight"><div class="card-head"><h2>🏠 이웃 집 목록</h2><span class="sub">집을 눌러도 바로 들어가요</span></div><div class="row wrap" style="gap:6px">');
+    h.push('<button class="btn sm maple" data-act="village:cafe">☕ OSS 스터디카페</button>');
+    members.slice(0, A.villageSlots.length).forEach(function (m) {
+      h.push('<button class="btn sm ghost" data-act="village:house" data-id="' + m.id + '">' + (m.id === me.id ? "🏡 " : "🚪 ") + esc(m.name) + (m.id === me.id ? " (내 집)" : "네 집") + "</button>");
+    });
+    h.push("</div>");
+    if (extra.length) {
+      h.push('<div class="tiny muted" style="margin-top:8px">지도에 다 못 놓은 친구: ' + extra.map(function (m) { return '<button class="btn xs ghost" data-act="village:house" data-id="' + m.id + '">' + esc(m.name) + "</button>"; }).join(" ") + "</div>");
+    }
+    h.push("</section>");
+    h.push("</div>");
+
+    h.push('<div class="col" style="display:grid;gap:16px">');
+    h.push('<section class="card"><div class="card-head"><h2>☕ 마을 한가운데, OSS 스터디카페</h2></div>');
+    var readers = [];
+    S.CATALOG.seats.forEach(function (sd) { var sv = S.seatState(sd.id, now); if (sv && !sv.empty) readers.push({ def: sd, v: sv }); });
+    if (!readers.length) h.push('<p class="small muted" style="margin-bottom:10px">지금은 독서 중인 친구가 없어요. 첫 번째로 앉아 볼까요?</p>');
+    else {
+      h.push('<div class="list" style="margin-bottom:10px">');
+      readers.slice(0, 4).forEach(function (r) {
+        h.push('<div class="list-item"><span style="font-size:18px">' + r.def.icon + '</span><span class="grow"><b class="small">' + esc(r.v.name) + '</b> <span class="tiny muted">· ' + esc(r.def.name) + "</span><br>" +
+          '<span class="tiny muted">' + (r.v.book ? "📖 " + esc(r.v.book) + " · " : "") + '<span data-since-start="' + r.v.startedAt + '">' + Math.floor((now - r.v.startedAt) / 60000) + "분째</span>" + (r.v.mine ? ' · <b class="tiny">나</b>' : "") + "</span></span></div>");
+      });
+      h.push("</div>");
+    }
+    h.push('<button class="btn block" data-act="tab" data-tab="cafe">☕ 스터디카페 들어가기</button></section>');
+
+    h.push('<section class="card tight"><div class="card-head"><h2>🧭 마을 산책 안내</h2></div><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:5px;color:var(--ink-2);font-weight:600">' +
+      "<li>내 캐릭터를 움직여 <b>친구네 집</b> 앞에 가면 <b>🚪 들어가기</b> 버튼이 떠요.</li>" +
+      "<li>친구 숲에 들어가면 친구가 배치한 소품·작물·펫을 구경하고 <b>한줄 대화·방명록</b>을 남길 수 있어요.</li>" +
+      "<li>가운데 <b>☕ OSS 스터디카페</b>에서 빈 자리에 앉으면 독서 타이머가 시작되고 포인트를 받아요.</li>" +
+      "<li>집을 직접 클릭해도 바로 들어갈 수 있어요.</li></ul></section>");
+    h.push("</div></div></main>");
+    return h.join("");
+  }
+
+  /* ---------- 친구네 집 놀러가기 ---------- */
+  function visitView(me) {
+    var m = S.memberById(ui.visitId);
+    if (!m || m.id === me.id) { ui.tab = "village"; return villageView(me); }
+    var now = Date.now();
+    var g = S.gardenOf(m.id);
+    var items = S.gardenItems(g);
+    var plots = [];
+    for (var i = 0; i < S.CATALOG.plotCount; i++) plots.push(S.plotView(g, i, now));
+    var st = S.stats(m.id);
+    var av = S.avatarOf(me);
+    var gb = S.guestbookOf(m.id);
+    var myG = S.gardenOf(me.id);
+    var myPet = myG.pet || "";
+    var h = [];
+    h.push('<main class="view"><div class="visit-head"><button class="btn sm ghost" data-act="tab" data-tab="village">← 마을 산책</button>' +
+      '<div class="grow"><b style="font-size:16px">🏡 ' + esc(m.name) + '의 숲</b> ' + rolePill(m.role) + "</div>" +
+      '<div class="row" style="gap:6px"><button class="btn sm ghost" data-act="tab" data-tab="garden">내 숲 가기</button></div></div>');
+    h.push('<div class="two-col"><div class="col" style="display:grid;gap:16px">');
+    h.push('<div class="scene-wrap">');
+    h.push('<div class="yard-stage" id="visitStage">');
+    h.push(A.garden({
+      house: g.house || 1, items: items, pet: g.pet, plots: plots, name: m.name,
+      actor: { x: ui.pos.visit.x, y: ui.pos.visit.y, color: av.color, hat: av.hat },
+      petPos: myPet ? ui.petPos.visit : null, interactive: true
+    }));
+    h.push(joystickHtml());
+    h.push(tapMarkHtml());
+    h.push("</div>");
+    h.push('<div class="scene-badge">🏡 ' + esc((S.CATALOG.house[(g.house || 1) - 1] || {}).name || "작은 오두막") + " Lv." + (g.house || 1) + "</div>");
+    h.push('<div class="scene-pts">📚 ' + st.books + "권 · ⏱️ " + fmtMin(st.time) + "</div>");
+    h.push("</div>");
+    h.push('<div class="yard-bar"><span class="yard-tip">' + (isTouch ? "조이스틱·탭으로 친구 마당을 걸어 다니며 구경해요" : "방향키·WASD 또는 클릭으로 친구 마당을 걸어 다니며 구경해요") + "</span></div>");
+    h.push('<div class="stat-row">');
+    h.push('<div class="stat"><div class="k">📚 읽은 책</div><div class="v">' + st.books + "<small>권</small></div></div>");
+    h.push('<div class="stat"><div class="k">⏱️ 독서 시간</div><div class="v" style="font-size:15px">' + fmtMin(st.time) + "</div></div>");
+    h.push('<div class="stat"><div class="k">🏡 집</div><div class="v" style="font-size:15px">Lv.' + (g.house || 1) + "</div></div>");
+    h.push("</div>");
+    h.push("</div>");
+
+    h.push('<div class="col" style="display:grid;gap:16px">');
+    h.push('<section class="card"><div class="card-head"><h2>💬 실시간 한줄 대화 · 방명록</h2><span class="sub">' + gb.length + "개</span></div>");
+    h.push('<div class="chat-list" id="visitChat">');
+    if (!gb.length) h.push('<div class="empty" style="padding:16px 10px"><span class="big">💌</span>아직 남긴 말이 없어요.<br>' + esc(m.name) + "에게 첫 한마디를 남겨 보세요!</div>");
+    else {
+      gb.slice().reverse().forEach(function (e) {
+        var from = S.memberById(e.fromId);
+        var av2 = from ? S.avatarOf(from) : { color: "#8A9187" };
+        h.push('<div class="chat-row' + (e.fromId === me.id ? " me" : "") + '">' +
+          '<span class="mini-ava" style="background:' + av2.color + '">' + esc(initial(e.fromName)) + "</span>" +
+          '<div class="chat-bubble"><b>' + esc(e.fromName) + "</b> " + esc(e.text) + ' <span class="tiny muted">' + ago(e.ts) + "</span></div></div>");
+      });
+    }
+    h.push("</div>");
+    h.push('<div class="cmt-form" style="margin-top:10px"><input class="input" id="visitChatInput" maxlength="120" placeholder="' + esc(m.name) + '에게 응원 한마디 (최대 120자)" data-enter="guest:submit" data-id="' + m.id + '">' +
+      '<button class="btn sm" data-act="guest:submit" data-id="' + m.id + '">남기기</button></div>');
+    h.push('<p class="tiny muted" style="margin-top:6px">친구가 남긴 말도 실시간으로 나타나요 ✨</p></section>');
+
+    h.push('<section class="card tight"><div class="card-head"><h2>🎀 ' + esc(m.name) + "의 마당 소품</h2><span class=\"sub\">" + items.length + "개</span></div>");
+    if (!items.length) h.push('<p class="small muted">아직 마당에 놓은 소품이 없어요.</p>');
+    else h.push('<div class="row wrap" style="gap:6px">' + items.map(function (it) { var d = S.itemById(it.id) || {}; return '<span class="pill">' + (d.icon || "🎀") + " " + esc(d.name || it.id) + "</span>"; }).join("") + "</div>");
+    h.push('<p class="tiny muted" style="margin-top:8px">📖 독서록 ' + st.books + "권 · ⏱️ 독서 시간 " + fmtMin(st.time) + (g.pet ? " · 🐾 " + esc((S.petById(g.pet) || {}).name || g.pet) : "") + "</p></section>");
+    h.push("</div></div></main>");
+    return h.join("");
+  }
+
+  /* ---------- ☕ OSS 스터디카페 ---------- */
+  function cafeView(me) {
+    var now = Date.now();
+    var seats = S.CATALOG.seats;
+    var states = seats.map(function (def) { return S.seatState(def.id, now); });
+    var mine = null;
+    states.forEach(function (v) { if (v && !v.empty && v.mine) mine = v; });
+    var st = S.studyStats(me.id);
+    var dbl = S.activeDouble(now);
+    var chat = S.cafeChat(40);
+    var capNow = dbl ? S.CATALOG.studyDayCap * 2 : S.CATALOG.studyDayCap;
+    var h = [];
+    h.push('<main class="view"><div class="visit-head"><button class="btn sm ghost" data-act="tab" data-tab="village">← 마을 산책</button>' +
+      '<div class="grow"><b style="font-size:16px">☕ OSS 스터디카페</b> <span class="pill mint">함께 읽는 독서방</span></div>' +
+      (dbl ? '<span class="pill gold">🍁 2배 이벤트 중</span>' : "") + "</div>");
+    h.push('<div class="two-col cafe-layout"><div class="col" style="display:grid;gap:16px">');
+
+    h.push('<section class="card cafe-card" style="padding:0;overflow:hidden">');
+    h.push('<div class="cafe-decor">' + A.cafeDecor() + "</div>");
+    h.push('<div class="cafe-seats">');
+    states.forEach(function (v) {
+      if (!v) return;
+      var def = v.def;
+      var cls = "seat" + (v.empty ? " empty" : " taken") + (v.mine ? " mine" : "");
+      h.push('<button class="' + cls + '" data-act="cafe:seat" data-seat="' + def.id + '">');
+      h.push('<span class="seat-top"><span class="seat-ic">' + def.icon + '</span><span class="seat-nm">' + esc(def.name) + "</span></span>");
+      if (v.empty) {
+        h.push('<span class="seat-vis seat-free">🪑</span>');
+        h.push('<span class="seat-st"><span class="nm">빈 자리</span><span class="tiny muted">눌러서 앉기</span></span>');
+        if (v.staleOf) h.push('<span class="seat-book tiny muted">' + esc(v.staleOf.name) + "님 잠시 자리 비움</span>");
+      } else {
+        var mm = S.memberById(v.memberId) || { name: v.name, color: "#2D6A4F" };
+        h.push('<span class="seat-vis">' + charSvgOf(mm, 32) + "</span>");
+        h.push('<span class="seat-st"><span class="nm">' + esc(v.name) + (v.mine ? ' <small>(나)</small>' : "") + "</span>" +
+          (v.mine
+            ? '<span class="seat-timer" data-timer-start="' + v.startedAt + '">' + fmtClock(now - v.startedAt) + "</span>"
+            : '<span class="seat-timer small"><span data-since-start="' + v.startedAt + '">' + Math.floor((now - v.startedAt) / 60000) + "분째</span></span>") +
+          "</span>");
+        h.push('<span class="seat-book">' + (v.book ? "📖 " + esc(v.book) : '<span class="muted">책 제목 없음</span>') + "</span>");
+      }
+      h.push("</button>");
+    });
+    h.push("</div></section>");
+
+    if (mine) {
+      var mins = Math.floor((now - mine.startedAt) / 60000);
+      var nextTier = S.nextStudyTier(mins);
+      var prevMin = 0;
+      S.CATALOG.studyTiers.slice().sort(function (a, b) { return a.min - b.min; }).forEach(function (t) { if (mins >= t.min) prevMin = t.min; });
+      var pct = nextTier ? Math.min(100, Math.round((mins - prevMin) / Math.max(1, nextTier.min - prevMin) * 100)) : 100;
+      h.push('<section class="card study-mine">');
+      h.push('<div class="card-head"><h2>⏱️ 내 독서 타이머</h2><span class="sub">' + mine.def.icon + " " + esc(mine.def.name) + "</span></div>");
+      h.push('<div class="study-timer" data-timer-start="' + mine.startedAt + '">' + fmtClock(now - mine.startedAt) + "</div>");
+      h.push('<div class="row" style="margin-top:10px;gap:8px;align-items:flex-end">');
+      h.push('<div class="field grow" style="margin:0"><label for="cafeBook">읽는 책 제목 (선택)</label>' +
+        '<input class="input" id="cafeBook" maxlength="80" placeholder="예) Charlotte\'s Web / 마당을 나온 암탉" value="' + esc(mine.book || "") + '" data-enter="cafe:book"></div>');
+      h.push('<button class="btn sm ghost" data-act="cafe:book">저장</button>');
+      h.push("</div>");
+      h.push('<div class="study-prog"><div class="row"><span class="tiny" style="font-weight:800">' + (nextTier ? "다음 보상: " + nextTier.min + "분 → +" + nextTier.base + "P" : "모든 보상 도달! 🎉") + "</span>" +
+        '<span class="tiny muted" style="margin-left:auto">지금 ' + fmtMin(mins) + " 읽음</span></div>" +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div></div>');
+      h.push('<button class="btn maple block" style="margin-top:12px" data-act="cafe:stand">☕ 일어서기 · 독서 마치기</button>');
+      h.push('<p class="tiny muted" style="margin-top:8px">10분 +50P · 20분 +100P · 30분 +150P · 60분 +250P · 하루 최대 300P' + (dbl ? " (지금 2배 이벤트! 🍁)" : "") + "</p>");
+      h.push("</section>");
+    } else {
+      h.push('<section class="card tight"><div class="row"><span style="font-size:24px">🪑</span><div class="grow"><b style="font-size:13.5px">빈 자리를 눌러 독서를 시작하세요!</b>' +
+        '<div class="tiny muted">앉는 순간부터 타이머가 시작되고, 일어설 때 읽은 시간이 쌓여요. 10분 넘게 읽으면 포인트도 받아요.</div></div></div></section>');
+    }
+    h.push("</div>");
+
+    h.push('<div class="col" style="display:grid;gap:16px">');
+    h.push('<section class="card"><div class="card-head"><h2>💬 응원 스탬프 · 한줄 대화</h2><span class="sub">' + chat.length + "개</span></div>");
+    h.push('<div class="cafe-stamps">');
+    [["☕", "☕ 커피 한 모금"], ["🔥", "🔥 힘내요"], ["👏", "👏 잘 읽고 있어요"]].forEach(function (s) {
+      h.push('<button class="stamp-btn" data-act="cafe:stamp" data-stamp="' + s[0] + '">' + s[1] + "</button>");
+    });
+    h.push("</div>");
+    h.push('<div class="chat-list cafe-chat">');
+    if (!chat.length) h.push('<div class="empty" style="padding:14px 10px"><span class="big">☕</span>아직 응원이 없어요.<br>함께 읽는 친구에게 첫 응원을 보내 보세요!</div>');
+    else {
+      chat.slice(-30).forEach(function (c) {
+        var from = S.memberById(c.memberId);
+        var av2 = from ? S.avatarOf(from) : { color: "#8A9187" };
+        if (c.stamp && !c.text) {
+          h.push('<div class="chat-row' + (c.memberId === me.id ? " me" : "") + '"><span class="mini-ava" style="background:' + av2.color + '">' + esc(initial(c.name)) + "</span>" +
+            '<div class="chat-bubble stamp"><b>' + esc(c.name) + '</b> <span class="stamp-emoji">' + esc(c.stamp) + '</span> <span class="tiny muted">' + ago(c.ts) + "</span></div></div>");
+        } else {
+          h.push('<div class="chat-row' + (c.memberId === me.id ? " me" : "") + '"><span class="mini-ava" style="background:' + av2.color + '">' + esc(initial(c.name)) + "</span>" +
+            '<div class="chat-bubble">' + (c.stamp ? '<span class="stamp-emoji small">' + esc(c.stamp) + "</span> " : "") + "<b>" + esc(c.name) + "</b> " + esc(c.text) + ' <span class="tiny muted">' + ago(c.ts) + "</span></div></div>");
+        }
+      });
+    }
+    h.push("</div>");
+    h.push('<div class="cmt-form" style="margin-top:10px"><input class="input" id="cafeChatInput" maxlength="80" placeholder="함께 읽는 친구에게 한마디 (최대 80자)" data-enter="cafe:chat-submit">' +
+      '<button class="btn sm" data-act="cafe:chat-submit">보내기</button></div></section>');
+
+    h.push('<section class="card tight"><div class="card-head"><h2>🎁 스터디카페 보상 안내</h2></div>');
+    h.push('<div class="tier-list">');
+    S.CATALOG.studyTiers.slice().sort(function (a, b) { return a.min - b.min; }).forEach(function (t) {
+      h.push('<div class="tier-row"><span>⏱️ ' + t.min + "분 이상</span><b>+" + t.base + "P</b></div>");
+    });
+    h.push("</div>");
+    h.push('<p class="tiny muted" style="margin:8px 0 4px">일어서기(독서 마치기)를 누르면 경과 시간이 <b>누적 독서 시간</b>에 기록돼요. 하루 보상은 기본 <b>300P</b>까지, 🍁 2배 이벤트 중에는 2배(최대 600P)로 받아요.</p>');
+    h.push('<div class="kv"><span class="k">⏱️ 내 누적 독서 시간</span><span>' + fmtMin(st.minutes) + "</span></div>");
+    h.push('<div class="kv"><span class="k">🎁 오늘 받은 보너스</span><span>' + st.todayPoints + "P / " + capNow + "P</span></div>");
+    h.push('<div class="kv"><span class="k">📖 독서 세션</span><span>' + st.sessions + "번</span></div>");
+    h.push('<p class="tiny muted" style="margin-top:6px">내 캐릭터 한 명당 한 자리예요. 다른 자리를 누르면 옮겨 앉고 타이머는 이어져요. 앱을 5분 넘게 보고 있지 않으면 자리가 다른 친구에게 양보될 수 있어요.</p>');
+    h.push("</section>");
+    h.push("</div></div></main>");
+    return h.join("");
+  }
+
+  /* ---------- 장면 마운트 · 이동 ---------- */
+  function gardenStageTap(x, y) {
+    if (!ui.placeSelected) { toast("먼저 옮길 소품을 고르세요 (아래 소품 목록)", ""); return; }
+    var r = S.placeOwnedItem(ui.placeSelected, x, y);
+    if (!r.ok) { toast(r.msg || "옮길 수 없어요", "bad"); return; }
+    var it = S.itemById(ui.placeSelected) || {};
+    toast("📍 " + (it.name || "소품") + " 위치를 저장했어요 (" + r.x + ", " + r.y + ")", "good");
+  }
+
+  function openVisit(id) {
+    if (!S.memberById(id)) return;
+    if (S.me() && S.me().id === id) { ui.tab = "garden"; }
+    else { ui.visitId = id; ui.tab = "visit"; }
+    ui.placeMode = false; ui.placeSelected = "";
+    closeModal(); window.scrollTo(0, 0); render();
+  }
+
+  function mountScene() {
+    if (!window.Scene) return;
+    var me = S.me(); if (!me) { window.Scene.unmount(); return; }
+    var blocked = function () { return !!ui.modal; };
+    if (ui.tab === "garden") {
+      var g = S.gardenOf(me.id);
+      window.Scene.mount(document.getElementById("gardenStage"), {
+        kind: "garden",
+        bounds: { x1: 26, x2: 634, y1: 224, y2: 346, s0: 0.86, s1: 1.05 },
+        pos: ui.pos.garden, petPos: ui.petPos.garden, pet: g.pet || "",
+        speed: 150, placeMode: ui.placeMode, blocked: blocked,
+        onStageTap: gardenStageTap,
+        onItemMove: function (id, x, y) {
+          var r = S.placeOwnedItem(id, x, y);
+          if (r.ok) { var it = S.itemById(id) || {}; toast("📍 " + (it.name || "소품") + " 위치를 저장했어요 (" + r.x + ", " + r.y + ")", "good"); }
+          else toast(r.msg || "옮길 수 없어요", "bad");
+        },
+        onItemSelect: function (id) { ui.placeSelected = (ui.placeSelected === id) ? "" : id; render(); },
+        onDragStart: function () { ui.dragging = true; },
+        onDragEnd: function () { ui.dragging = false; if (ui.pendingRender) { ui.pendingRender = false; render(); } }
+      });
+    } else if (ui.tab === "visit" && ui.visitId) {
+      var myG = S.gardenOf(me.id);
+      window.Scene.mount(document.getElementById("visitStage"), {
+        kind: "visit",
+        bounds: { x1: 26, x2: 634, y1: 224, y2: 346, s0: 0.86, s1: 1.05 },
+        pos: ui.pos.visit, petPos: ui.petPos.visit, pet: myG.pet || "",
+        speed: 150, blocked: blocked
+      });
+    } else if (ui.tab === "village") {
+      window.Scene.mount(document.getElementById("villageStage"), {
+        kind: "village",
+        bounds: { x1: 30, x2: 630, y1: 150, y2: 408, s0: 0.80, s1: 1.02 },
+        pos: ui.pos.village, petPos: null, pet: "",
+        speed: 165, blocked: blocked,
+        targets: villageTargets(me, villageHouseMembers(me))
+      });
+    } else {
+      window.Scene.unmount();
+    }
+  }
+
   /* ---------- 순위 ---------- */
   function rankView(me) {
     var members = S.liveMembers();
-    var rows = members.map(function (m) {
-      var s = S.stats(m.id);
-      return { m: m, s: s };
-    });
+    var rows = members.map(function (m) { return { m: m, s: S.stats(m.id) }; });
     var metric = ui.rankMetric;
     var sorted = rows.slice().sort(function (a, b) {
       if (metric === "en") return b.s.en - a.s.en || b.s.books - a.s.books;
       if (metric === "ko") return b.s.ko - a.s.ko || b.s.books - a.s.books;
       if (metric === "cheer") return b.s.cheer - a.s.cheer || b.s.books - a.s.books;
+      if (metric === "time") return (b.s.time || 0) - (a.s.time || 0) || b.s.books - a.s.books;
       return b.s.books - a.s.books || b.s.points - a.s.points;
     });
-    var labels = { total: "📚 전체", en: "🇨🇦 영어", ko: "🇰🇷 한국", cheer: "💖 응원" };
-    var unit = { total: "권", en: "권", ko: "권", cheer: "번" };
+    var labels = { total: "📚 전체", en: "🇨🇦 영어", ko: "🇰🇷 한국", cheer: "💖 응원", time: "⏱️ 시간" };
+    var titles = { total: "📚 전체 권수", en: "🇨🇦 영어책 왕", ko: "🇰🇷 한국책 왕", cheer: "💖 응원왕", time: "⏱️ 독서시간 왕" };
+    var unit = { total: "권", en: "권", ko: "권", cheer: "번", time: "" };
     var h = [];
     h.push('<main class="view"><div class="two-col"><div class="col" style="display:grid;gap:16px">');
-    h.push('<section class="card"><div class="card-head"><h2>🏆 숲마을 순위</h2><span class="sub">' + labels[metric] + (metric === "cheer" ? "왕" : metric === "total" ? " 권수" : "책 왕") + "</span></div>");
-    h.push('<div class="seg" style="margin-bottom:12px;display:flex;gap:2px">');
-    ["total", "en", "ko", "cheer"].forEach(function (k) {
-      h.push('<button aria-pressed="' + (metric === k) + '" data-act="rank:metric" data-metric="' + k + '" style="flex:1;font-size:11.5px;padding:7px 3px;white-space:nowrap">' + labels[k] + "</button>");
+    h.push('<section class="card"><div class="card-head"><h2>🏆 숲마을 순위</h2><span class="sub">' + titles[metric] + "</span></div>");
+    h.push('<div class="seg rank-seg">');
+    ["total", "en", "ko", "cheer", "time"].forEach(function (k) {
+      h.push('<button aria-pressed="' + (metric === k) + '" data-act="rank:metric" data-metric="' + k + '">' + labels[k] + "</button>");
     });
     h.push("</div>");
     h.push('<div class="rank-list">');
     sorted.slice(0, 8).forEach(function (r, i) {
-      var val = metric === "en" ? r.s.en : metric === "ko" ? r.s.ko : metric === "cheer" ? r.s.cheer : r.s.books;
+      var val = metric === "en" ? r.s.en : metric === "ko" ? r.s.ko : metric === "cheer" ? r.s.cheer : metric === "time" ? (r.s.time || 0) : r.s.books;
       var medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1);
+      var sc = metric === "time" ? fmtMin(val) : (val + "<small>" + unit[metric] + "</small>");
       h.push('<div class="rank-row' + (r.m.id === me.id ? " me" : "") + '">' +
         '<span class="pos' + (i < 3 ? " m" : "") + '">' + medal + "</span>" +
         ava(r.m) +
         '<span class="nm">' + esc(r.m.name) + (r.m.id === me.id ? " <span class='tiny muted'>(나)</span>" : "") + "</span>" +
-        '<span class="sc">' + val + "<small>" + unit[metric] + "</small></span></div>");
+        '<span class="sc">' + sc + "</span></div>");
     });
     if (!sorted.length) h.push('<div class="empty"><span class="big">🏅</span>아직 순위가 없어요.</div>');
     h.push("</div></section>");
@@ -666,7 +1095,7 @@
         var fp = [];
         for (var i = 0; i < S.CATALOG.plotCount; i++) fp.push(S.plotView(fg, i, Date.now()));
         h.push('<button class="friend" data-act="visit:open" data-id="' + f.id + '">' +
-          '<div class="thumb">' + A.garden({ house: fg.house || 1, items: Object.keys(fg.placed || {}), pet: fg.pet, plots: fp, name: "" }) + "</div>" +
+          '<div class="thumb">' + A.garden({ house: fg.house || 1, items: S.gardenItems(fg), pet: fg.pet, plots: fp, name: "" }) + "</div>" +
           '<div class="fb"><div class="fn">' + esc(f.name) + rolePill(f.role) + "</div>" +
           '<div class="fs">' + S.stats(f.id).books + "권 · " + esc((S.CATALOG.house[(fg.house || 1) - 1] || {}).name || "") + "</div></div></button>");
       });
@@ -683,9 +1112,11 @@
     var bTotal = best(function (m) { return ms.byMember[m.id] || 0; });
     var bEn = best(function (m) { return S.stats(m.id).en; });
     var bCheer = best(function (m) { return S.stats(m.id).cheer; });
+    var bTime = best(function (m) { return S.studyMinutes(m.id, ms.from); });
     h.push('<div class="kv"><span class="k">📚 이달의 독서왕</span><span>' + (bTotal ? esc(bTotal.m.name) + " · " + bTotal.v + "권" : "—") + "</span></div>");
     h.push('<div class="kv"><span class="k">🇨🇦 영어책 왕</span><span>' + (bEn ? esc(bEn.m.name) + " · " + bEn.v + "권" : "—") + "</span></div>");
     h.push('<div class="kv"><span class="k">💖 응원왕</span><span>' + (bCheer ? esc(bCheer.m.name) + " · " + bCheer.v + "번" : "—") + "</span></div>");
+    h.push('<div class="kv"><span class="k">⏱️ 독서시간 왕</span><span>' + (bTime ? esc(bTime.m.name) + " · " + fmtMin(bTime.v) : "—") + "</span></div>");
     h.push("</section>");
     h.push("</div></div></main>");
     return h.join("");
@@ -708,6 +1139,11 @@
     h.push('<div class="kv"><span class="k">🍁 포인트</span><span>' + pts.toLocaleString() + "P</span></div>");
     h.push('<div class="kv"><span class="k">📚 읽은 책</span><span>' + st.books + "권 (🇨🇦 " + st.en + " / 🇰🇷 " + st.ko + ")</span></div>");
     h.push('<div class="kv"><span class="k">💖 보낸 응원</span><span>' + st.cheer + "번</span></div>");
+    h.push('<div class="kv"><span class="k">⏱️ 독서 시간</span><span>' + fmtMin(st.time) + "</span></div>");
+    var av = S.avatarOf(me);
+    var hatName = "기본";
+    S.CATALOG.hats.forEach(function (hh) { if (hh.id === av.hat) hatName = hh.name; });
+    h.push('<div class="row" style="margin-top:4px;gap:10px">' + charSvg(av, 40) + '<div class="grow"><div class="tiny muted">내 캐릭터</div><div class="small" style="font-weight:800">' + esc(hatName) + '</div></div><button class="btn xs ghost" data-act="avatar:open">🎨 꾸미기</button></div>');
     h.push("</section>");
 
     h.push('<section class="card"><div class="card-head"><h2>🔑 PIN 바꾸기</h2></div>');
@@ -810,6 +1246,12 @@
       if (!m) { closeModal(); return; }
       title = "🏡 " + m.name + "의 숲";
       body = visitBody(m);
+    } else if (t === "avatar") {
+      title = "🎨 내 캐릭터 꾸미기";
+      body = avatarBody();
+    } else if (t === "studyDone") {
+      title = "☕ 독서 완료!";
+      body = studyDoneBody(d);
     } else if (t === "confirm") {
       title = d.title || "확인";
       body = '<div class="guide-sec"><p>' + esc(d.msg || "") + "</p></div>" +
@@ -836,6 +1278,50 @@
     return h.join("");
   }
 
+  function avatarBody() {
+    var me = S.me();
+    var av = ui.avatarDraft || S.avatarOf(me);
+    var h = [];
+    h.push('<div class="avatar-preview">' + charSvg(av, 96) + '<div class="tiny muted">내 숲 · 마을 산책 · 스터디카페에 이 모습으로 나와요!</div></div>');
+    h.push('<div class="sec-title">모자 테마</div><div class="hat-grid">');
+    S.CATALOG.hats.forEach(function (hh) {
+      h.push('<button class="role-card hat-card" aria-pressed="' + (av.hat === hh.id) + '" data-act="avatar:hat" data-id="' + hh.id + '"><strong>' + hh.icon + ' ' + esc(hh.name) + '</strong><span>' + esc(hh.note) + '</span></button>');
+    });
+    h.push('</div><div class="sec-title">옷 색깔</div><div class="color-grid">');
+    S.CATALOG.colors.forEach(function (c) {
+      h.push('<button class="color-dot" style="background:' + c + '" aria-pressed="' + (av.color === c) + '" data-act="avatar:color" data-id="' + c + '" aria-label="색 ' + c + '"></button>');
+    });
+    h.push('</div><button class="btn block" data-act="avatar:save">이 모습으로 저장하기</button>');
+    return h.join("");
+  }
+
+  function studyDoneBody(d) {
+    var h = [];
+    h.push('<div class="study-done">');
+    h.push('<div class="done-time">⏱️ ' + fmtMin(d.minutes || 0) + '</div>');
+    if ((d.minutes || 0) < 1) {
+      h.push('<p class="small muted" style="text-align:center">1분이 안 돼서 기록이 없어요.<br>다음엔 조금 더 읽어 봐요!</p>');
+    } else {
+      h.push('<p class="small" style="text-align:center;font-weight:700">독서 시간이 누적 기록에 저장됐어요!</p>');
+      if (d.points > 0) {
+        h.push('<div class="done-pts">+' + d.points + 'P' + (d.doubled ? ' · 🍁 2배 이벤트 적용!' : '') + '</div>');
+        if (d.capped) h.push('<p class="tiny muted" style="text-align:center">오늘 보상 상한(기본 300P)에 닿아 +' + d.allowedBase + 'P만 받았어요.</p>');
+      } else if (d.rawBase > 0 && d.allowedBase === 0) {
+        h.push('<p class="tiny muted" style="text-align:center">오늘 보상 상한(300P)을 모두 받았어요. 내일 또 받아요!</p>');
+      } else {
+        h.push('<p class="tiny muted" style="text-align:center">10분 이상 읽으면 포인트를 받아요 (지금까지 ' + (d.minutes || 0) + '분). 읽은 시간은 차곡차곡 쌓였어요.</p>');
+      }
+      h.push('<div class="kv"><span class="k">🎁 오늘 보상 한도 사용</span><span>' + d.usedAfter + 'P / 300P</span></div>');
+    }
+    if (d.book) h.push('<div class="kv"><span class="k">📖 읽은 책</span><span>' + esc(d.book) + '</span></div>');
+    h.push('</div>');
+    h.push('<div class="row" style="gap:8px">');
+    h.push('<button class="btn ghost grow" data-act="modal:close">닫기</button>');
+    h.push('<button class="btn grow" data-act="study:to-log">📖 방금 읽은 책 독서록으로 남기기</button>');
+    h.push('</div>');
+    return h.join("");
+  }
+
   function visitBody(m) {
     var g = S.gardenOf(m.id);
     var now = Date.now();
@@ -844,7 +1330,7 @@
     var st = S.stats(m.id);
     var gb = S.guestbookOf(m.id);
     var h = [];
-    h.push('<div class="scene-wrap">' + A.garden({ house: g.house || 1, items: Object.keys(g.placed || {}), pet: g.pet, plots: plots, name: m.name }) +
+    h.push('<div class="scene-wrap">' + A.garden({ house: g.house || 1, items: S.gardenItems(g), pet: g.pet, plots: plots, name: m.name }) +
       '<div class="scene-badge">🏡 ' + esc((S.CATALOG.house[(g.house || 1) - 1] || {}).name || "") + " Lv." + (g.house || 1) + "</div></div>");
     h.push('<div class="stat-row">');
     h.push('<div class="stat"><div class="k">📚 읽은 책</div><div class="v">' + st.books + "<small>권</small></div></div>");
@@ -879,27 +1365,71 @@
         "<li>아래 <span class='kbd'>독서록</span> 탭에서 🇰🇷 한국책 / 🇨🇦 영어책을 고르고 제목을 적어요.</li>" +
         "<li>한국책 +150P, 영어책 +200P! 이벤트 때는 2배예요.</li>" +
         "<li>한 줄 생각과 🎲 오늘의 미션은 하고 싶을 때만!</li></ul></div>");
-      h.push('<div class="guide-sec"><h4>🌱 내 숲 꾸미기</h4><ul>' +
-        "<li>포인트로 씨앗을 사서 밭에 심어요. 다 자라면 수확해서 포인트를 받아요.</li>" +
-        "<li>집을 10단계까지 키우고, 그네·분수·국기 같은 걸 마당에 놓아요.</li>" +
-        "<li>비버·진돗개 같은 펫과 함께 다닐 수 있어요.</li></ul></div>");
-      h.push('<div class="guide-sec"><h4>👋 친구 응원하기</h4><p>친구 독서록에 👏 🍁 ❤️ 를 누르고 한마디 남겨요. 친구 이름을 누르면 그 친구의 숲에 놀러 갈 수 있어요.</p></div>');
+
+      h.push('<div class="guide-sec"><h4>🚶 내 숲에서 캐릭터 걷기</h4><ul>' +
+        "<li><span class='kbd'>내 숲</span> 탭에서 내 캐릭터가 마당을 걸어 다녀요.</li>" +
+        "<li><b>PC</b>: 방향키 ← ↑ ↓ → 또는 <span class='kbd'>W</span><span class='kbd'>A</span><span class='kbd'>S</span><span class='kbd'>D</span> / <b>모바일</b>: 왼쪽 아래 <b>조이스틱</b>을 밀거나 <b>마당을 탭</b>하면 그곳으로 걸어가요.</li>" +
+        "<li>입양한 펫은 내 캐릭터를 졸졸 따라다녀요 🐾</li>" +
+        "<li><b>🎨 캐릭터 꾸미기</b>에서 🇨🇦 캐나다 메이플 비니 / 🇰🇷 한국 태극 갓 같은 모자와 옷 색깔을 바꿀 수 있어요.</li></ul></div>");
+
+      h.push('<div class="guide-sec"><h4>🛠️ 소품 위치 옮기기</h4><ul>' +
+        "<li><span class='kbd'>🛠️ 소품 배치하기</span>를 누르면 마당의 소품에 점선 틀이 생겨요.</li>" +
+        "<li><b>끌기</b>: 소품을 손가락(마우스)으로 잡고 원하는 자리로 끌어다 놓아요.</li>" +
+        "<li><b>탭</b>: 아래 목록에서 소품을 고른 뒤, 마당에서 놓고 싶은 곳을 탭해요.</li>" +
+        "<li>위치는 자동 저장돼서 친구가 놀러 왔을 때도 똑같이 보여요! (마당에는 최대 8개)</li></ul></div>");
+
+      h.push('<div class="guide-sec"><h4>🏘️ 마을 산책 · 친구 집 놀러가기</h4><ul>' +
+        "<li><span class='kbd'>산책</span> 탭에서 우리 마을 친구들의 집이 모인 마을 광장을 걸어 다녀요.</li>" +
+        "<li>친구네 집 앞에 가면 <b>🚪 OO네 집 들어가기</b> 버튼이 떠요. 집을 직접 눌러도 들어가요.</li>" +
+        "<li>친구 숲에서는 친구가 배치한 소품·작물·펫을 구경하고 <b>한줄 대화·방명록</b>을 남길 수 있어요. 친구가 남긴 말도 실시간으로 보여요!</li></ul></div>");
+
+      h.push('<div class="guide-sec"><h4>☕ OSS 스터디카페에서 독서하기</h4><ul>' +
+        "<li>마을 한가운데 <b>☕ OSS 스터디카페</b>에 들어가 빈 자리(창가석·단풍 테이블·메이플 소파·태극 책상 등 8석)를 누르면 내 캐릭터가 앉고 <b>그 순간부터 독서 타이머</b>가 시작돼요! (초·분·시로 계속 올라가요)</li>" +
+        "<li>읽는 책 제목은 선택! 적어 두면 다른 친구도 내가 무슨 책을 읽는지 볼 수 있어요.</li>" +
+        "<li><b>☕ 일어서기</b>를 누르면 읽은 시간이 <b>누적 독서 시간</b>에 저장되고 보상 포인트를 받아요:</li></ul>" +
+        '<div class="tier-list" style="margin-top:8px">' +
+        '<div class="tier-row"><span>⏱️ 10분 이상</span><b>+50P</b></div>' +
+        '<div class="tier-row"><span>⏱️ 20분 이상</span><b>+100P</b></div>' +
+        '<div class="tier-row"><span>⏱️ 30분 이상</span><b>+150P</b></div>' +
+        '<div class="tier-row"><span>⏱️ 60분 이상</span><b>+250P</b></div>' +
+        '</div>' +
+        '<ul style="margin-top:8px"><li>하루에 받을 수 있는 보상은 기본 <b>300P</b>까지! 🍁 2배 이벤트 중에는 보상이 2배(최대 600P)예요.</li>' +
+        "<li>함께 읽는 친구에게 ☕ 🔥 👏 <b>응원 스탬프</b>나 한줄 대화를 보내요.</li>" +
+        "<li>일어서면 <b>📖 방금 읽은 책 바로 독서록으로 남기기</b> 버튼이 떠요.</li>" +
+        "<li>다른 자리를 누르면 옮겨 앉을 수 있고 타이머는 이어져요. 한 명당 한 자리!</li></ul></div>");
+
+      h.push('<div class="guide-sec"><h4>👋 친구 응원하기</h4><p>친구 독서록에 👏 🍁 ❤️ 를 누르고 한마디 남겨요. <b>순위</b> 탭에서는 📚 전체·🇨🇦 영어·🇰🇷 한국·💖 응원·⏱️ 독서시간 왕을 볼 수 있어요.</p></div>');
     } else if (ui.guideTab === "parent") {
       h.push('<div class="guide-sec"><h4>🚪 가입은 1분</h4><ul>' +
         "<li>처음 가입 탭 → <b>학부모</b> 선택 → 이름과 4자리 PIN → 모임 코드 입력.</li>" +
         "<li>아이가 먼저 가입해 있으면 목록에서 <b>내 자녀</b>를 골라 연결해요.</li>" +
         "<li>학부모도 본인 독서록과 마을 꾸미기에 참여할 수 있어요.</li></ul></div>");
-      h.push('<div class="guide-sec"><h4>📚 아이 기록 보기</h4><p>독서록 탭에서 아이가 올린 기록을 모두 볼 수 있고, 👏 🍁 ❤️ 와 응원 댓글을 남길 수 있어요. 순위 탭에서 영어책·한국책 순위도 확인해요.</p></div>');
+      h.push('<div class="guide-sec"><h4>📚 아이 기록 보기</h4><p>독서록 탭에서 아이가 올린 기록을 모두 볼 수 있고, 👏 🍁 ❤️ 와 응원 댓글을 남길 수 있어요. 순위 탭에서 영어책·한국책·독서시간 순위도 확인해요.</p></div>');
       h.push('<div class="guide-sec"><h4>🍁 포인트와 이벤트</h4><p>한국책 150P, 영어책 200P. 관리자가 2배 이벤트를 켜면 그동안은 2배로 쌓여요. 포인트는 씨앗·집·꾸미기·펫에 써요.</p></div>');
+      h.push('<div class="guide-sec"><h4>🏘️ 마을 산책과 친구 집</h4><p>아이가 <b>산책</b> 탭에서 마을을 걸어 다니며 친구 집에 놀러 가고 방명록(한줄 대화)을 남길 수 있어요. 아이가 남긴 말은 모두에게 실시간으로 보이니 함께 살펴봐 주세요.</p></div>');
+      h.push('<div class="guide-sec"><h4>☕ 스터디카페와 독서 시간</h4><ul>' +
+        "<li>스터디카페 빈 자리에 앉으면 즉시 독서 타이머가 시작되고, 일어서면 누적 독서 시간이 기록돼요.</li>" +
+        "<li>보상: 10분 +50P · 20분 +100P · 30분 +150P · 60분 +250P (하루 최대 300P, 2배 이벤트 시 2배).</li>" +
+        "<li>10분이 안 되면 포인트는 없지만 읽은 시간은 누적돼요. 아이가 스스로 집중 시간을 늘려 가도록 응원해 주세요!</li>" +
+        "<li>5분 넘게 앱을 보고 있지 않으면 그 자리는 다른 친구에게 양보될 수 있어요.</li></ul></div>");
+      h.push('<div class="guide-sec"><h4>🛠️ 소품 배치와 캐릭터 꾸미기</h4><p>아이가 내 숲에서 캐릭터를 걸어 다니게 하고, 소품을 원하는 자리로 끌어 옮기고, 🇨🇦/🇰🇷 테마 모자와 색으로 캐릭터를 꾸밀 수 있어요. 위치는 자동 저장됩니다.</p></div>');
       h.push('<div class="guide-sec"><h4>🛠️ 부관리자</h4><p>총 관리자가 부관리자로 지정하면 공지 작성과 이벤트 발동을 할 수 있어요. (부관리자는 1명)</p></div>');
     } else {
       h.push('<div class="guide-sec"><h4>👑 총 관리자 계정</h4><p>처음 상태에 <b>지윤 / 5905</b> 계정이 들어 있어요. 설정 → PIN 바꾸기에서 꼭 바꿔 주세요.</p></div>');
       h.push('<div class="guide-sec"><h4>⚙️ 마을 운영</h4><ul>' +
         "<li>모임 코드와 이번 달 목표(권)를 바꿀 수 있어요.</li>" +
         "<li>🍁 독서포인트 2배(24시간), ⏩ 작물 6시간 빨리감기를 발동할 수 있어요.</li>" +
+        "<li>2배 이벤트를 켜면 독서록 포인트뿐 아니라 <b>스터디카페 보상</b>도 2배(최대 600P)로 지급돼요.</li>" +
         "<li>멤버 목록에서 <b>부관리자 지정</b>(1명), PIN 초기화, 내보내기가 가능해요.</li></ul></div>");
       h.push('<div class="guide-sec"><h4>📣 공지</h4><p>설정 탭에서 제목과 내용을 적어 공지를 올리면 홈 화면 맨 위에 보여요.</p></div>');
-      h.push('<div class="guide-sec"><h4>⚠️ 초기화</h4><p>설정 맨 아래에서 마을을 초기 상태(총 관리자 + 환영 공지)로 되돌릴 수 있어요. 되돌릴 수 없어요.</p></div>');
+      h.push('<div class="guide-sec"><h4>☕ 스터디카페 운영</h4><ul>' +
+        "<li>좌석 8석(창가석 A/B, 단풍 테이블 A/B, 메이플 소파, 태극 책상, 책장 옆 자리, 스탠드 자리)이 마을 광장 가운데에 있어요.</li>" +
+        "<li>착석 정보·시작 시각·책 제목은 Firebase <span class=\"kbd\">studyCafe/seats</span>, 응원·대화는 <span class=\"kbd\">studyCafe/chat</span>에 실시간 저장돼요.</li>" +
+        "<li>보상 기준: 10분 50P · 20분 100P · 30분 150P · 60분 250P. 하루 기본 상한 300P(2배 이벤트 중 600P).</li>" +
+        "<li>앱이 열려 있는 동안 60초마다 착석 신호를 보내고, 5분 넘게 신호가 없으면 그 자리는 빈 자리로 회복돼요.</li>" +
+        "<li>포인트 내역은 <span class=\"kbd\">ledger</span>에 <b>kind: study</b>로 남아 순위의 ⏱️ 독서시간 왕에 반영돼요.</li></ul></div>");
+      h.push('<div class="guide-sec"><h4>🛠️ 마당 소품 좌표</h4><p>멤버 마당의 소품 위치는 <span class="kbd">gardens[memberId].placedItems</span>에 <span class="kbd">[{id, x, y}]</span>로 저장돼요. 다른 친구가 놀러 오면 같은 배치를 그대로 봅니다.</p></div>');
+      h.push('<div class="guide-sec"><h4>⚠️ 초기화</h4><p>설정 맨 아래에서 마을을 초기 상태(총 관리자 + 환영 공지)로 되돌릴 수 있어요. 스터디카페 좌석·대화도 함께 지워지며 되돌릴 수 없어요.</p></div>');
     }
     return h.join("");
   }
@@ -914,6 +1444,7 @@
 
   function render() {
     if (!started) return;
+    if (ui.dragging) { ui.pendingRender = true; return; }
     root.hidden = false;
     var me = S.me();
     var sy = window.scrollY;
@@ -931,14 +1462,19 @@
       modalRoot.innerHTML = "";
       ui.modal = null;
       document.getElementById("boot").hidden = true;
+      if (window.Scene) window.Scene.unmount();
       restoreFields(fields);
       return;
     }
+    if (ui.tab === "visit" && (!ui.visitId || !S.memberById(ui.visitId) || ui.visitId === me.id)) ui.tab = "village";
     var body;
     if (ui.tab === "home") body = homeView(me);
+    else if (ui.tab === "village") body = villageView(me);
     else if (ui.tab === "feed") body = feedView(me);
     else if (ui.tab === "garden") body = gardenView(me);
     else if (ui.tab === "rank") body = rankView(me);
+    else if (ui.tab === "cafe") body = cafeView(me);
+    else if (ui.tab === "visit") body = visitView(me);
     else body = settingsView(me);
 
     root.innerHTML = topbar(me) + navTabs("top") + body + navTabs("bottom");
@@ -948,6 +1484,7 @@
     restoreFields(fields);
 
     if (ui.modal) renderModal();
+    mountScene();
   }
 
   function restoreFields(fields) {
@@ -964,7 +1501,11 @@
 
   /* ---------- 동작 ---------- */
   var ACTIONS = {
-    "tab": function (el) { ui.tab = el.dataset.tab; closeModal(); window.scrollTo(0, 0); render(); },
+    "tab": function (el) {
+      var t = el.dataset.tab;
+      if (t !== "garden") { ui.placeMode = false; ui.placeSelected = ""; }
+      ui.tab = t; closeModal(); window.scrollTo(0, 0); render();
+    },
     "auth:tab": function (el) { ui.authTab = el.dataset.tab; render(); },
     "auth:role": function (el) { ui.signupRole = el.dataset.role; render(); },
     "auth:kid": function (el) {
@@ -1002,7 +1543,8 @@
       var inp = document.getElementById("cmt-" + id);
       var r = S.addComment(id, inp ? inp.value : "");
       if (!r.ok) { toast(r.msg || "한마디를 적어 주세요", "bad"); return; }
-      if (inp) inp.value = "";
+      var freshC = document.getElementById("cmt-" + id);
+      if (freshC) freshC.value = "";
       toast("응원을 남겼어요 💖", "good");
       render();
     },
@@ -1050,12 +1592,12 @@
     "item:buy": function (el) {
       var r = S.buyItem(el.dataset.id);
       if (!r.ok) { toast(r.msg, "bad"); return; }
-      toast("샀어요! 마당에 놓였어요 🎀", "good");
+      toast(r.placed ? "샀어요! 마당에 놓였어요 🎀" : "샀어요! 마당이 가득 차 보관 중이에요 — 🛠️ 소품 배치하기에서 놓아요", "good");
     },
     "item:place": function (el) {
       var r = S.togglePlace(el.dataset.id);
       if (!r.ok) { toast(r.msg, "bad"); return; }
-      toast(r.placed ? "마당에 놓았어요 🎀" : "마당에서 치웠어요", "");
+      toast(r.placed ? "마당에 놓았어요 🎀 🛠️ 소품 배치하기에서 위치를 옮길 수 있어요" : "마당에서 치웠어요", "");
     },
     "pet:buy": function (el) {
       var r = S.buyPet(el.dataset.id);
@@ -1064,14 +1606,122 @@
     },
     "pet:set": function (el) { S.setPet(el.dataset.id); toast("함께 다녀요 🐾", "good"); },
     "rank:metric": function (el) { ui.rankMetric = el.dataset.metric; render(); },
-    "visit:open": function (el) { openModal("visit", { id: el.dataset.id }); },
+    "visit:open": function (el) { openVisit(el.dataset.id); },
     "guest:submit": function (el) {
       var id = el.dataset.id;
-      var inp = document.getElementById("guestInput");
+      var inp = document.getElementById("visitChatInput") || document.getElementById("guestInput");
       var r = S.addGuest(id, inp ? inp.value : "");
       if (!r.ok) { toast(r.msg || "한마디를 적어 주세요", "bad"); return; }
-      toast("방명록을 남겼어요 💌", "good");
+      var fresh = document.getElementById("visitChatInput") || document.getElementById("guestInput");
+      if (fresh) fresh.value = "";
+      toast("한마디를 남겼어요 💌", "good");
+      render();
+    },
+    "place:toggle": function () {
+      ui.placeMode = !ui.placeMode;
+      ui.placeSelected = "";
+      render();
+      toast(ui.placeMode ? "🛠️ 소품 배치 모드! 소품을 끌거나 고른 뒤 마당을 탭하세요" : "배치를 마쳤어요 🎀", ui.placeMode ? "" : "good");
+    },
+    "place:select": function (el) {
+      var id = el.dataset.id;
+      ui.placeSelected = (ui.placeSelected === id) ? "" : id;
+      render();
+    },
+    "place:remove": function (el) {
+      var id = el.dataset.id;
+      S.removeOwnedItem(id);
+      if (ui.placeSelected === id) ui.placeSelected = "";
+      toast("소품을 마당에서 치웠어요", "");
+      render();
+    },
+    "place:auto": function (el) {
+      var r = S.autoPlace(el.dataset.id);
+      if (!r.ok) { toast(r.msg || "놓을 수 없어요", "bad"); return; }
+      toast("마당에 놓았어요! 끌어서 위치를 옮겨 보세요 🎀", "good");
+    },
+    "avatar:open": function () {
+      ui.avatarDraft = S.avatarOf(S.me());
+      openModal("avatar");
+    },
+    "avatar:hat": function (el) {
+      if (!ui.avatarDraft) ui.avatarDraft = S.avatarOf(S.me());
+      ui.avatarDraft.hat = el.dataset.id;
       renderModal();
+    },
+    "avatar:color": function (el) {
+      if (!ui.avatarDraft) ui.avatarDraft = S.avatarOf(S.me());
+      ui.avatarDraft.color = el.dataset.id;
+      renderModal();
+    },
+    "avatar:save": function () {
+      var av = ui.avatarDraft || S.avatarOf(S.me());
+      var r = S.setAvatar(av);
+      if (!r.ok) { toast(r.msg || "저장하지 못했어요", "bad"); return; }
+      ui.avatarDraft = null;
+      closeModal();
+      render();
+      toast("캐릭터를 꾸몄어요! 🎨", "good");
+    },
+    "village:house": function (el) { openVisit(el.dataset.id); },
+    "village:cafe": function () { ui.tab = "cafe"; ui.placeMode = false; closeModal(); window.scrollTo(0, 0); render(); },
+    "village:enter": function (el) {
+      var kind = el.dataset.kind, id = el.dataset.target;
+      if (kind === "cafe") { ui.tab = "cafe"; ui.placeMode = false; closeModal(); window.scrollTo(0, 0); render(); }
+      else if (kind === "house" && id) { openVisit(id); }
+    },
+    "cafe:seat": function (el) {
+      var seatId = el.dataset.seat;
+      var v = S.seatState(seatId, Date.now());
+      if (!v) return;
+      if (!v.empty) {
+        if (v.mine) toast("이미 이 자리에 앉아 있어요 ⏱️", "");
+        else toast(v.name + "님이 읽고 있어요. 다른 빈 자리를 골라 주세요", "");
+        return;
+      }
+      var r = S.sitAt(seatId);
+      if (!r.ok) { toast(r.msg || "앉을 수 없어요", "bad"); return; }
+      toast(r.moved ? "자리를 옮겼어요. 타이머는 계속돼요 ⏱️" : "🪑 앉았어요! 지금부터 독서 타이머가 시작돼요 ⏱️", "good");
+      setTimeout(function () {
+        var panel = document.querySelector(".study-mine");
+        if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 120);
+    },
+    "cafe:stand": function () {
+      var r = S.standUp();
+      if (!r.ok) { toast(r.msg || "앉아 있는 자리가 없어요", "bad"); return; }
+      openModal("studyDone", r);
+    },
+    "cafe:book": function () {
+      var inp = document.getElementById("cafeBook");
+      if (!inp) return;
+      var r = S.updateSeatBook(inp.value);
+      if (!r.ok) { toast("앉아 있을 때만 책 제목을 적을 수 있어요", ""); return; }
+      toast("읽는 책 제목을 저장했어요 📖", "good");
+    },
+    "cafe:stamp": function (el) {
+      var r = S.cafeChatSend("", el.dataset.stamp || "👏");
+      if (!r.ok) { toast(r.msg || "보내지 못했어요", "bad"); return; }
+      toast("응원을 보냈어요 " + (el.dataset.stamp || "👏"), "good");
+    },
+    "cafe:chat-submit": function () {
+      var inp = document.getElementById("cafeChatInput");
+      var r = S.cafeChatSend(inp ? inp.value : "", "");
+      if (!r.ok) { toast(r.msg || "한마디를 적어 주세요", "bad"); return; }
+      var fresh = document.getElementById("cafeChatInput");
+      if (fresh) fresh.value = "";
+      toast("한마디를 보냈어요 💬", "good");
+      render();
+    },
+    "study:to-log": function () {
+      var d = ui.modal && ui.modal.data;
+      var book = (d && d.book) || "";
+      ui.draft = { lang: "ko", title: book, pages: "", finished: false, thought: "", missionAnswer: "", mission: "" };
+      closeModal();
+      ui.tab = "feed";
+      window.scrollTo(0, 0);
+      render();
+      toast(book ? "📖 독서록에 책 제목을 채워 두었어요! 감상을 적어 보세요" : "📖 독서록에 오늘 읽은 책을 남겨 보세요", "good");
     },
     "pin:change": function () {
       var o = (document.getElementById("pinOld") || {}).value;
@@ -1164,6 +1814,9 @@
       S.logout();
       ui.authForm = { name: "", pin: "", code: "", sname: "", spin: "", scode: "" };
       ui.authTab = "login"; ui.tab = "home";
+      ui.visitId = null; ui.placeMode = false; ui.placeSelected = ""; ui.avatarDraft = null;
+      closeModal();
+      if (window.Scene) window.Scene.unmount();
       render(); toast("로그아웃했어요");
     }
   };
@@ -1253,11 +1906,38 @@
   }
   boot();
 
+  // 1초마다 타이머·"N분째" 표시만 갱신 (전체 재렌더 없이)
+  setInterval(function () {
+    if (!started || !S.me()) return;
+    var now = Date.now();
+    var timers = document.querySelectorAll("[data-timer-start]");
+    for (var i = 0; i < timers.length; i++) {
+      var st = Number(timers[i].getAttribute("data-timer-start"));
+      if (st) timers[i].textContent = fmtClock(now - st);
+    }
+    var since = document.querySelectorAll("[data-since-start]");
+    for (var j = 0; j < since.length; j++) {
+      var s2 = Number(since[j].getAttribute("data-since-start"));
+      if (s2) since[j].textContent = Math.max(0, Math.floor((now - s2) / 60000)) + "분째";
+    }
+  }, 1000);
+
+  // 스터디카페 착석 신호 (앱이 열려 있는 동안 30초마다 확인 → 약 60초 간격으로 저장)
+  setInterval(function () {
+    if (!started || !S.me()) return;
+    if (document.visibilityState === "hidden") return;
+    if (!S.mySeat()) return;
+    var a = document.activeElement;
+    if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) return;
+    S.heartbeatSeat();
+  }, 30000);
+
   // 1분마다 시간 표시 갱신 (입력 중이 아닐 때만)
   setInterval(function () {
     if (!started || !S.me()) return;
     var a = document.activeElement;
     if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) return;
-    if (ui.tab === "garden" || ui.tab === "home") render();
+    if (ui.dragging || ui.modal) return;
+    if (ui.tab === "garden" || ui.tab === "home" || ui.tab === "visit") render();
   }, 60000);
 })();

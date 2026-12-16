@@ -67,10 +67,44 @@
   var PLOT_COUNT = 4;
   var MAX_PLACED = 8;
   var COLORS = ["#2D6A4F", "#D62828", "#1D4ED8", "#B5651D", "#7B4FA0", "#0F766E", "#C2410C", "#3F6212", "#9333EA", "#B45309"];
+  var HATS = [
+    { id: "none", name: "꾸밈 없음", icon: "🙂", note: "기본 머리 그대로" },
+    { id: "ca", name: "캐나다 메이플 비니", icon: "🇨🇦", note: "빨간 비니에 단풍잎 배지" },
+    { id: "kr", name: "한국 태극 갓", icon: "🇰🇷", note: "갓에 태극 문양" }
+  ];
+  var SEATS = [
+    { id: "s1", name: "창가석 A", icon: "🪟", note: "햇살 드는 창가" },
+    { id: "s2", name: "창가석 B", icon: "🪟", note: "단풍 나무가 보여요" },
+    { id: "s3", name: "단풍 테이블 A", icon: "🍁", note: "마주 앉는 책상" },
+    { id: "s4", name: "단풍 테이블 B", icon: "🍁", note: "마주 앉는 책상" },
+    { id: "s5", name: "메이플 소파", icon: "🛋️", note: "폭신한 소파" },
+    { id: "s6", name: "태극 책상", icon: "🇰🇷", note: "태극 문양 책상" },
+    { id: "s7", name: "책장 옆 자리", icon: "📚", note: "책 향기가 솔솔" },
+    { id: "s8", name: "스탠드 자리", icon: "💡", note: "은은한 조명 아래" }
+  ];
+  var STUDY_TIERS = [
+    { min: 60, base: 250 },
+    { min: 30, base: 150 },
+    { min: 20, base: 100 },
+    { min: 10, base: 50 }
+  ];
+  var STUDY_DAY_CAP = 300;
+  var SEAT_STALE = 5 * 60 * 1000;
+  var ITEM_SPOTS = [
+    [112, 336], [192, 342], [272, 344], [352, 346], [432, 342], [512, 338], [592, 334],
+    [120, 268], [200, 262], [440, 262], [520, 266], [600, 268], [348, 302], [428, 302]
+  ];
 
   function seedById(id) { for (var i = 0; i < SEEDS.length; i++) if (SEEDS[i].id === id) return SEEDS[i]; return null; }
   function itemById(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
   function petById(id) { for (var i = 0; i < PETS.length; i++) if (PETS[i].id === id) return PETS[i]; return null; }
+  function seatById(id) { for (var i = 0; i < SEATS.length; i++) if (SEATS[i].id === id) return SEATS[i]; return null; }
+  function hatValid(id) { for (var i = 0; i < HATS.length; i++) if (HATS[i].id === id) return id; return "none"; }
+  function colorValid(c) { return /^#[0-9A-Fa-f]{6}$/.test(String(c || "")) ? String(c) : ""; }
+  function normAvatar(a, fallback) {
+    a = isObj(a) ? a : {};
+    return { hat: hatValid(a.hat), color: colorValid(a.color) || colorValid(fallback) || "#2D6A4F" };
+  }
 
   /* ---------- 기본값 ---------- */
   function defaultState() {
@@ -78,7 +112,8 @@
       v: 1, rev: 0, updatedAt: 0,
       config: { code: "OSS2026", goal: 100, updatedAt: 0 },
       members: {}, notices: {}, logs: {}, reactions: {}, comments: {},
-      gardens: {}, guestbook: {}, ledger: {}, boostEvents: {}, doubleEvents: {}
+      gardens: {}, guestbook: {}, ledger: {}, boostEvents: {}, doubleEvents: {},
+      studyCafe: { seats: {}, chat: {} }
     };
   }
   function seedState() {
@@ -98,7 +133,48 @@
     return st;
   }
   function newGarden() {
-    return { house: 1, own: {}, placed: {}, pets: {}, pet: "", plots: {}, updatedAt: Date.now() };
+    return { house: 1, own: {}, placedItems: [], pets: {}, pet: "", plots: {}, updatedAt: Date.now() };
+  }
+  function normGarden(g) {
+    if (!isObj(g)) return newGarden();
+    if (!Array.isArray(g.placedItems)) {
+      var out = [];
+      var pl = isObj(g.placed) ? g.placed : {};
+      var slots = [[78, 318], [148, 326], [372, 322], [452, 330], [528, 320], [604, 330], [140, 258], [604, 258]];
+      Object.keys(pl).slice(0, MAX_PLACED).forEach(function (id, i) {
+        if (!itemById(id)) return;
+        var sp = slots[i] || slots[0];
+        out.push({ id: id, x: sp[0], y: sp[1] });
+      });
+      g.placedItems = out;
+    } else {
+      var clean = [];
+      g.placedItems.forEach(function (it) {
+        if (!isObj(it) || !itemById(it.id)) return;
+        if (typeof it.x !== "number" || typeof it.y !== "number" || !isFinite(it.x) || !isFinite(it.y)) return;
+        if (clean.length < MAX_PLACED) clean.push({ id: it.id, x: clamp(Math.round(it.x), 24, 636), y: clamp(Math.round(it.y), 218, 348) });
+      });
+      g.placedItems = clean;
+    }
+    if (!isObj(g.own)) g.own = {};
+    if (!isObj(g.pets)) g.pets = {};
+    if (!isObj(g.plots)) g.plots = {};
+    if (!g.pet) g.pet = "";
+    if (!num(g.house)) g.house = 1;
+    return g;
+  }
+  function mergeStudyCafe(a, b) {
+    a = isObj(a) ? a : {}; b = isObj(b) ? b : {};
+    var out = { seats: {}, chat: mergeMaps(a.chat, b.chat) };
+    var sa = isObj(a.seats) ? a.seats : {}, sb = isObj(b.seats) ? b.seats : {};
+    Object.keys(sa).concat(Object.keys(sb)).forEach(function (sid) {
+      if (!seatById(sid)) return;
+      var x = sa[sid], y = sb[sid];
+      if (!isObj(x)) { if (isObj(y)) out.seats[sid] = y; return; }
+      if (!isObj(y)) { out.seats[sid] = x; return; }
+      out.seats[sid] = (num(y.updatedAt) > num(x.updatedAt)) ? y : x;
+    });
+    return out;
   }
 
   /* ---------- 유틸 ---------- */
@@ -225,8 +301,10 @@
       });
       g.own = Object.assign({}, lose.own || {}, win.own || {});
       g.pets = Object.assign({}, lose.pets || {}, win.pets || {});
-      out.gardens[mid] = g;
+      out.gardens[mid] = normGarden(g);
     });
+
+    out.studyCafe = mergeStudyCafe(local.studyCafe, remote.studyCafe);
     return out;
   }
 
@@ -390,7 +468,15 @@
       if (!m.role) m.role = "kid";
       if (!Array.isArray(m.kids)) m.kids = [];
       if (!Array.isArray(m.parents)) m.parents = [];
+      m.avatar = normAvatar(m.avatar, m.color);
+      if (!colorValid(m.color)) m.color = m.avatar.color;
     });
+    Object.keys(out.gardens).forEach(function (id) { out.gardens[id] = normGarden(out.gardens[id]); });
+    var sc = isObj(out.studyCafe) ? out.studyCafe : {};
+    out.studyCafe = {
+      seats: isObj(sc.seats) ? sc.seats : {},
+      chat: isObj(sc.chat) ? sc.chat : {}
+    };
     return out;
   }
 
@@ -495,6 +581,7 @@
   Store.gardenOf = function (memberId) {
     var g = Store.state.gardens[memberId];
     if (!g) return newGarden();
+    if (!Array.isArray(g.placedItems)) normGarden(g);
     return g;
   };
   Store.ensureGarden = function (memberId) {
@@ -502,6 +589,81 @@
       Store.state.gardens[memberId] = newGarden();
     }
     return Store.state.gardens[memberId];
+  };
+  Store.gardenItems = function (g) {
+    if (!g) return [];
+    if (!Array.isArray(g.placedItems)) normGarden(g);
+    return g.placedItems.map(function (it) { return { id: it.id, x: num(it.x), y: num(it.y) }; });
+  };
+  Store.avatarOf = function (m) {
+    if (!m) return { hat: "none", color: "#2D6A4F" };
+    return normAvatar(m.avatar, m.color);
+  };
+  function freeSpot(list) {
+    var spots = ITEM_SPOTS;
+    for (var i = 0; i < spots.length; i++) {
+      var sx = spots[i][0], sy = spots[i][1], ok = true;
+      for (var j = 0; j < list.length; j++) {
+        var dx = list[j].x - sx, dy = list[j].y - sy;
+        if (dx * dx + dy * dy < 44 * 44) { ok = false; break; }
+      }
+      if (ok) return { x: sx, y: sy };
+    }
+    return { x: 120 + Math.round(Math.random() * 470), y: 252 + Math.round(Math.random() * 84) };
+  }
+  Store.placeOwnedItem = function (itemId, x, y) {
+    var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
+    var it = itemById(itemId); if (!it) return { ok: false, msg: "소품을 찾을 수 없어요" };
+    var g = Store.gardenOf(me.id);
+    if (!g.own || !g.own[itemId]) return { ok: false, msg: "아직 가지고 있지 않아요" };
+    x = Math.round(clamp(num(x), 26, 634)); y = Math.round(clamp(num(y), 220, 348));
+    var list = Store.gardenItems(g);
+    var found = false;
+    list.forEach(function (p) { if (p.id === itemId) { p.x = x; p.y = y; found = true; } });
+    if (!found) {
+      if (list.length >= MAX_PLACED) return { ok: false, msg: "마당에는 " + MAX_PLACED + "개까지 놓을 수 있어요" };
+      list.push({ id: itemId, x: x, y: y });
+    }
+    var now = Date.now();
+    Store.mutate(function (st) {
+      var gg = Store.ensureGarden(me.id);
+      gg.placedItems = list; gg.placed = {}; gg.updatedAt = now;
+    });
+    return { ok: true, x: x, y: y };
+  };
+  Store.removeOwnedItem = function (itemId) {
+    var me = Store.me(); if (!me) return { ok: false };
+    var g = Store.gardenOf(me.id);
+    var list = Store.gardenItems(g).filter(function (p) { return p.id !== itemId; });
+    var now = Date.now();
+    Store.mutate(function (st) {
+      var gg = Store.ensureGarden(me.id);
+      gg.placedItems = list; gg.placed = {}; gg.updatedAt = now;
+    });
+    return { ok: true };
+  };
+  Store.autoPlace = function (itemId) {
+    var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
+    var g = Store.gardenOf(me.id);
+    if (!g.own || !g.own[itemId]) return { ok: false, msg: "아직 가지고 있지 않아요" };
+    var list = Store.gardenItems(g);
+    var has = false; list.forEach(function (p) { if (p.id === itemId) has = true; });
+    if (has) return { ok: true, already: true };
+    if (list.length >= MAX_PLACED) return { ok: false, msg: "마당에는 " + MAX_PLACED + "개까지 놓을 수 있어요" };
+    var sp = freeSpot(list);
+    return Store.placeOwnedItem(itemId, sp.x, sp.y);
+  };
+  Store.setAvatar = function (patch) {
+    var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
+    patch = patch || {};
+    var cur = Store.avatarOf(me);
+    var av = normAvatar({ hat: patch.hat !== undefined ? patch.hat : cur.hat, color: patch.color !== undefined ? patch.color : cur.color }, me.color);
+    Store.mutate(function (st) {
+      var m = st.members[me.id];
+      if (!m) return;
+      m.avatar = av; m.color = av.color; m.updatedAt = Date.now();
+    });
+    return { ok: true, avatar: av };
   };
 
   Store.plotView = function (garden, idx, now) {
@@ -537,7 +699,7 @@
       var m = ck[lid] || {};
       Object.keys(m).forEach(function (cid) { if (m[cid] && m[cid].memberId === memberId && !m[cid].deleted) cheer++; });
     });
-    return { books: logs.length, en: en, ko: ko, cheer: cheer, points: Store.points(memberId) };
+    return { books: logs.length, en: en, ko: ko, cheer: cheer, points: Store.points(memberId), time: Store.studyMinutes(memberId) };
   };
 
   /* ---------- 동작 ---------- */
@@ -713,36 +875,34 @@
     if (g.own && g.own[itemId]) return { ok: false, msg: "이미 가지고 있어요" };
     if (Store.points(me.id) < it.price) return { ok: false, msg: "포인트가 모자라요" };
     var now = Date.now();
+    var list = Store.gardenItems(g);
+    var spot = list.length < MAX_PLACED ? freeSpot(list) : null;
     Store.mutate(function (st) {
       var gg = Store.ensureGarden(me.id);
-      gg.own = gg.own || {}; gg.placed = gg.placed || {};
+      gg.own = gg.own || {};
       gg.own[itemId] = true;
-      if (Object.keys(gg.placed).length < MAX_PLACED) gg.placed[itemId] = now;
+      if (spot) {
+        var cur = Store.gardenItems(gg);
+        cur.push({ id: itemId, x: spot.x, y: spot.y });
+        gg.placedItems = cur.slice(0, MAX_PLACED);
+      }
+      gg.placed = {};
       gg.updatedAt = now;
       var id = nid("t");
       st.ledger[id] = { id: id, memberId: me.id, amount: -it.price, kind: "item", label: it.name + " 구매", ts: now };
     });
-    return { ok: true };
+    return { ok: true, placed: !!spot, x: spot ? spot.x : null, y: spot ? spot.y : null };
   };
 
   Store.togglePlace = function (itemId) {
     var me = Store.me(); if (!me) return { ok: false };
     var g = Store.gardenOf(me.id);
     if (!g.own || !g.own[itemId]) return { ok: false };
-    var placed = g.placed || {};
-    var now = Date.now();
-    if (placed[itemId]) {
-      Store.mutate(function (st) {
-        var gg = Store.ensureGarden(me.id);
-        delete gg.placed[itemId]; gg.updatedAt = now;
-      });
-      return { ok: true, placed: false };
-    }
-    if (Object.keys(placed).length >= MAX_PLACED) return { ok: false, msg: "마당에는 " + MAX_PLACED + "개까지 놓을 수 있어요" };
-    Store.mutate(function (st) {
-      var gg = Store.ensureGarden(me.id);
-      gg.placed[itemId] = now; gg.updatedAt = now;
-    });
+    var list = Store.gardenItems(g);
+    var isPlaced = false; list.forEach(function (p) { if (p.id === itemId) isPlaced = true; });
+    if (isPlaced) { Store.removeOwnedItem(itemId); return { ok: true, placed: false }; }
+    var r = Store.autoPlace(itemId);
+    if (!r.ok) return r;
     return { ok: true, placed: true };
   };
 
@@ -969,11 +1129,203 @@
     }).catch(function () { return { ok: true, offline: true }; });
   };
 
+  /* ---------- ☕ OSS 스터디카페 ---------- */
+  Store.studyReward = function (minutes) {
+    minutes = num(minutes);
+    for (var i = 0; i < STUDY_TIERS.length; i++) if (minutes >= STUDY_TIERS[i].min) return STUDY_TIERS[i].base;
+    return 0;
+  };
+  Store.nextStudyTier = function (minutes) {
+    minutes = num(minutes);
+    var asc = STUDY_TIERS.slice().sort(function (a, b) { return a.min - b.min; });
+    for (var i = 0; i < asc.length; i++) if (minutes < asc[i].min) return asc[i];
+    return null;
+  };
+  Store.studyMinutes = function (memberId, fromTs) {
+    var total = 0, now = Date.now();
+    var lg = Store.state.ledger || {};
+    Object.keys(lg).forEach(function (k) {
+      var e = lg[k];
+      if (e && !e.deleted && e.kind === "study" && e.memberId === memberId) {
+        if (fromTs && num(e.ts) < fromTs) return;
+        total += num(e.minutes);
+      }
+    });
+    // 지금 읽고 있는 중이면 지난 정수 분만큼 더해서 보여 줌
+    var seats = (Store.state.studyCafe && Store.state.studyCafe.seats) || {};
+    Object.keys(seats).forEach(function (sid) {
+      var s = seats[sid];
+      if (isObj(s) && s.memberId === memberId && (now - num(s.updatedAt)) < SEAT_STALE && num(s.startedAt) > 0) {
+        if (fromTs && num(s.startedAt) < fromTs) return;
+        total += Math.floor(Math.max(0, now - num(s.startedAt)) / 60000);
+      }
+    });
+    return Math.max(0, Math.round(total));
+  };
+  Store.studyStats = function (memberId) {
+    var now = Date.now(), today = dayKey(now), mins = 0, todayBase = 0, todayPoints = 0, sessions = 0, live = 0;
+    var lg = Store.state.ledger || {};
+    Object.keys(lg).forEach(function (k) {
+      var e = lg[k];
+      if (!e || e.deleted || e.kind !== "study" || e.memberId !== memberId) return;
+      mins += num(e.minutes); sessions += 1;
+      if (dayKey(num(e.ts)) === today) {
+        todayBase += num(e.base !== undefined ? e.base : e.amount);
+        todayPoints += num(e.amount);
+      }
+    });
+    var seats = (Store.state.studyCafe && Store.state.studyCafe.seats) || {};
+    Object.keys(seats).forEach(function (sid) {
+      var s = seats[sid];
+      if (isObj(s) && s.memberId === memberId && (now - num(s.updatedAt)) < SEAT_STALE && num(s.startedAt) > 0) {
+        live = Math.floor(Math.max(0, now - num(s.startedAt)) / 60000);
+        mins += live;
+      }
+    });
+    return { minutes: mins, recordedMinutes: mins - live, todayBase: todayBase, todayPoints: todayPoints, sessions: sessions, live: live };
+  };
+  Store.seatState = function (seatId, now) {
+    now = now || Date.now();
+    var def = seatById(seatId);
+    if (!def) return null;
+    var sc = Store.state.studyCafe || {};
+    var s = (sc.seats || {})[seatId];
+    var me = Store.me();
+    if (!isObj(s) || !s.memberId) return { def: def, seatId: seatId, empty: true, staleOf: null };
+    var mine = !!(me && s.memberId === me.id);
+    var fresh = (now - num(s.updatedAt)) < SEAT_STALE;
+    var m = Store.memberById(s.memberId);
+    if (!mine && (!fresh || !m)) {
+      var so = null;
+      if (!fresh) so = { memberId: s.memberId, name: (m && m.name) || s.name || "" };
+      return { def: def, seatId: seatId, empty: true, staleOf: so };
+    }
+    return {
+      def: def, seatId: seatId, empty: false, mine: mine, memberId: s.memberId,
+      name: s.name || (m ? m.name : ""), book: s.book || "", startedAt: num(s.startedAt),
+      updatedAt: num(s.updatedAt), elapsedMs: Math.max(0, now - num(s.startedAt))
+    };
+  };
+  Store.mySeat = function () {
+    var me = Store.me(); if (!me) return null;
+    var seats = (Store.state.studyCafe && Store.state.studyCafe.seats) || {};
+    for (var i = 0; i < SEATS.length; i++) {
+      var s = seats[SEATS[i].id];
+      if (isObj(s) && s.memberId === me.id) return { id: SEATS[i].id, def: SEATS[i], seat: s };
+    }
+    return null;
+  };
+  Store.sitAt = function (seatId, book) {
+    var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
+    var def = seatById(seatId); if (!def) return { ok: false, msg: "좌석을 찾을 수 없어요" };
+    var now = Date.now();
+    var seats = (Store.state.studyCafe && Store.state.studyCafe.seats) || {};
+    var target = seats[seatId];
+    if (isObj(target) && target.memberId && target.memberId !== me.id) {
+      var fresh = (now - num(target.updatedAt)) < SEAT_STALE;
+      var occ = Store.memberById(target.memberId);
+      if (fresh && occ) return { ok: false, msg: occ.name + "님이 읽고 있어요. 다른 자리를 골라 주세요" };
+    }
+    var my = Store.mySeat();
+    if (my && my.id === seatId) {
+      if (book !== undefined) {
+        var b0 = String(book).trim().slice(0, 80);
+        Store.mutate(function (st) {
+          st.studyCafe.seats[seatId].book = b0; st.studyCafe.seats[seatId].updatedAt = now;
+        });
+      }
+      return { ok: true, already: true, startedAt: num(my.seat.startedAt) };
+    }
+    var startedAt = my ? num(my.seat.startedAt) : now;
+    var bk = book !== undefined ? String(book).trim().slice(0, 80) : (my ? (my.seat.book || "") : "");
+    Store.mutate(function (st) {
+      st.studyCafe = isObj(st.studyCafe) ? st.studyCafe : {};
+      st.studyCafe.seats = isObj(st.studyCafe.seats) ? st.studyCafe.seats : {};
+      if (my && my.id !== seatId) st.studyCafe.seats[my.id] = { memberId: "", name: "", startedAt: 0, book: "", updatedAt: now };
+      st.studyCafe.seats[seatId] = { memberId: me.id, name: me.name, startedAt: startedAt, book: bk, updatedAt: now };
+    });
+    return { ok: true, moved: !!my, startedAt: startedAt };
+  };
+  Store.updateSeatBook = function (book) {
+    var my = Store.mySeat(); if (!my) return { ok: false };
+    var b = String(book || "").trim().slice(0, 80), now = Date.now();
+    Store.mutate(function (st) {
+      var s = st.studyCafe.seats[my.id];
+      if (s && s.memberId === (Store.me() || {}).id) { s.book = b; s.updatedAt = now; }
+    });
+    return { ok: true };
+  };
+  Store.heartbeatSeat = function () {
+    var my = Store.mySeat(); if (!my) return false;
+    var now = Date.now();
+    if (now - num(my.seat.updatedAt) < 50000) return false;
+    Store.mutate(function (st) {
+      var s = st.studyCafe && st.studyCafe.seats && st.studyCafe.seats[my.id];
+      if (s && s.memberId === my.seat.memberId) s.updatedAt = now;
+    });
+    return true;
+  };
+  Store.standUp = function () {
+    var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
+    var my = Store.mySeat(); if (!my) return { ok: false, msg: "앉아 있는 자리가 없어요" };
+    var now = Date.now();
+    var ms = Math.max(0, now - num(my.seat.startedAt));
+    var minutes = Math.floor(ms / 60000);
+    var rawBase = Store.studyReward(minutes);
+    var dbl = !!Store.activeDouble(now);
+    var usedBase = Store.studyStats(me.id).todayBase;
+    var allowedBase = Math.min(rawBase, Math.max(0, STUDY_DAY_CAP - usedBase));
+    var pts = allowedBase * (dbl ? 2 : 1);
+    var book = my.seat.book || "";
+    var capped = rawBase > allowedBase;
+    Store.mutate(function (st) {
+      st.studyCafe.seats[my.id] = { memberId: "", name: "", startedAt: 0, book: "", updatedAt: now };
+      if (minutes >= 1) {
+        var id = nid("t");
+        st.ledger[id] = {
+          id: id, memberId: me.id, amount: pts, base: allowedBase, rawBase: rawBase,
+          minutes: minutes, kind: "study", label: "☕ 스터디카페 독서 " + minutes + "분",
+          book: book, ts: now
+        };
+      }
+    });
+    return {
+      ok: true, minutes: minutes, points: pts, rawBase: rawBase, allowedBase: allowedBase,
+      capped: capped, doubled: dbl && allowedBase > 0, book: book,
+      usedBefore: usedBase, usedAfter: usedBase + allowedBase, dayCap: STUDY_DAY_CAP, seatId: my.id
+    };
+  };
+  Store.cafeChatSend = function (text, stamp) {
+    var me = Store.me(); if (!me) return { ok: false, msg: "로그인이 필요해요" };
+    text = String(text || "").trim().slice(0, 80);
+    stamp = stamp ? String(stamp).slice(0, 4) : "";
+    if (!text && !stamp) return { ok: false, msg: "한마디를 적어 주세요" };
+    Store.mutate(function (st) {
+      st.studyCafe = isObj(st.studyCafe) ? st.studyCafe : {};
+      st.studyCafe.chat = isObj(st.studyCafe.chat) ? st.studyCafe.chat : {};
+      var id = nid("cc");
+      st.studyCafe.chat[id] = { id: id, memberId: me.id, name: me.name, text: text, stamp: stamp, ts: Date.now() };
+    });
+    return { ok: true };
+  };
+  Store.cafeChat = function (limit) {
+    var m = (Store.state.studyCafe && Store.state.studyCafe.chat) || {};
+    var out = [];
+    Object.keys(m).forEach(function (k) { if (m[k] && !m[k].deleted) out.push(m[k]); });
+    out.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+    return limit ? out.slice(-limit) : out;
+  };
+
   Store.DB_URL = DB;
-  Store.CATALOG = { seeds: SEEDS, items: ITEMS, pets: PETS, house: HOUSE, stageNames: STAGE_NAMES, plotCount: PLOT_COUNT, maxPlaced: MAX_PLACED };
+  Store.CATALOG = {
+    seeds: SEEDS, items: ITEMS, pets: PETS, house: HOUSE, stageNames: STAGE_NAMES,
+    plotCount: PLOT_COUNT, maxPlaced: MAX_PLACED, hats: HATS, colors: COLORS,
+    seats: SEATS, studyTiers: STUDY_TIERS, studyDayCap: STUDY_DAY_CAP, seatStale: SEAT_STALE
+  };
   Store.seedById = seedById;
   Store.itemById = itemById;
   Store.petById = petById;
+  Store.seatById = seatById;
   Store.util = { nid: nid, clamp: clamp, dayKey: dayKey, monthKey: monthKey, num: num };
 
   global.Store = Store;

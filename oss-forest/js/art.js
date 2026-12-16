@@ -521,12 +521,68 @@
   }
 
   /* ===========================================================
-     내 숲 장면
+     캐릭터 (꾸미기 모자: none / ca / kr)
+     =========================================================== */
+  function character(opt) {
+    opt = opt || {};
+    var color = opt.color || "#2D6A4F";
+    var hat = opt.hat || "none";
+    var o = [];
+    o.push('<ellipse cx="0" cy="0" rx="15" ry="4.6" fill="#3B5B44" opacity=".26"/>');
+    // 신발 · 다리
+    o.push('<rect x="-9" y="-16" width="7" height="14" rx="3.2" fill="#3B4250"/>');
+    o.push('<rect x="2" y="-16" width="7" height="14" rx="3.2" fill="#3B4250"/>');
+    o.push('<rect x="-10.5" y="-4" width="10" height="5" rx="2.5" fill="#F6F1E7" stroke="#D9D1C2" stroke-width=".8"/>');
+    o.push('<rect x="0.5" y="-4" width="10" height="5" rx="2.5" fill="#F6F1E7" stroke="#D9D1C2" stroke-width=".8"/>');
+    // 몸통 (옷)
+    o.push('<path d="M-13 -37 q13 -6 26 0 l3.5 24 q-16.5 4.5 -33 0 z" fill="' + color + '"/>');
+    o.push('<path d="M-6 -37 l6 8 l6 -8 q-6 -3 -12 0z" fill="#FFFFFF" opacity=".9"/>');
+    o.push('<circle cx="0" cy="-24.5" r="2.2" fill="#FFE9A8"/>');
+    // 팔 · 손
+    o.push('<rect x="-18.5" y="-35" width="6.4" height="17" rx="3.2" fill="' + color + '"/>');
+    o.push('<rect x="12.1" y="-35" width="6.4" height="17" rx="3.2" fill="' + color + '"/>');
+    o.push('<circle cx="-15.3" cy="-18.2" r="3" fill="#FFE3C4"/><circle cx="15.3" cy="-18.2" r="3" fill="#FFE3C4"/>');
+    // 머리
+    o.push('<circle cx="0" cy="-49" r="15.5" fill="#FFE3C4"/>');
+    o.push('<path d="M-15.5 -51 q0.6 -17.5 15.5 -17.5 q14.9 0 15.5 17.5 q-7.2 -8 -15.5 -8 q-8.3 0 -15.5 8z" fill="#463528"/>');
+    // 얼굴
+    o.push('<circle cx="-5.4" cy="-48.5" r="2.05" fill="#2B2420"/><circle cx="5.4" cy="-48.5" r="2.05" fill="#2B2420"/>');
+    o.push('<circle cx="-4.8" cy="-49.2" r=".65" fill="#FFFFFF"/><circle cx="6" cy="-49.2" r=".65" fill="#FFFFFF"/>');
+    o.push('<circle cx="-10.3" cy="-43.6" r="2.6" fill="#F7A8A0" opacity=".55"/><circle cx="10.3" cy="-43.6" r="2.6" fill="#F7A8A0" opacity=".55"/>');
+    o.push('<path d="M-3.6 -42.6 q3.6 3.2 7.2 0" stroke="#B25B4B" stroke-width="1.5" fill="none" stroke-linecap="round"/>');
+    if (hat === "ca") {
+      // 🇨🇦 메이플 비니
+      o.push('<path d="M-16.2 -56 q0 -21 16.2 -21 q16.2 0 16.2 21 q0 4.4 -16.2 4.4 q-16.2 0 -16.2 -4.4z" fill="#D62828"/>');
+      o.push('<rect x="-17.2" y="-59" width="34.4" height="8.6" rx="4.3" fill="#FFF7F1" stroke="#EADDD5" stroke-width="1"/>');
+      o.push('<circle cx="0" cy="-79.5" r="4.8" fill="#FFF7F1"/>');
+      o.push('<circle cx="0" cy="-68.5" r="6.6" fill="#FFFFFF"/>');
+      o.push('<path d="M0 -73.6 l1.5 2.6 2.9 -1 -1 2.8 2.7 1.2 -2.7 1.2 1.3 2.8 -3.2 -1 -1 3.2 -1.1 -3 -2.9 1 1 -2.8 -2.6 -1.2 2.9 -1.2 -1 -2.8 2.9 1z" fill="#D62828"/>');
+    } else if (hat === "kr") {
+      // 🇰🇷 태극 갓
+      o.push('<ellipse cx="0" cy="-58.5" rx="25" ry="5.4" fill="#2C2F3B"/>');
+      o.push('<ellipse cx="0" cy="-59.6" rx="24" ry="3.8" fill="#3A3E4E"/>');
+      o.push('<path d="M-11.5 -59 q0 -16.5 11.5 -16.5 q11.5 0 11.5 16.5z" fill="#343849"/>');
+      o.push('<path d="M-11.5 -59 q0 -16.5 11.5 -16.5 q0 8 0 16.5z" fill="#40465C"/>');
+      o.push('<rect x="-12.6" y="-62.2" width="25.2" height="4.2" rx="1.6" fill="#232632"/>');
+      o.push('<circle cx="0" cy="-68.5" r="5.4" fill="#FFFFFF"/>');
+      o.push('<circle cx="0" cy="-68.5" r="4.6" fill="#1D4ED8"/>');
+      o.push('<path d="M0 -73.1 a4.6 4.6 0 0 0 0 9.2 a2.3 2.3 0 0 1 0 -4.6 a2.3 2.3 0 0 0 0 -4.6z" fill="#D62828"/>');
+      o.push('<path d="M-8 -57 q-2.4 5.4 -6.4 7.4" stroke="#D62828" stroke-width="1.5" fill="none" stroke-linecap="round"/>');
+      o.push('<path d="M8 -57 q2.4 5.4 6.4 7.4" stroke="#1D4ED8" stroke-width="1.5" fill="none" stroke-linecap="round"/>');
+    }
+    return '<g class="char">' + o.join("") + "</g>";
+  }
+
+  /* ===========================================================
+     내 숲 장면 (좌표 기반 소품 · 캐릭터 · 펫)
      =========================================================== */
   var SLOTS = [
     { x: 78, y: 318 }, { x: 148, y: 326 }, { x: 372, y: 322 }, { x: 452, y: 330 },
     { x: 528, y: 320 }, { x: 604, y: 330 }, { x: 140, y: 258 }, { x: 604, y: 258 }
   ];
+  var PET_EMOJI = { beaver: "🦫", jindo: "🐕", owl: "🦉", moose: "🫎", rabbit: "🐇", cat: "🐈" };
+
+  function petEmoji(id) { return PET_EMOJI[id] || "🐾"; }
 
   function gardenScene(opt) {
     opt = opt || {};
@@ -535,8 +591,13 @@
     var pet = opt.pet || "";
     var plots = opt.plots || [];
     var name = opt.name || "";
+    var actor = opt.actor || null;
+    var petPos = opt.petPos || null;
+    var interactive = !!opt.interactive;
+    var placeMode = !!opt.placeMode;
+    var selected = opt.selected || "";
     var o = [];
-    o.push('<svg viewBox="0 0 660 360" role="img" aria-label="' + (name ? name + "의" : "") + ' 숲">');
+    o.push('<svg class="yard-svg" viewBox="0 0 660 360" role="img" aria-label="' + esc((name ? name + "의 " : "") + "숲") + '">');
     o.push('<rect width="660" height="360" fill="#EFF8F2"/>');
     o.push('<circle cx="576" cy="54" r="30" fill="#FFE9A8" opacity=".6"/>');
     o.push('<circle cx="576" cy="54" r="19" fill="#FFDE7A"/>');
@@ -578,17 +639,38 @@
       o.push('</g>');
     });
 
-    // 아이템
-    items.slice(0, 8).forEach(function (id, i) {
-      var sp = SLOTS[i] || SLOTS[0];
-      o.push('<g transform="translate(' + sp.x + ' ' + sp.y + ')">' + item(id, .95) + '</g>');
+    // 꾸미기 소품 (좌표)
+    o.push('<g class="yard-items">');
+    items.slice(0, 12).forEach(function (it, i) {
+      var id, x, y;
+      if (typeof it === "string") {
+        id = it; var sp = SLOTS[i] || SLOTS[0]; x = sp.x; y = sp.y;
+      } else if (it && it.id) {
+        id = it.id; x = Number(it.x); y = Number(it.y);
+      } else return;
+      if (!itemByIdLocal(id)) return;
+      if (!isFinite(x)) x = 100;
+      if (!isFinite(y)) y = 320;
+      var cls = "yard-item" + (interactive && placeMode ? " movable" : "") + (interactive && placeMode && selected === id ? " selected" : "");
+      o.push('<g class="' + cls + '" data-item-id="' + esc(id) + '" data-x="' + x + '" data-y="' + y + '">');
+      o.push('<g class="yi-pos" transform="translate(' + x + ' ' + y + ')">');
+      if (interactive && placeMode) {
+        o.push('<rect class="item-hit" x="-32" y="-74" width="64" height="80" rx="10" pointer-events="all"/>');
+        o.push('<rect class="sel-box" x="-32" y="-74" width="64" height="80" rx="10"/>');
+      }
+      o.push(item(id, .95));
+      o.push('</g></g>');
     });
+    o.push('</g>');
 
     // 펫
     if (pet) {
-      var emoji = { beaver: "🦫", jindo: "🐕", owl: "🦉", moose: "🫎", rabbit: "🐇", cat: "🐈" }[pet] || "";
-      o.push('<text x="322" y="320" font-size="26" text-anchor="middle">' + emoji + '</text>');
-      o.push('<ellipse cx="322" cy="324" rx="12" ry="3" fill="#7FA98B" opacity=".35"/>');
+      var px = petPos ? petPos.x : 322, py = petPos ? petPos.y : 322;
+      o.push('<g class="yard-pet" data-pet="' + esc(pet) + '">' +
+        '<g class="pet-pos" transform="translate(' + px + ' ' + py + ')">' +
+        '<ellipse cx="0" cy="2" rx="13" ry="3.4" fill="#7FA98B" opacity=".35"/>' +
+        '<text x="0" y="-2" font-size="27" text-anchor="middle">' + petEmoji(pet) + '</text>' +
+        '</g></g>');
     }
 
     // 이름 팻말
@@ -602,7 +684,204 @@
 
     o.push('<text x="352" y="300" font-size="13" opacity=".9">🍄</text>');
     o.push('<text x="640" y="304" font-size="12" opacity=".9">🌼</text>');
+
+    // 캐릭터 (가장 위에)
+    if (actor) {
+      var ax = Number(actor.x), ay = Number(actor.y);
+      if (!isFinite(ax)) ax = 330;
+      if (!isFinite(ay)) ay = 332;
+      o.push('<g class="yard-actor" data-actor>' +
+        '<g class="actor-pos" transform="translate(' + ax + ' ' + ay + ')">' +
+        '<g class="actor-flip" transform="scale(0.95)">' + character({ color: actor.color, hat: actor.hat }) + '</g>' +
+        '</g></g>');
+    }
+    if (interactive) {
+      o.push('<g class="tap-mark" pointer-events="none"><circle r="14" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".9"/><circle r="6" fill="#FFFFFF" opacity=".85"/></g>');
+    }
     o.push("</svg>");
+    return o.join("");
+  }
+
+  function itemByIdLocal(id) {
+    return id === "mailbox" || id === "birdhouse" || id === "lamp" || id === "flag_ca" || id === "flag_kr" ||
+      id === "bench" || id === "table" || id === "campfire" || id === "flowerbed" || id === "swing" ||
+      id === "bookcase" || id === "lantern" || id === "hammock" || id === "fountain";
+  }
+
+  /* ===========================================================
+     모두의 마을 (마을 산책 지도)
+     =========================================================== */
+  var VILLAGE_SLOTS = [
+    { x: 330, y: 402 }, { x: 102, y: 274 }, { x: 558, y: 274 },
+    { x: 116, y: 400 }, { x: 544, y: 400 }, { x: 118, y: 164 }, { x: 542, y: 164 }
+  ];
+
+  function villageHouse(h, slot, i) {
+    var isMe = !!h.isMe;
+    var lv = Math.max(1, Math.min(10, h.house || 1));
+    var s = .74;
+    var o = [];
+    o.push('<g class="vhouse' + (isMe ? " mine" : "") + '" data-act="village:house" data-id="' + esc(h.id) + '" role="button" aria-label="' + esc(h.name) + '네 집">');
+    o.push('<ellipse cx="' + slot.x + '" cy="' + (slot.y - 1) + '" rx="46" ry="10" fill="#5B7F63" opacity=".22"/>');
+    if (isMe) o.push('<ellipse cx="' + slot.x + '" cy="' + (slot.y + 1) + '" rx="56" ry="13" fill="#52B788" opacity=".24"/>');
+    o.push('<g transform="translate(' + slot.x + ' ' + (slot.y - 4) + ') scale(' + s + ')">' + house(lv, 1) + '</g>');
+    var nm = h.name + (isMe ? " (내 집)" : "");
+    var w = Math.max(62, 24 + nm.length * 11);
+    o.push('<g transform="translate(' + slot.x + ' ' + (slot.y + 16) + ')">' +
+      '<rect x="' + (-w / 2) + '" y="-12" width="' + w + '" height="20" rx="10" fill="#FFFDF7" stroke="' + (isMe ? "#52B788" : "#DCCDB4") + '" stroke-width="1.6"/>' +
+      '<circle cx="' + (-w / 2 + 11) + '" cy="-2" r="4.6" fill="' + (h.color || "#2D6A4F") + '"/>' +
+      '<text x="4" y="2" font-size="10.5" font-weight="800" fill="#2D6A4F" text-anchor="middle" font-family="sans-serif">' + esc(nm) + '</text></g>');
+    o.push('</g>');
+    return o.join("");
+  }
+
+  function cafeBuilding(x, y) {
+    var s = [];
+    s.push('<g class="vcafe" data-act="village:cafe" role="button" aria-label="OSS 스터디카페">');
+    s.push('<ellipse cx="' + x + '" cy="' + (y - 2) + '" rx="90" ry="16" fill="#5B7F63" opacity=".22"/>');
+    s.push('<g transform="translate(' + x + ' ' + (y - 2) + ')">');
+    s.push('<rect x="-80" y="-116" width="160" height="116" rx="8" fill="#FBF4E7" stroke="#E3D5BC" stroke-width="2"/>');
+    s.push('<rect x="-80" y="-62" width="160" height="5" fill="#E3D2B4"/>');
+    s.push('<path d="M-98 -116 L0 -166 L98 -116 Z" fill="#C8443A"/>');
+    s.push('<path d="M0 -166 L98 -116 L74 -116 L0 -157 Z" fill="#B23A31"/>');
+    s.push('<rect x="-100" y="-119" width="200" height="8" rx="4" fill="#8B4A3A" opacity=".4"/>');
+    s.push('<g transform="translate(0 -148)"><rect x="-68" y="-13" width="136" height="24" rx="8" fill="#2D6A4F" stroke="#1E4D38" stroke-width="1.5"/>' +
+      '<text x="0" y="4" font-size="12.5" font-weight="900" fill="#F6FBF7" text-anchor="middle" font-family="sans-serif">☕ OSS 스터디카페</text></g>');
+    s.push('<rect x="-66" y="-100" width="34" height="28" rx="5" fill="#FFE9A8" stroke="#DCC79A" stroke-width="1.6"/>');
+    s.push('<rect x="32" y="-100" width="34" height="28" rx="5" fill="#FFE9A8" stroke="#DCC79A" stroke-width="1.6"/>');
+    s.push('<line x1="-49" y1="-100" x2="-49" y2="-72" stroke="#DCC79A" stroke-width="1.2"/><line x1="49" y1="-100" x2="49" y2="-72" stroke="#DCC79A" stroke-width="1.2"/>');
+    s.push('<rect x="-24" y="-54" width="48" height="54" rx="5" fill="#A9805A"/>');
+    s.push('<rect x="-18" y="-48" width="36" height="24" rx="3" fill="#FFE9A8" opacity=".9"/>');
+    s.push('<circle cx="17" cy="-24" r="2.4" fill="#F7E6B8"/>');
+    s.push('<path d="M-40 -58 H40 L34 -74 H-34 Z" fill="#D62828"/>');
+    s.push('<path d="M-26.5 -58 v-15 M-13 -58 v-15 M0 -58 v-15 M13 -58 v-15 M26.5 -58 v-15" stroke="#FFFFFF" stroke-width="4" opacity=".85"/>');
+    s.push('<g transform="translate(0 -176)"><rect x="-22" y="-9" width="44" height="16" rx="8" fill="#FFFDF7" stroke="#DCCDB4" stroke-width="1.4"/>' +
+      '<text x="0" y="3.5" font-size="9.5" font-weight="800" fill="#B21F1F" text-anchor="middle" font-family="sans-serif">OPEN · 누구나</text></g>');
+    s.push(item("flag_ca", .95));
+    s.push('</g>');
+    s.push('<g transform="translate(' + (x - 112) + ' ' + y + ')">' + item("flag_ca", 1) + '</g>');
+    s.push('<g transform="translate(' + (x + 112) + ' ' + y + ')">' + item("flag_kr", 1) + '</g>');
+    s.push('</g>');
+    return s.join("");
+  }
+
+  function villageScene(opt) {
+    opt = opt || {};
+    var houses = opt.houses || [];
+    var actor = opt.actor || null;
+    var skyId = uid("vsky");
+    var o = [];
+    o.push('<svg class="yard-svg" viewBox="0 0 660 430" role="img" aria-label="OSS 숲마을 마을 광장">');
+    o.push('<defs><linearGradient id="' + skyId + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#DFF3EA"/><stop offset=".5" stop-color="#F3FAF2"/><stop offset="1" stop-color="#FBF3E6"/></linearGradient></defs>');
+    o.push('<rect width="660" height="430" fill="url(#' + skyId + ')"/>');
+    o.push('<circle cx="588" cy="52" r="30" fill="#FFE9A8" opacity=".65"/>');
+    o.push('<circle cx="588" cy="52" r="19" fill="#FFDE7A"/>');
+    o.push(cloud(126, 50, 1));
+    o.push(cloud(396, 32, .72));
+    o.push(cloud(510, 68, .55));
+    o.push('<g stroke="#7E8F82" stroke-width="1.6" fill="none" opacity=".5"><path d="M212 70 q6 -6 12 0 q6 -6 12 0"/><path d="M252 84 q5 -5 10 0 q5 -5 10 0"/></g>');
+
+    // 뒤쪽 언덕과 잔디
+    o.push('<path d="M0 214 Q140 164 300 198 T660 178 V430 H0 Z" fill="#D5EEDB"/>');
+    o.push('<path d="M0 250 Q170 214 340 242 T660 232 V430 H0 Z" fill="#C2E5CA"/>');
+    o.push('<path d="M0 278 Q180 258 360 274 T660 266 V430 H0 Z" fill="#B2DCBB"/>');
+
+    // 둘레 나무들
+    o.push(pine(34, 310, 1.05, "#3E7B5C"));
+    o.push(pine(66, 340, .78, "#2D6A4F"));
+    o.push(mapleTree(628, 306, 1.0, "#C4533F"));
+    o.push(pine(646, 362, .78, "#2D6A4F"));
+    o.push(bush(296, 126, 1.0));
+    o.push(bush(376, 118, .85));
+    o.push(mapleTree(244, 150, .66, "#D62828"));
+    o.push(mapleTree(420, 148, .62, "#E08A3C"));
+
+    // 광장
+    o.push('<ellipse cx="330" cy="336" rx="158" ry="54" fill="#E7D9BC" opacity=".6"/>');
+    o.push('<ellipse cx="330" cy="336" rx="124" ry="41" fill="#F1E5CB" opacity=".72"/>');
+    // 동네 길
+    o.push('<path d="M330 430 L330 372 M330 336 L102 274 M330 336 L558 274 M330 380 L116 400 M330 380 L544 400 M300 300 Q230 230 150 176 M360 300 Q430 230 510 176" stroke="#E4D6B8" stroke-width="14" fill="none" stroke-linecap="round" opacity=".55"/>');
+
+    // 멤버별 집
+    var slotIdx = 0;
+    for (var hi = 0; hi < houses.length && slotIdx < VILLAGE_SLOTS.length; hi++) {
+      var sl = VILLAGE_SLOTS[slotIdx];
+      // 내 집은 항상 맨 앞 중앙(0번) 자리에
+      if (houses[hi].isMe) sl = VILLAGE_SLOTS[0];
+      else { if (slotIdx === 0) slotIdx = 1; sl = VILLAGE_SLOTS[slotIdx]; }
+      o.push(villageHouse(houses[hi], sl, slotIdx));
+      if (!houses[hi].isMe) slotIdx++;
+    }
+
+    // 스터디카페는 광장 한가운데
+    o.push(cafeBuilding(330, 306));
+
+    // 꽃 · 버섯 장식
+    o.push('<text x="470" y="342" font-size="13" opacity=".9">🌼</text>');
+    o.push('<text x="188" y="354" font-size="13" opacity=".9">🌷</text>');
+    o.push('<text x="450" y="188" font-size="12" opacity=".85">🍄</text>');
+    o.push('<text x="218" y="238" font-size="12" opacity=".85">🌻</text>');
+
+    // 캐릭터
+    if (actor) {
+      var ax = Number(actor.x), ay = Number(actor.y);
+      if (!isFinite(ax)) ax = 330;
+      if (!isFinite(ay)) ay = 382;
+      o.push('<g class="yard-actor" data-actor>' +
+        '<g class="actor-pos" transform="translate(' + ax + ' ' + ay + ')">' +
+        '<g class="actor-flip" transform="scale(0.9)">' + character({ color: actor.color, hat: actor.hat }) + '</g>' +
+        '</g></g>');
+    }
+    o.push('<g class="tap-mark" pointer-events="none"><circle r="14" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".9"/><circle r="6" fill="#FFFFFF" opacity=".85"/></g>');
+    o.push("</svg>");
+    return o.join("");
+  }
+
+  /* ===========================================================
+     ☕ OSS 스터디카페 실내 데코
+     =========================================================== */
+  function cafeDecor() {
+    var o = [];
+    o.push('<svg viewBox="0 0 660 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">');
+    o.push('<defs><linearGradient id="cw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8EFDE"/><stop offset="1" stop-color="#EADBC0"/></linearGradient>' +
+      '<linearGradient id="cwin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DFF3EA"/><stop offset="1" stop-color="#FBF3E6"/></linearGradient></defs>');
+    o.push('<rect width="660" height="170" fill="url(#cw)"/>');
+    o.push('<rect y="142" width="660" height="28" fill="#C9A578"/><rect y="142" width="660" height="4" fill="#B48F64"/>');
+
+    // 창가 (바깥 단풍 풍경)
+    o.push('<rect x="38" y="24" width="210" height="112" rx="8" fill="url(#cwin)" stroke="#A9805A" stroke-width="7"/>');
+    o.push('<line x1="143" y1="24" x2="143" y2="136" stroke="#A9805A" stroke-width="5"/>');
+    o.push('<line x1="38" y1="80" x2="248" y2="80" stroke="#A9805A" stroke-width="5"/>');
+    o.push('<circle cx="216" cy="46" r="11" fill="#FFDE7A"/>');
+    o.push(mapleTree(82, 122, .5, "#D62828"));
+    o.push(mapleTree(198, 118, .45, "#E08A3C"));
+    o.push(pine(122, 112, .4, "#2D6A4F"));
+
+    // 간판
+    o.push('<g transform="translate(340 58)"><rect x="-84" y="-23" width="168" height="46" rx="14" fill="#2D6A4F" stroke="#1E4D38" stroke-width="2"/>' +
+      '<text x="0" y="-1" font-size="17" font-weight="900" fill="#FDFBF7" text-anchor="middle" font-family="sans-serif">☕ OSS 스터디카페</text>' +
+      '<text x="0" y="15" font-size="10" font-weight="700" fill="#CBEBD9" text-anchor="middle" font-family="sans-serif">함께 읽는 숲마을 독서방</text></g>');
+
+    // 스탠드 조명
+    o.push('<g><line x1="340" y1="0" x2="340" y2="18" stroke="#8B6B4A" stroke-width="2.4"/><path d="M326 18 h28 l-6 12 h-16 z" fill="#E8A33D"/><circle cx="340" cy="32" r="12" fill="#FFE9A8" opacity=".5"/></g>');
+
+    // 책장 (오른쪽)
+    o.push('<rect x="432" y="20" width="190" height="120" rx="8" fill="#E3CDAA" stroke="#CDB48C" stroke-width="2"/>');
+    var rows = [22, 60, 98];
+    var bookCols = ["#D62828", "#1D4ED8", "#52B788", "#E8A33D", "#8B6B4A", "#7B4FA0", "#0F766E", "#C2410C"];
+    rows.forEach(function (ry, ri) {
+      o.push('<rect x="442" y="' + (ry + 34) + '" width="170" height="4" rx="2" fill="#C9AF86"/>');
+      for (var b = 0; b < 15; b++) {
+        var bh = 22 + ((b * 7 + ri * 5) % 10);
+        var bw = 7 + ((b + ri) % 3) * 2;
+        o.push('<rect x="' + (446 + b * 11) + '" y="' + (ry + 34 - bh + 4) + '" width="' + bw + '" height="' + bh + '" rx="1.5" fill="' + bookCols[(b + ri * 3) % bookCols.length] + '"/>');
+      }
+    });
+
+    // 화분
+    o.push('<g transform="translate(300 142)"><rect x="-12" y="-16" width="24" height="18" rx="4" fill="#B5651D"/><ellipse cx="0" cy="-22" rx="14" ry="10" fill="#52B788"/><ellipse cx="-8" cy="-28" rx="9" ry="7" fill="#3E9C74"/><ellipse cx="9" cy="-27" rx="8" ry="6" fill="#63C695"/></g>');
+    o.push('</svg>');
     return o.join("");
   }
 
@@ -629,11 +908,16 @@
     house: house,
     item: item,
     crop: crop,
+    character: character,
     garden: gardenScene,
+    villageScene: villageScene,
+    villageSlots: VILLAGE_SLOTS,
+    cafeDecor: cafeDecor,
     esc: esc,
     slotCount: SLOTS.length,
     avatarEmoji: avatarEmoji,
     petPreview: petPreview,
+    petEmoji: petEmoji,
     fruitColor: FRUIT
   };
 })(window);

@@ -493,3 +493,175 @@ main.view{padding-top:16px; display:grid; gap:16px;}
   .chip-who{max-width:120px;}
   .stat .v{font-size:17px;}
 }
+
+/* ===========================================================
+   인터랙티브 마당 · 마을 산책 · 스터디카페 (v2)
+   =========================================================== */
+.yard-stage{
+  position:relative; width:100%; overflow:hidden; border-radius:inherit;
+  background:linear-gradient(#EAF6EF,#F7FBF2);
+  touch-action:manipulation; -webkit-user-select:none; user-select:none;
+  line-height:0;
+}
+.yard-stage svg.yard-svg{display:block;width:100%;height:auto;cursor:pointer;}
+.yard-stage.place-mode{touch-action:none;}
+.yard-stage.place-mode svg.yard-svg{cursor:crosshair;}
+.yard-stage *{-webkit-tap-highlight-color:transparent;}
+.yard-actor,.yard-pet,.yard-items{pointer-events:none;}
+.yard-pet text,.yard-actor text{pointer-events:none;}
+.yard-svg .tap-mark{opacity:0;pointer-events:none;}
+.yard-svg .tap-mark.show{animation:tapPulse .55s ease-out forwards;}
+@keyframes tapPulse{0%{opacity:.95}60%{opacity:.6}100%{opacity:0}}
+
+.yard-item.movable{pointer-events:auto;cursor:grab;touch-action:none;}
+.yard-item.movable:active{cursor:grabbing;}
+.yard-item .item-hit{fill:rgba(0,0,0,0);}
+.yard-item .sel-box{display:none;pointer-events:none;}
+.yard-item.movable .sel-box{display:block;fill:rgba(232,163,61,.06);stroke:#E8A33D;stroke-width:2;stroke-dasharray:6 5;}
+.yard-item.selected .sel-box{fill:rgba(232,163,61,.16);stroke:#D9822B;stroke-width:2.6;}
+.yard-item.dragging{opacity:.88;}
+.yard-item.dragging .sel-box{fill:rgba(82,183,136,.14);stroke:#2D6A4F;}
+
+.yard-prompt{
+  position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:5;
+  display:inline-flex; align-items:center; gap:6px; padding:9px 16px; border-radius:999px;
+  background:var(--forest); color:#fff; font-weight:900; font-size:13px; line-height:1.2;
+  border:2px solid #fff; box-shadow:0 10px 24px rgba(31,45,30,.3); white-space:nowrap;
+  max-width:calc(100% - 28px);
+}
+.yard-prompt.pop{animation:promptPop .2s ease;}
+@keyframes promptPop{from{transform:translateX(-50%) translateY(8px) scale(.92);opacity:.3}to{transform:translateX(-50%) translateY(0) scale(1);opacity:1}}
+
+.joystick{position:absolute; left:10px; bottom:10px; z-index:6; display:flex; flex-direction:column; align-items:center; gap:3px; line-height:1;}
+.joy-base{
+  position:relative; width:88px; height:88px; border-radius:50%; display:grid; place-items:center;
+  background:rgba(255,255,255,.58); border:2px solid rgba(45,106,79,.35);
+  box-shadow:0 6px 16px rgba(31,45,30,.16); touch-action:none; backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+}
+.joy-knob{
+  width:36px; height:36px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #7CD3A7, #2D6A4F);
+  box-shadow:0 4px 10px rgba(31,45,30,.32); pointer-events:none; transition:transform .04s linear;
+}
+.joy-arrow{position:absolute; font-size:8px; color:rgba(45,106,79,.55); font-weight:900; pointer-events:none;}
+.joy-arrow.up{top:5px; left:50%; transform:translateX(-50%);}
+.joy-arrow.down{bottom:5px; left:50%; transform:translateX(-50%);}
+.joy-arrow.left{left:6px; top:50%; transform:translateY(-50%);}
+.joy-arrow.right{right:6px; top:50%; transform:translateY(-50%);}
+.joy-label{font-size:9.5px; font-weight:800; color:var(--forest); background:rgba(255,255,255,.78); padding:1px 6px; border-radius:999px;}
+
+.yard-bar{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:0 2px;}
+.yard-tip{font-size:11.5px; color:var(--muted); font-weight:700; line-height:1.45;}
+.place-banner{
+  position:absolute; left:50%; top:10px; transform:translateX(-50%); z-index:5;
+  background:rgba(214,40,40,.94); color:#fff; font-size:11.5px; font-weight:800;
+  padding:5px 12px; border-radius:999px; white-space:nowrap; line-height:1.3;
+  box-shadow:0 6px 14px rgba(178,31,31,.28); max-width:calc(100% - 170px); overflow:hidden; text-overflow:ellipsis;
+}
+
+.place-grid{display:grid; grid-template-columns:1fr; gap:7px;}
+.place-chip{display:flex; align-items:center; gap:6px; border:1.5px solid var(--line); border-radius:12px; padding:6px 7px; background:var(--white);}
+.place-chip.on{border-color:#CBEBD9; background:#FAFEFB;}
+.place-chip.selected{border-color:var(--gold); background:#FDF6E9; box-shadow:0 0 0 3px rgba(232,163,61,.16);}
+.place-chip .pc-main{flex:1; min-width:0; display:grid; grid-template-columns:auto 1fr; column-gap:7px; align-items:center; text-align:left;}
+.place-chip .pc-ic{font-size:20px; grid-row:1 / span 2;}
+.place-chip .pc-nm{font-size:12px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.place-chip .pc-st{font-size:10px; color:var(--muted); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+
+.visit-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.visit-head .grow{min-width:120px;}
+
+.chat-list{display:grid; gap:7px; max-height:300px; overflow-y:auto; padding:2px;}
+.chat-row{display:flex; gap:7px; align-items:flex-start;}
+.chat-row.me{flex-direction:row-reverse;}
+.mini-ava{width:24px; height:24px; flex:0 0 24px; border-radius:9px; display:grid; place-items:center; color:#fff; font-weight:900; font-size:11px;}
+.chat-bubble{
+  background:var(--white); border:1px solid var(--line); border-radius:12px; padding:7px 10px;
+  font-size:12.5px; font-weight:600; color:var(--ink-2); line-height:1.5; max-width:86%; word-break:break-word;
+}
+.chat-row.me .chat-bubble{background:var(--mint-soft); border-color:#CBEBD9;}
+.chat-bubble b{font-weight:900; color:var(--forest);}
+.chat-bubble.stamp{background:#FDF6E9; border-color:#F2DFBE;}
+.stamp-emoji{font-size:19px; vertical-align:-2px;}
+.stamp-emoji.small{font-size:14px;}
+.cafe-chat{max-height:260px;}
+
+/* ☕ 스터디카페 */
+.cafe-card{padding:0;}
+.cafe-decor{background:#EADBC0; line-height:0;}
+.cafe-decor svg{display:block; width:100%; height:auto;}
+.cafe-seats{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; padding:12px;}
+.seat{
+  display:grid; gap:3px; text-align:left; align-content:start; align-items:stretch;
+  border:1.5px solid var(--line); border-radius:14px; padding:9px 9px 8px; min-height:96px;
+  background:linear-gradient(#FFFDF8,#F7F1E6); line-height:1.25;
+  transition:transform .06s, border-color .15s, box-shadow .15s;
+}
+.seat:active{transform:scale(.985);}
+.seat.empty{border-style:dashed; background:#FCFAF5;}
+.seat.empty:hover{border-color:var(--mint); background:#F7FCF9;}
+.seat.taken{background:linear-gradient(#F7FCF9,#EDF7F1); border-color:#CBEBD9;}
+.seat.mine{border-color:var(--gold); background:linear-gradient(#FFF8E8,#FDF1DC); box-shadow:0 0 0 3px rgba(232,163,61,.16);}
+.seat-top{display:flex; align-items:center; gap:4px; font-size:10.5px; font-weight:800; color:var(--ink-2);}
+.seat-ic{font-size:13px; line-height:1;}
+.seat-nm{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.seat-vis{height:40px; display:flex; align-items:flex-end; justify-content:center;}
+.seat-vis .char-svg{height:40px; width:auto;}
+.seat-free{font-size:24px; opacity:.42; align-items:center; height:40px; line-height:1;}
+.seat-st{display:flex; align-items:baseline; justify-content:space-between; gap:4px;}
+.seat-st .nm{font-size:11.5px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.seat-st .nm small{font-weight:800; color:var(--muted); font-size:9.5px;}
+.seat-timer{font-size:11px; font-weight:900; color:var(--maple-dark); font-variant-numeric:tabular-nums; white-space:nowrap;}
+.seat-timer.small{font-size:10.5px; color:var(--forest);}
+.seat-book{font-size:10px; color:var(--ink-2); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.study-mine{border-color:#F2DFBE; background:linear-gradient(160deg,#FFFDF8,#FDF4E4);}
+.study-timer{font-size:38px; font-weight:900; letter-spacing:.02em; color:var(--forest); font-variant-numeric:tabular-nums; text-align:center; line-height:1.12; margin:6px 0 2px;}
+.study-prog{margin-top:10px;}
+.cafe-stamps{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+.stamp-btn{border:1.5px solid var(--line); background:var(--cream); border-radius:999px; padding:6px 11px; font-size:12px; font-weight:800; color:var(--ink-2);}
+.stamp-btn:active{transform:scale(.96);}
+.tier-list{display:grid; gap:5px;}
+.tier-row{display:flex; justify-content:space-between; align-items:center; background:var(--cream); border:1px solid var(--line); border-radius:10px; padding:7px 10px; font-size:12px; font-weight:800;}
+.tier-row b{color:var(--forest);}
+
+/* 캐릭터 꾸미기 · 독서 완료 모달 */
+.avatar-preview{display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px; background:linear-gradient(#EAF6EF,#F7FBF2); border:1px solid var(--line); border-radius:16px;}
+.hat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+.hat-card{padding:10px 8px;}
+.hat-card strong{font-size:11.5px;}
+.hat-card span{font-size:10px;}
+.color-grid{display:flex; flex-wrap:wrap; gap:9px;}
+.color-dot{width:32px; height:32px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 0 0 1.5px var(--line); flex:0 0 32px;}
+.color-dot[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--gold); transform:scale(1.08);}
+.study-done{display:grid; gap:6px; text-align:center;}
+.done-time{font-size:26px; font-weight:900; color:var(--forest);}
+.done-pts{font-size:20px; font-weight:900; color:var(--maple-dark);}
+
+.rank-seg{display:flex; width:100%; gap:2px; margin-bottom:12px;}
+.rank-seg button{flex:1; font-size:11px; padding:7px 2px; white-space:nowrap;}
+
+.village-wrap .scene-badge{top:10px;}
+@media (hover:hover) and (pointer:fine){
+  .joystick{opacity:.5; transition:opacity .15s;}
+  .joystick:hover{opacity:1;}
+}
+@media (max-width:400px){
+  .navbtn{font-size:9.6px; padding:6px 0 5px;}
+  .navbtn .ic{font-size:17px;}
+  .seat{padding:8px; min-height:92px;}
+  .study-timer{font-size:34px;}
+  .place-banner{max-width:calc(100% - 150px);}
+  .joy-base{width:78px; height:78px;}
+}
+@media (min-width:760px){
+  .place-grid{grid-template-columns:repeat(3,1fr);}
+  .place-chip .pc-main{grid-template-columns:auto 1fr;}
+  .cafe-seats{grid-template-columns:repeat(4,1fr);}
+  .joystick{width:96px;}
+  .joy-base{width:96px; height:96px;}
+  .village-layout{grid-template-columns:1.3fr .7fr;}
+  .cafe-layout{grid-template-columns:1.15fr .85fr;}
+  .chat-list{max-height:360px;}
+  .hat-grid{grid-template-columns:repeat(3,1fr);}
+}
