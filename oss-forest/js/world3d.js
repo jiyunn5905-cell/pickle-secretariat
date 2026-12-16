@@ -948,17 +948,13 @@ function addVillage(opts) {
     const pad = mesh(new THREE.CylinderGeometry(1.35, 1.45, 0.1, 20), mat(i % 2 ? "#DEE9D6" : "#E7E0CE"), x, 0.03, z);
     state.scene.add(pad);
     state.dynamic.push(pad);
-    // 이름 표지판
-    const sign = new THREE.Group();
-    sign.position.set(x + Math.cos(a + 0.5) * 0.6, 0, z + Math.sin(a + 0.5) * 0.6);
-    sign.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.95, 6), mat("#8B6B45"), 0, 0.48, 0));
-    state.scene.add(sign);
-    state.dynamic.push(sign);
+    // 이름 라벨 (집 위에 둥실)
     const label = makeLabel(m.name || "", "name");
-    label.position.set(0, 1.02, 0);
-    label.scale.set(2.2, 0.55, 1);
+    label.position.set(x, 3.05 * (0.74 + (m.house >= 5 ? 0.12 : 0)), z);
+    label.scale.set(2.5, 0.62, 1);
     label.userData.houseId = m.id;
-    sign.add(label);
+    state.scene.add(label);
+    state.dynamic.push(label);
     if (m.isMe) {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.05, 6, 28), new THREE.MeshBasicMaterial({ color: "#F2C14E", transparent: true, opacity: 0.7 }));
       ring.rotation.x = Math.PI / 2;
