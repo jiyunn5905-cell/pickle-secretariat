@@ -1086,6 +1086,8 @@
       var b = (document.getElementById("noticeBody") || {}).value;
       var r = S.addNotice(t, b);
       if (!r.ok) { toast(r.msg, "bad"); return; }
+      var a = document.getElementById("noticeTitle"); if (a) a.value = "";
+      var c = document.getElementById("noticeBody"); if (c) c.value = "";
       toast("공지를 올렸어요 📣", "good");
       render();
     },

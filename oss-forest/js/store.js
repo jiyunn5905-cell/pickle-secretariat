@@ -824,15 +824,17 @@
   Store.setConfig = function (patch) {
     var me = Store.me();
     if (!me || me.role !== "admin") return { ok: false, msg: "총 관리자만 바꿀 수 있어요" };
+    if (patch.code !== undefined) {
+      var c = String(patch.code).trim().toUpperCase();
+      if (c.length < 3) return { ok: false, msg: "모임 코드는 3자 이상으로 정해 주세요" };
+    }
+    if (patch.goal !== undefined) {
+      var g = parseInt(patch.goal, 10);
+      if (!(g >= 1 && g <= 1000)) return { ok: false, msg: "목표는 1~1000권 사이로 정해 주세요" };
+    }
     Store.mutate(function (st) {
-      if (patch.code !== undefined) {
-        var c = String(patch.code).trim().toUpperCase();
-        if (c.length >= 3) st.config.code = c;
-      }
-      if (patch.goal !== undefined) {
-        var g = parseInt(patch.goal, 10);
-        if (g >= 10 && g <= 1000) st.config.goal = g;
-      }
+      if (patch.code !== undefined) st.config.code = String(patch.code).trim().toUpperCase();
+      if (patch.goal !== undefined) st.config.goal = parseInt(patch.goal, 10);
       st.config.updatedAt = Date.now();
     });
     return { ok: true };
