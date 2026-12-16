@@ -630,14 +630,14 @@
       if (metric === "cheer") return b.s.cheer - a.s.cheer || b.s.books - a.s.books;
       return b.s.books - a.s.books || b.s.points - a.s.points;
     });
-    var labels = { total: "📚 전체 권수", en: "🇨🇦 영어책 왕", ko: "🇰🇷 한국책 왕", cheer: "💖 응원왕" };
+    var labels = { total: "📚 전체", en: "🇨🇦 영어", ko: "🇰🇷 한국", cheer: "💖 응원" };
     var unit = { total: "권", en: "권", ko: "권", cheer: "번" };
     var h = [];
     h.push('<main class="view"><div class="two-col"><div class="col" style="display:grid;gap:16px">');
-    h.push('<section class="card"><div class="card-head"><h2>🏆 숲마을 순위</h2><span class="sub">이번 달 + 지난 기록 모두</span></div>');
-    h.push('<div class="seg" style="margin-bottom:12px;display:flex">');
+    h.push('<section class="card"><div class="card-head"><h2>🏆 숲마을 순위</h2><span class="sub">' + labels[metric] + (metric === "cheer" ? "왕" : metric === "total" ? " 권수" : "책 왕") + "</span></div>");
+    h.push('<div class="seg" style="margin-bottom:12px;display:flex;gap:2px">');
     ["total", "en", "ko", "cheer"].forEach(function (k) {
-      h.push('<button aria-pressed="' + (metric === k) + '" data-act="rank:metric" data-metric="' + k + '" style="flex:1;font-size:11.5px;padding:7px 4px">' + labels[k] + "</button>");
+      h.push('<button aria-pressed="' + (metric === k) + '" data-act="rank:metric" data-metric="' + k + '" style="flex:1;font-size:11.5px;padding:7px 3px;white-space:nowrap">' + labels[k] + "</button>");
     });
     h.push("</div>");
     h.push('<div class="rank-list">');
