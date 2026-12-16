@@ -21,7 +21,8 @@
     rankMetric: "total",
     guideTab: "kid",
     modal: null,
-    feedLimit: 20
+    feedLimit: 20,
+    authForm: { name: "", pin: "", code: "", sname: "", spin: "", scode: "" }
   };
 
   var MISSIONS = [
@@ -114,11 +115,11 @@
 
     if (ui.authTab === "login") {
       h.push('<div class="field"><label for="authName">이름</label>');
-      h.push('<input class="input" id="authName" placeholder="예) 지윤, 서준" autocomplete="off" maxlength="12"></div>');
+      h.push('<input class="input" id="authName" placeholder="예) 지윤, 서준" autocomplete="off" maxlength="12" value="' + esc(ui.authForm.name) + '"></div>');
       h.push('<div class="field"><label for="authPin">4자리 PIN</label>');
-      h.push('<input class="input" id="authPin" placeholder="••••" inputmode="numeric" maxlength="4" type="password" autocomplete="off"></div>');
+      h.push('<input class="input" id="authPin" placeholder="••••" inputmode="numeric" maxlength="4" type="password" autocomplete="off" value="' + esc(ui.authForm.pin) + '"></div>');
       h.push('<div class="field"><label for="authCode">모임 코드</label>');
-      h.push('<input class="input" id="authCode" value="' + esc(code) + '" maxlength="12" autocomplete="off"></div>');
+      h.push('<input class="input" id="authCode" value="' + esc(ui.authForm.code || code) + '" maxlength="12" autocomplete="off"></div>');
       h.push('<div class="err" id="authErr"></div>');
       h.push('<button class="btn block" data-act="auth:login">숲마을 들어가기 🌳</button>');
       h.push('<p class="tiny muted" style="text-align:center;margin-top:12px">처음이면 <b>처음 가입</b> 탭에서 이름과 PIN을 만들어요.</p>');
@@ -140,11 +141,11 @@
       }
 
       h.push('<div class="field"><label for="signupName">이름</label>');
-      h.push('<input class="input" id="signupName" placeholder="숲마을에서 부를 이름" autocomplete="off" maxlength="12"></div>');
+      h.push('<input class="input" id="signupName" placeholder="숲마을에서 부를 이름" autocomplete="off" maxlength="12" value="' + esc(ui.authForm.sname) + '"></div>');
       h.push('<div class="field"><label for="signupPin">4자리 PIN</label>');
-      h.push('<input class="input" id="signupPin" placeholder="••••" inputmode="numeric" maxlength="4" type="password" autocomplete="off"></div>');
+      h.push('<input class="input" id="signupPin" placeholder="••••" inputmode="numeric" maxlength="4" type="password" autocomplete="off" value="' + esc(ui.authForm.spin) + '"></div>');
       h.push('<div class="field"><label for="signupCode">모임 코드</label>');
-      h.push('<input class="input" id="signupCode" value="' + esc(code) + '" maxlength="12" autocomplete="off"></div>');
+      h.push('<input class="input" id="signupCode" value="' + esc(ui.authForm.scode || code) + '" maxlength="12" autocomplete="off"></div>');
       h.push('<div class="err" id="authErr"></div>');
       h.push('<button class="btn mint block" data-act="auth:signup">가입하고 시작하기</button>');
     }
@@ -1191,6 +1192,13 @@
   document.addEventListener("input", function (e) {
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
       S._typingAt = Date.now();
+      var id = e.target.id, v = e.target.value;
+      if (id === "authName") ui.authForm.name = v;
+      else if (id === "authPin") ui.authForm.pin = v;
+      else if (id === "authCode") ui.authForm.code = v;
+      else if (id === "signupName") ui.authForm.sname = v;
+      else if (id === "signupPin") ui.authForm.spin = v;
+      else if (id === "signupCode") ui.authForm.scode = v;
     }
   });
 
