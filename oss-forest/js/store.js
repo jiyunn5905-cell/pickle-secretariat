@@ -108,7 +108,13 @@
   function stable(v) {
     if (v === null || typeof v !== "object") return JSON.stringify(v);
     if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
-    return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + stable(v[k]); }).join(",") + "}";
+    var keys = Object.keys(v).filter(function (k) {
+      var x = v[k];
+      if (x === null || x === undefined) return false;
+      if (typeof x === "object" && !Array.isArray(x) && Object.keys(x).length === 0) return false;
+      return true;
+    }).sort();
+    return "{" + keys.map(function (k) { return JSON.stringify(k) + ":" + stable(v[k]); }).join(",") + "}";
   }
   function num(n) { return typeof n === "number" && isFinite(n) ? n : 0; }
   function dayKey(ts) {
@@ -338,6 +344,7 @@
         pushNow();
       }
       Store.lastSync = Date.now();
+      Store._lastNotice = Date.now();
       connectSSE();
       setInterval(resync, 20000);
       document.addEventListener("visibilitychange", function () { if (!document.hidden) resync(); });
