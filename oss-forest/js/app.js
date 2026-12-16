@@ -531,7 +531,7 @@
       h.push('<div class="plot' + (v.empty ? " empty-plot" : "") + '">');
       h.push('<div class="plot-art">' + (v.empty ? '<span class="plt-mark">🌱</span>' : cropTile(v.seed.id, v.stage)) + "</div>");
       h.push('<div class="plot-name">' + (v.empty ? "빈 밭" : esc(v.seed.icon + " " + v.seed.name)) + "</div>");
-      h.push('<div class="plot-time ' + (v.ready ? "ready" : "") + '">' + (v.empty ? "씨앗을 심어요" : (v.ready ? "다 자랐어요!" : remain(v.remainMs))) + "</div>");
+      h.push('<div class="plot-time ' + (v.ready ? "ready" : "") + '">' + (v.empty ? "＋ 씨앗 심기" : (v.ready ? "다 자랐어요!" : remain(v.remainMs))) + "</div>");
       if (v.empty) {
         h.push('<button class="btn xs mint" data-act="plot:open" data-plot="' + v.idx + '">심기</button>');
       } else if (v.ready) {
