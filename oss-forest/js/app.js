@@ -567,7 +567,7 @@
     return '<div class="world-stage ' + (extraClass || "") + '" id="' + kind + 'Stage" data-world="' + kind + '"></div>';
   }
   function joystickHtml() {
-    return '<div class="joystick" data-no-move aria-hidden="true"><div class="joy-base" data-joy-base><div class="joy-knob" data-joy-knob></div></div><span class="joy-label">조이스틱</span></div>';
+    return '<div class="joystick" data-no-move><div class="joy-base" data-joy-base role="application" aria-label="캐릭터 이동 조이스틱"><div class="joy-knob" data-joy-knob></div></div><span class="joy-label">조이스틱</span></div>';
   }
   function hudChip(text, cls) { return '<span class="hud-chip ' + (cls || "") + '">' + text + "</span>"; }
 
@@ -1104,7 +1104,7 @@
     h.push('<div class="col" style="display:grid;gap:16px">');
     h.push('<section class="card tight"><div class="card-head"><h2>🎣 낚시 규칙</h2></div><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px;color:var(--ink-2);font-weight:600">' +
       "<li>하루 <b>" + fi.max + "번</b> 찌를 던질 수 있어요. (오늘 " + fi.casts + "번 사용)</li>" +
-      "<li>❗가 뜨면 <b>1.5초</b> 안에 당겨야 물고기를 잡아요.</li>" +
+      "<li>❗가 뜨면 <b>2.6초</b> 안에 당겨야 물고기를 잡아요.</li>" +
       "<li>판매는 하루 <b>" + fi.cap + "P</b>까지 · 오늘 " + fi.sold + "P 팔았어요.</li>" +
       "<li>🐟 <b>대나무 낚싯대</b>를 사면 희귀어 확률이 올라가요. 황금 낚싯대는 더 많이!</li>" +
       "<li>독서가 먼저! 낚시는 하루 한도를 지켜요.</li></ul>" +
