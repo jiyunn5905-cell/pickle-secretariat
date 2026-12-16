@@ -1098,7 +1098,15 @@ main.view{padding-top:16px; display:grid; gap:16px;}
   .toon-char svg{width:104px !important; height:auto !important;}
   .spot-pop{bottom:104px;}
 }
+@media (max-width:480px){
+  .world-hud{max-width:calc(100% - 58px); gap:4px;}
+  .hud-chip{font-size:9px; padding:3px 7px;}
+  .world-label{font-size:9px; padding:2px 6px;}
+  .travel-wrap .world-hud .hud-chip:nth-child(2){display:none;}
+}
 @media (max-width:400px){
+  .world-wrap{height:352px;}
+  .travel-wrap{height:400px;}
   .toon-cut{height:206px;}
   .toon-bubble{font-size:10.5px; padding:6px 8px;}
   .toon-sfx{font-size:16px;}

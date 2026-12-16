@@ -1215,7 +1215,13 @@ function setupCamera(opts) {
   const isVillage = state.kind === "village";
   const isLake = state.kind === "lake";
   const isTravel = state.kind === "travel";
-  const startPos = isVillage ? [0, 16.5, 21.5] : isLake ? [5.0, 6.2, 10.4] : isTravel ? [0, 8.4, 12.4] : [7.6, 8.0, 11.6];
+  const cw = (state.container && state.container.clientWidth) || 1;
+  const ch = (state.container && state.container.clientHeight) || 1;
+  const narrow = (cw / ch) < 0.95;
+  const startPos = isVillage ? (narrow ? [0, 23, 15] : [0, 16.5, 21.5])
+    : isLake ? [5.0, 6.2, 10.4]
+    : isTravel ? (narrow ? [0, 11.2, 11.6] : [0, 8.4, 12.4])
+    : [7.6, 8.0, 11.6];
   const startTarget = isVillage ? [0, 1.0, 0] : isLake ? [0, 0.3, -0.8] : isTravel ? [0, 1.3, -0.2] : [0, 0.9, 0.5];
   cam.position.set(...startPos);
   const controls = new OrbitControls(cam, state.renderer.domElement);
