@@ -373,7 +373,7 @@
     h.push('<div class="passport-row">');
     C.COUNTRIES.slice(0, 4).forEach(function (c) {
       var row = tr.rows.filter(function (r) { return r.country.id === c.id; })[0];
-      h.push('<span class="passport-chip' + (row.stamp ? " on" : row.unlocked ? " open" : "") + '">' + c.flag + " " + esc(c.name) + (row.stamp ? " ✓" : "") + "</span>");
+      h.push('<span class="passport-chip' + (row.stamp ? " on" : row.unlocked ? " open" : "") + '">' + K.flag(c.id, 20) + " " + esc(c.name) + (row.stamp ? " ✓" : "") + "</span>");
     });
     h.push("</div>");
     h.push('<button class="btn ghost block" style="margin-top:8px" data-act="tab" data-tab="travel">세계사 만화 보러 가기 ✈️</button></section>');
@@ -800,7 +800,7 @@
     h.push('<section class="card tight"><div class="card-head"><h2>✈️ 다음 여행</h2></div>');
     var tr = S.travelInfo();
     if (tr.next) {
-      h.push('<p class="small">' + tr.next.country.flag + " <b>" + esc(tr.next.country.name) + "</b>까지 <b>" + tr.next.remain.toLocaleString() + "P</b> 남았어요.</p>");
+      h.push('<p class="small">' + K.flag(tr.next.country.id, 22) + " <b>" + esc(tr.next.country.name) + "</b>까지 <b>" + tr.next.remain.toLocaleString() + "P</b> 남았어요.</p>");
       h.push('<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, Math.round(tr.points / tr.next.country.milestone * 100)) + '%"></i></div>');
     } else {
       h.push('<p class="small">모든 나라를 열었어요! 🎉</p>');
@@ -1080,32 +1080,9 @@
       '<div class="row" style="gap:6px"><span class="pill ' + (fi.rod ? "gold" : "") + '">' + (fi.rod ? (C.item(fi.rod) || {}).name : "맨손 낚시") + "</span></div></div>");
     h.push('<div class="world-wrap lake-wrap">');
     h.push(stageHtml("lake"));
-    h.push('<div class="world-hud">' + hudChip("🎣 오늘 " + fi.left + " / " + fi.max + "회") + hudChip("💰 판매 " + fi.sold + " / " + fi.cap + "P", fi.sold >= fi.cap ? "gold" : "") + "</div>");
-    h.push('<div class="lake-panel">');
-    if (fstate.phase === "idle") {
-      h.push('<button class="btn big-cast" data-act="fish:cast"' + (fi.left <= 0 ? " disabled" : "") + ">🎣 " + (fi.left <= 0 ? "오늘은 다 낚았어요" : "찌 던지기") + "</button>");
-      h.push('<p class="tiny muted">찌를 던지고 <b>❗ 입질</b>이 오면 1.5초 안에 당겨요!</p>');
-    } else if (fstate.phase === "wait") {
-      h.push('<div class="cast-status"><span class="ripple"></span>물결을 보며 기다리는 중…</div>');
-    } else if (fstate.phase === "bite") {
-      h.push('<button class="btn big-cast bite" data-act="fish:pull">❗ 입질 왔다! 당기기!</button>');
-    } else if (fstate.phase === "done") {
-      var c = fstate.caught;
-      if (c) {
-        h.push('<div class="catch-card" style="border-color:' + C.RARITY_COLOR[c.rarity] + '">' +
-          '<div class="cc-icon">' + c.icon + "</div>" +
-          '<div class="cc-body"><b>' + esc(c.name) + "</b><span>" + C.RARITY_LABEL[c.rarity] + " · " + c.value + "P</span></div></div>");
-      } else {
-        h.push('<div class="catch-card miss"><div class="cc-icon">💨</div><div class="cc-body"><b>놓쳤어요!</b><span>다음엔 조금 더 빨리 당겨 봐요</span></div></div>');
-      }
-      h.push('<div class="row" style="gap:8px;margin-top:10px">');
-      h.push('<button class="btn grow" data-act="fish:cast"' + (fi.left <= 0 ? " disabled" : "") + ">다시 던지기 (" + fi.left + "회)</button>");
-      if (fi.total > 0) h.push('<button class="btn maple grow" data-act="fish:sellall">💰 어시장에 팔기</button>');
-      h.push("</div>");
-    }
-    h.push("</div>");
+    h.push('<div class="world-hud lake-hud">' + hudChip("🎣 남은 " + fi.left + "회 / " + fi.max) + hudChip("💰 판매 " + fi.sold + " / " + fi.cap + "P", fi.sold >= fi.cap ? "gold" : "") + "</div>");
+    h.push('<div class="lake-panel">' + fishPanelHtml(fi, fstate) + "</div>");
     h.push(joystickHtml());
-    h.push('<div class="world-hint">' + worldHint("lake") + "</div>");
     h.push("</div>");
 
     h.push('<div class="two-col" style="margin-top:14px"><div class="col" style="display:grid;gap:16px">');
@@ -1139,6 +1116,38 @@
     return h.join("");
   }
 
+  function fishPanelHtml(fi, fstate) {
+    var h = [];
+    fstate = fstate || { phase: "idle" };
+    if (fstate.phase === "idle") {
+      h.push('<button class="btn big-cast" data-act="fish:cast"' + (fi.left <= 0 ? " disabled" : "") + ">🎣 " + (fi.left <= 0 ? "오늘은 다 낚았어요" : "찌 던지기") + "</button>");
+      h.push('<p class="tiny muted" style="margin-top:6px">찌를 던지고 <b>❗ 입질</b>이 오면 2.6초 안에 당겨요!</p>');
+    } else if (fstate.phase === "wait") {
+      h.push('<div class="cast-status"><span class="ripple"></span>물결을 보며 기다리는 중…</div>');
+    } else if (fstate.phase === "bite") {
+      h.push('<button class="btn big-cast bite" data-act="fish:pull">❗ 입질 왔다! 당기기!</button>');
+    } else if (fstate.phase === "done") {
+      var c = fstate.caught;
+      if (c) {
+        h.push('<div class="catch-card" style="border-color:' + C.RARITY_COLOR[c.rarity] + '">' +
+          '<div class="cc-icon" style="font-size:30px">' + c.icon + "</div>" +
+          '<div class="cc-body"><b>' + esc(c.name) + "</b><span>" + C.RARITY_LABEL[c.rarity] + " · " + c.value + "P</span></div></div>");
+      } else {
+        h.push('<div class="catch-card miss"><div class="cc-icon" style="font-size:28px">💨</div><div class="cc-body"><b>놓쳤어요!</b><span>다음엔 조금 더 빨리 당겨 봐요</span></div></div>');
+      }
+      h.push('<div class="row" style="gap:8px;margin-top:10px">');
+      h.push('<button class="btn grow" data-act="fish:cast"' + (fi.left <= 0 ? " disabled" : "") + ">다시 던지기 (" + fi.left + "회)</button>");
+      if (fi.total > 0) h.push('<button class="btn maple grow" data-act="fish:sellall">💰 어시장에 팔기</button>');
+      h.push("</div>");
+    }
+    return h.join("");
+  }
+
+  function refreshFishPanel() {
+    var el = document.querySelector(".lake-panel");
+    if (el && ui.fishing) el.innerHTML = fishPanelHtml(S.fishInfo(), ui.fishing);
+  }
+
   /* ---------- ✈️ 세계사 여행 ---------- */
   function travelView(me) {
     var tr = S.travelInfo();
@@ -1153,7 +1162,7 @@
 
     if (tr.next) {
       var pct = Math.min(100, Math.round(tr.points / tr.next.country.milestone * 100));
-      h.push('<div class="card tight"><div class="row"><b class="small">다음 여행지 ' + tr.next.country.flag + " " + esc(tr.next.country.name) + "</b>" +
+      h.push('<div class="card tight"><div class="row"><b class="small">다음 여행지 ' + K.flag(tr.next.country.id, 22) + " " + esc(tr.next.country.name) + "</b>" +
         '<span class="tiny muted" style="margin-left:auto">' + tr.next.remain.toLocaleString() + "P 남음</span></div>" +
         '<div class="bar" style="margin-top:8px"><i style="width:' + pct + '%"></i></div>' +
         '<p class="tiny muted" style="margin-top:6px">책을 읽고, 작물을 수확하고, 낚시로 물고기를 팔면 함께 모은 P가 늘어나요.</p></div>');
@@ -1163,7 +1172,7 @@
     C.COUNTRIES.forEach(function (c) {
       var row = tr.rows.filter(function (r) { return r.country.id === c.id; })[0];
       h.push('<article class="country-card' + (row.unlocked ? "" : " locked") + (row.stamp ? " stamped" : "") + '">');
-      h.push('<div class="cc-flag" style="background:linear-gradient(135deg,' + c.bg[0] + ',' + c.bg[1] + ')"><span>' + c.flag + "</span>");
+      h.push('<div class="cc-flag" style="background:linear-gradient(135deg,' + c.bg[0] + ',' + c.bg[1] + ')"><span class="cc-flag-img">' + K.flag(c.id, 52) + "</span>");
       if (row.stamp) h.push('<span class="cc-stamp">도장 ✓</span>');
       if (!row.unlocked) h.push('<span class="cc-lock">🔒</span>');
       h.push("</div>");
@@ -1190,7 +1199,7 @@
     var done = !!(tr.quiz[cid] && tr.quiz[cid][me.id]);
     var h = [];
     h.push('<div class="comic-head" style="background:linear-gradient(135deg,' + c.bg[0] + ',' + c.bg[1] + ')">' +
-      '<div class="ch-flag">' + c.flag + "</div><div><div class=\"ch-title\">" + esc(c.name) + " · " + esc(c.cities) + "</div>" +
+      '<div class="ch-flag">' + K.flag(c.id, 46) + "</div><div><div class=\"ch-title\">" + esc(c.name) + " · " + esc(c.cities) + "</div>" +
       '<div class="ch-sub">' + esc(c.theme) + "</div></div></div>");
     h.push('<p class="small" style="margin:10px 0 12px">' + esc(c.intro) + "</p>");
     h.push('<div class="comic-strip">');
@@ -1214,7 +1223,7 @@
       h.push("</div>");
     }
     h.push('<div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost grow" data-act="modal:close">닫기</button>' +
-      (done ? "" : '<button class="btn grow" data-act="travel:next" data-cid="' + c.id + '">다음 나라 보기</button>') + "</div>");
+      '<button class="btn grow" data-act="travel:next" data-cid="' + c.id + '">다음 나라 보기</button></div>');
     return h.join("");
   }
 
@@ -1560,7 +1569,7 @@
         "<li>10가지 카테고리: 씨앗·집과 땅·농부 도구·독서용품·특별 의상·동작·장식·캠핑·모자·액세서리.</li>" +
         "<li>산 아이템은 <b>80% 환불</b>할 수 있어요(수수료 20%).</li></ul></div>");
       h.push('<div class="guide-sec"><h4>🎣 힐링캠프 호수 낚시</h4><ul>' +
-        "<li><b>찌 던지기</b> → 물결을 기다리고 → <b>❗ 입질</b>이 뜨면 1.5초 안에 당겨요!</li>" +
+        "<li><b>찌 던지기</b> → 물결을 기다리고 → <b>❗ 입질</b>이 뜨면 2.6초 안에 당겨요!</li>" +
         "<li>물고기는 10종. 도감을 채우고 <b>어시장에 팔기</b>로 포인트를 받아요.</li>" +
         "<li>하루 10번까지, 판매는 800P까지! 낚싯대를 사면 희귀어가 잘 걸려요.</li></ul></div>");
       h.push('<div class="guide-sec"><h4>✈️ 세계사 여행 만화</h4><ul>' +
@@ -1688,7 +1697,7 @@
       avatar: avatarForView(owner),
       placeMode: !!ui.placeMode && interactive, selected: ui.placeSelected,
       flag: (S.avatarOf(owner).hat === "hat_ca") ? "ca" : "kr",
-      onWalk: function (x, z) { },
+      onWalk: function (x, z) { if (window.World3D && window.World3D.walkTo) window.World3D.walkTo(x, z); },
       onFloor: function (x, y) {
         if (!ui.placeSelected) { toast("먼저 아래에서 옮길 소품을 고르세요", ""); return; }
         var r = S.placeOwnedItem(ui.placeSelected, x, y);
@@ -1732,7 +1741,7 @@
       onHouse: function (id) { openVisit(id); },
       onCafe: function () { goTab("cafe"); },
       onLake: function () { goTab("lake"); },
-      onWalk: function () { }
+      onWalk: function (x, z) { if (window.World3D && window.World3D.walkTo) window.World3D.walkTo(x, z); }
     };
   }
 
@@ -1828,7 +1837,7 @@
       if (!ui.fishing || ui.fishing.token !== token || ui.fishing.phase !== "wait") return;
       ui.fishing.phase = "bite";
       if (window.World3D) window.World3D.setBite(true);
-      render();
+      refreshFishPanel();
       ui.fishTimer = setTimeout(function () {
         if (!ui.fishing || ui.fishing.token !== token || ui.fishing.phase !== "bite") return;
         landFish(false);

@@ -233,13 +233,19 @@ function dressUp(rig, av) {
     addTo(g, mesh(new THREE.TorusGeometry(0.25, 0.05, 8, 18), glossy("#B9C4CE"), 0, 1.02, 0)).rotation.x = Math.PI / 2;
     addTo(g, mesh(new THREE.BoxGeometry(0.16, 0.1, 0.03), glossy("#3B6AA8"), 0, 0.72, 0.39));
   } else if (costume === "cs_hoodie") {
-    const hood = mesh(new THREE.SphereGeometry(0.3, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), mat("#D62828", { side: THREE.DoubleSide }), 0, 1.0, -0.12);
+    const torso = mesh(new THREE.SphereGeometry(0.44, 18, 14, 0, Math.PI * 2, Math.PI * 0.32, Math.PI * 0.5), mat("#D62828", { roughness: 0.85 }), 0, 0.62, 0);
+    torso.scale.set(1.02, 1.06, 0.9);
+    addTo(g, torso);
+    const hood = mesh(new THREE.SphereGeometry(0.31, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), mat("#D62828", { side: THREE.DoubleSide }), 0, 1.0, -0.12);
     hood.rotation.x = -0.5;
     addTo(g, hood);
-    addTo(g, mesh(new THREE.BoxGeometry(0.22, 0.16, 0.04), mat("#A81E1E"), 0, 0.66, 0.4));
+    addTo(g, mesh(new THREE.BoxGeometry(0.26, 0.18, 0.05), mat("#A81E1E"), 0, 0.62, 0.4));
+    addTo(g, mesh(new THREE.BoxGeometry(0.04, 0.16, 0.04), mat("#FDFBF7"), -0.06, 0.86, 0.35));
+    addTo(g, mesh(new THREE.BoxGeometry(0.04, 0.16, 0.04), mat("#FDFBF7"), 0.06, 0.86, 0.35));
   } else if (costume === "cs_explorer") {
-    addTo(g, mesh(new THREE.CylinderGeometry(0.42, 0.38, 0.5, 14), mat("#C8A96A"), 0, 0.66, 0));
-    addTo(g, mesh(new THREE.BoxGeometry(0.2, 0.22, 0.06), mat("#9A7B3E"), 0.2, 0.6, 0.32));
+    const vest = mesh(new THREE.CylinderGeometry(0.42, 0.39, 0.6, 16), mat("#C8A96A", { roughness: 0.9 }), 0, 0.66, 0);
+    addTo(g, vest);
+    addTo(g, mesh(new THREE.BoxGeometry(0.22, 0.24, 0.06), mat("#9A7B3E"), 0.21, 0.6, 0.34));
   }
 
   if (hat === "hat_ca") {
@@ -293,10 +299,14 @@ function dressUp(rig, av) {
     addTo(g, mesh(new THREE.BoxGeometry(0.28, 0.18, 0.06), mat("#3F6B2C"), 0, 0.62, -0.46));
   } else if (acc === "ac_wings") {
     [-1, 1].forEach((s) => {
-      const w = mesh(new THREE.CircleGeometry(0.34, 12, 0, Math.PI), mat("#FDFBF7", { side: THREE.DoubleSide, roughness: 0.5 }), s * 0.3, 0.78, -0.3);
-      w.rotation.y = s * 0.5;
-      w.rotation.z = s * 0.3;
+      const w = mesh(new THREE.CircleGeometry(0.44, 14, 0, Math.PI), mat("#FDFBF7", { side: THREE.DoubleSide, roughness: 0.45 }), s * 0.34, 0.9, -0.34);
+      w.rotation.y = s * 0.9;
+      w.rotation.z = s * 0.45;
       addTo(g, w);
+      const inner = mesh(new THREE.CircleGeometry(0.26, 12, 0, Math.PI), mat("#DCEBF4", { side: THREE.DoubleSide, roughness: 0.45 }), s * 0.36, 0.88, -0.36);
+      inner.rotation.y = s * 0.9;
+      inner.rotation.z = s * 0.45;
+      addTo(g, inner);
     });
   } else if (acc === "ac_pin") {
     addTo(g, mesh(new THREE.CircleGeometry(0.06, 8), glossy("#E4572E"), 0.18, 0.78, 0.38));
@@ -317,24 +327,24 @@ function buildHouse(level, theme, opts = {}) {
   const wood = mat("#A97B3C", { roughness: 0.85 });
   const glass = glossy("#BFE3F2", { roughness: 0.1, metalness: 0.3 });
 
-  const baseW = 2.5 + (lv >= 5 ? 0.3 : 0);
-  const baseH = 1.7 + (lv >= 5 ? 0.5 : 0);
-  const baseD = 2.2;
+  const baseW = 2.4 + (lv >= 5 ? 0.3 : 0);
+  const baseH = 1.95 + (lv >= 5 ? 0.45 : 0);
+  const baseD = 2.1;
 
   // 기단
   g.add(mesh(new THREE.BoxGeometry(baseW + 0.5, 0.26, baseD + 0.5), mat("#DED3BE"), 0, 0.13, 0));
   // 벽
   g.add(mesh(new THREE.BoxGeometry(baseW, baseH, baseD), wall, 0, baseH / 2 + 0.26, 0));
   // 지붕
-  const roofH = 0.85 + (lv >= 8 ? 0.35 : 0);
-  const roofMesh = mesh(new THREE.ConeGeometry(Math.max(baseW, baseD) * 0.82, roofH, 4), roof, 0, baseH + 0.26 + roofH / 2, 0);
+  const roofH = 0.78 + (lv >= 8 ? 0.32 : 0);
+  const roofMesh = mesh(new THREE.ConeGeometry(Math.max(baseW, baseD) * 0.72, roofH, 4), roof, 0, baseH + 0.26 + roofH / 2, 0);
   roofMesh.rotation.y = Math.PI / 4;
   g.add(roofMesh);
   // 문
-  g.add(mesh(new THREE.BoxGeometry(0.55, 0.86, 0.08), wood, 0, 0.7, baseD / 2 + 0.01));
-  g.add(mesh(new THREE.SphereGeometry(0.045, 8, 6), glossy("#F2C14E"), 0.18, 0.68, baseD / 2 + 0.06));
+  g.add(mesh(new THREE.BoxGeometry(0.58, 0.95, 0.08), wood, 0, 0.74, baseD / 2 + 0.01));
+  g.add(mesh(new THREE.SphereGeometry(0.045, 8, 6), glossy("#F2C14E"), 0.2, 0.72, baseD / 2 + 0.06));
   // 창문
-  const winY = 1.25;
+  const winY = 1.42;
   [-1, 1].forEach((s) => {
     g.add(mesh(new THREE.BoxGeometry(0.42, 0.42, 0.06), glass, s * baseW * 0.28, winY, baseD / 2 + 0.01));
     g.add(mesh(new THREE.BoxGeometry(0.46, 0.05, 0.08), wood, s * baseW * 0.28, winY, baseD / 2 + 0.02));
@@ -784,7 +794,7 @@ function addGround(opts) {
   if (state.kind === "lake") {
     const water = new THREE.Mesh(
       new THREE.CircleGeometry(7.4, 56),
-      new THREE.MeshStandardMaterial({ color: "#4E9DBF", roughness: 0.18, metalness: 0.25, transparent: true, opacity: 0.94 })
+      new THREE.MeshStandardMaterial({ color: "#4E9DBF", roughness: 0.42, metalness: 0.08, transparent: true, opacity: 0.94 })
     );
     water.rotation.x = -Math.PI / 2;
     water.position.set(0, 0.03, -1.4);
@@ -902,7 +912,7 @@ function addCharacter(opts) {
   const start = state.charPos[state.kind] || { x: 0, z: state.kind === "lake" ? 1.0 : 2.4 };
   rig.root.position.set(start.x, 0, start.z);
   rig.root.rotation.y = 0;
-  rig.root.scale.setScalar(1.08);
+  rig.root.scale.setScalar(1.24);
   state.scene.add(rig.root);
   state.character = rig;
 
@@ -983,7 +993,7 @@ function addVillage(opts) {
   // 호수 (마을 안 미니 호수)
   const lakeGroup = new THREE.Group();
   lakeGroup.position.set(0, 0, 7.4);
-  const lw = new THREE.Mesh(new THREE.CircleGeometry(2.4, 36), new THREE.MeshStandardMaterial({ color: "#4E9DBF", roughness: 0.16, metalness: 0.25 }));
+  const lw = new THREE.Mesh(new THREE.CircleGeometry(2.4, 36), new THREE.MeshStandardMaterial({ color: "#4E9DBF", roughness: 0.42, metalness: 0.08 }));
   lw.rotation.x = -Math.PI / 2;
   lw.position.y = 0.04;
   lw.userData.lake = true;
@@ -1102,8 +1112,8 @@ function setupCamera(opts) {
   const mem = state.cameraMem[state.kind];
   const isVillage = state.kind === "village";
   const isLake = state.kind === "lake";
-  const startPos = isVillage ? [0, 12.6, 17.2] : isLake ? [5.0, 6.4, 10.8] : [8.8, 9.2, 13.4];
-  const startTarget = isVillage ? [0, 1.0, 2.0] : isLake ? [0, 0.3, -0.9] : [0, 0.7, 0.2];
+  const startPos = isVillage ? [0, 12.6, 17.2] : isLake ? [5.0, 6.2, 10.4] : [7.6, 8.0, 11.6];
+  const startTarget = isVillage ? [0, 1.0, 2.0] : isLake ? [0, 0.3, -0.8] : [0, 0.9, 0.5];
   cam.position.set(...startPos);
   const controls = new OrbitControls(cam, state.renderer.domElement);
   controls.target.set(...startTarget);

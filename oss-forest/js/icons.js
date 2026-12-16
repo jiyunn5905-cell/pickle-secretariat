@@ -590,11 +590,49 @@
       "</svg>";
   }
 
+  /* ---------- 나라 깃발 (SVG · 이모지 미지원 환경 대응) ---------- */
+  var FLAG_CODE = { canada: "CA", usa: "US", mexico: "MX", uk: "GB", france: "FR", italy: "IT", egypt: "EG", korea: "KR" };
+  function flag(id, w) {
+    var code = FLAG_CODE[id] || String(id || "").toUpperCase();
+    w = w || 44;
+    var h = Math.round(w * 2 / 3);
+    var body = "";
+    if (code === "CA") {
+      body = '<rect width="60" height="40" fill="#FDFBF7"/><rect width="15" height="40" fill="#D62828"/><rect x="45" width="15" height="40" fill="#D62828"/>' +
+        '<path d="M30 9l3 6 4-2-1 5 5.5-1-2.4 4.2 4.4 1.8-5 3 2.4 3.6-5-.6.6 4.8-4.5-3.6-1.5 5.4-2-5.4-4.6 3.6.6-4.8-5 .6 2.4-3.6-5-3 4.4-1.8L21 17l5.5 1-1-5 4 2z" fill="#D62828"/>';
+    } else if (code === "US") {
+      body = '<rect width="60" height="40" fill="#FDFBF7"/>';
+      for (var i = 0; i < 7; i++) body += '<rect y="' + (i * 5.8) + '" width="60" height="2.9" fill="#D62828"/>';
+      body += '<rect width="26" height="21" fill="#1D4ED8"/>';
+      for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) body += '<circle cx="' + (5 + c * 5.5) + '" cy="' + (6 + r * 5.5) + '" r="1.2" fill="#FDFBF7"/>';
+    } else if (code === "MX") {
+      body = '<rect width="20" height="40" fill="#0F7A3D"/><rect x="20" width="20" height="40" fill="#FDFBF7"/><rect x="40" width="20" height="40" fill="#D62828"/>' +
+        '<circle cx="30" cy="20" r="5" fill="#8B6B45"/><circle cx="30" cy="20" r="2.6" fill="#E8A33D"/>';
+    } else if (code === "GB") {
+      body = '<rect width="60" height="40" fill="#1D3F8F"/><path d="M0 0l60 40M60 0L0 40" stroke="#FDFBF7" stroke-width="8"/>' +
+        '<path d="M0 0l60 40M60 0L0 40" stroke="#D62828" stroke-width="3.4"/>' +
+        '<rect x="24" width="12" height="40" fill="#FDFBF7"/><rect y="14" width="60" height="12" fill="#FDFBF7"/>' +
+        '<rect x="26" width="8" height="40" fill="#D62828"/><rect y="16" width="60" height="8" fill="#D62828"/>';
+    } else if (code === "FR") {
+      body = '<rect width="20" height="40" fill="#1D4ED8"/><rect x="20" width="20" height="40" fill="#FDFBF7"/><rect x="40" width="20" height="40" fill="#D62828"/>';
+    } else if (code === "IT") {
+      body = '<rect width="20" height="40" fill="#0F7A3D"/><rect x="20" width="20" height="40" fill="#FDFBF7"/><rect x="40" width="20" height="40" fill="#D62828"/>';
+    } else if (code === "EG") {
+      body = '<rect width="60" height="13.3" fill="#D62828"/><rect y="13.3" width="60" height="13.4" fill="#FDFBF7"/><rect y="26.7" width="60" height="13.3" fill="#22261F"/>' +
+        '<circle cx="30" cy="20" r="4.4" fill="#E8A33D"/>';
+    } else if (code === "KR") {
+      body = '<rect width="60" height="40" fill="#FDFBF7"/><circle cx="30" cy="20" r="9" fill="#D62828"/>' +
+        '<path d="M21 20a9 9 0 0 0 9 9 4.5 4.5 0 0 1 0-9 4.5 4.5 0 0 0-9 0z" fill="#1D4ED8"/>' +
+        '<path d="M12 9l7-3M12 13l7-3M41 27l7-3M41 31l7-3M12 27l7 3M12 31l7 3M41 9l7 3M41 13l7 3" stroke="#22261F" stroke-width="1.6"/>';
+    }
+    return '<svg class="flag-svg" width="' + w + '" height="' + h + '" viewBox="0 0 60 40" aria-hidden="true">' + body + "</svg>";
+  }
+
   function flagOf(code, w) {
     w = w || 30;
     if (code === "CA") return '<svg width="' + w + '" height="' + (w * .66) + '" viewBox="0 0 40 26" aria-hidden="true"><rect width="40" height="26" fill="#FDFBF7"/><rect width="10" height="26" fill="#D62828"/><rect x="30" width="10" height="26" fill="#D62828"/><path d="M20 6l2 4 2.6-1.2-.8 3.4 3.8-.8-1.6 2.8 3 1.2-3.4 2 1.6 2.4-3.4-.4.4 3.2-3-2.4-1 3.6-1.4-3.6-3 2.4.4-3.2-3.4.4 1.6-2.4-3.4-2 3-1.2-1.6-2.8 3.8.8-.8-3.4L18 10z" fill="#D62828"/></svg>';
     return "";
   }
 
-  global.Clay = { icon: icon, animal: animal, badge: badge, flagOf: flagOf, shapes: SH };
+  global.Clay = { icon: icon, animal: animal, badge: badge, flag: flag, flagOf: flagOf, shapes: SH };
 })(window);

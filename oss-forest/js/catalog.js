@@ -306,7 +306,7 @@
   var FISHING = {
     dailyCasts: 10,
     dailySellCap: 800,
-    promptOpenMs: 1500,
+    promptOpenMs: 2600,
     waitMin: 1300,
     waitMax: 3600
   };
