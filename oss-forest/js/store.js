@@ -280,10 +280,25 @@
     Store.lastSync = Date.now();
   }
 
+  function diffOf(a, b, path, out) {
+    out = out || [];
+    if (out.length > 8) return out;
+    var ta = a === null ? "null" : typeof a, tb = b === null ? "null" : typeof b;
+    if (ta !== tb || (ta !== "object" && a !== b)) { out.push((path || ".") + " remote=" + JSON.stringify(a) + " local=" + JSON.stringify(b)); return out; }
+    if (ta !== "object") return out;
+    var keys = Object.keys(a || {}).concat(Object.keys(b || {})).filter(function (k, i, arr) { return arr.indexOf(k) === i; });
+    keys.forEach(function (k) {
+      if (out.length > 8) return;
+      diffOf((a || {})[k], (b || {})[k], path + "." + k, out);
+    });
+    return out;
+  }
+
   function handleIncoming(remote) {
     if (!isObj(remote)) return;
     if (num(remote.rev) < num(Store.state.rev)) return;
     if (stable(remote) === stable(Store.state)) return;
+    Store._diff = diffOf(remote, Store.state, "");
     if (isTyping() && Date.now() - Store._typingAt < 1500) { Store._pending = remote; return; }
     applyRemote(remote);
     var now = Date.now();
@@ -622,8 +637,9 @@
       gg.plots = gg.plots || {};
       gg.plots["p" + plotIdx] = { seed: seedId, plantedAt: now, boost: 0, updatedAt: now };
       gg.updatedAt = now;
-      st.ledger[nid("t")] = {
-        id: nid("t"), memberId: me.id, amount: -sd.price, kind: "seed",
+      var tid = nid("t");
+      st.ledger[tid] = {
+        id: tid, memberId: me.id, amount: -sd.price, kind: "seed",
         label: sd.name + " 씨앗", ts: now
       };
     });
