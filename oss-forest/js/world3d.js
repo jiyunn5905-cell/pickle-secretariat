@@ -753,7 +753,7 @@ const state = {
   country: "", labels: [], labelRoot: null, hotspots: [], bobbers: [], spotNear: null
 };
 
-const BOUNDS = { garden: 7.2, village: 13.4, lake: 4.2, travel: 11.0 };
+const BOUNDS = { garden: 7.2, village: 12.8, lake: 4.2, travel: 10.4 };
 
 function clearDynamic() {
   state.dynamic.forEach((o) => { if (o.parent) o.parent.remove(o); });
@@ -771,7 +771,7 @@ function themeOf(opts) {
 function addGround(opts) {
   if (state.kind === "travel") { addCountryGround(opts); return; }
   const th = themeOf(opts);
-  const radius = state.kind === "village" ? 16 : state.kind === "lake" ? 9.5 : 8.6;
+  const radius = state.kind === "village" ? 15 : state.kind === "lake" ? 9.5 : 8.6;
   const island = mesh(new THREE.CylinderGeometry(radius, radius * 0.97, 1.1, 48), mat(th.grass2, { roughness: 0.95 }), 0, -0.55, 0);
   island.receiveShadow = true;
   state.scene.add(island);
@@ -838,7 +838,7 @@ function addTrees() {
     ring.length = 0;
     for (let i = 0; i < 20; i++) {
       const a = (i / 20) * Math.PI * 2 + 0.15;
-      ring.push([["pine", "maple", "birch", "cherry"][i % 4], Math.cos(a) * 15.0, Math.sin(a) * 15.0, 0.9 + (i % 3) * 0.14]);
+      ring.push([["pine", "maple", "birch", "cherry"][i % 4], Math.cos(a) * 14.0, Math.sin(a) * 14.0, 0.9 + (i % 3) * 0.14]);
     }
   }
   if (state.kind === "lake") {
@@ -914,7 +914,7 @@ function addCharacter(opts) {
   const av = opts.avatar || {};
   const rig = buildAnimal(av.species || "rabbit", av.color || "#2D6A4F");
   dressUp(rig, av);
-  const start = state.charPos[state.kind] || { x: 0, z: state.kind === "lake" ? 1.0 : 2.4 };
+  const start = state.charPos[state.kind] || { x: 0, z: state.kind === "lake" ? 1.0 : state.kind === "travel" ? 7.4 : 2.4 };
   rig.root.position.set(start.x, 0, start.z);
   rig.root.rotation.y = 0;
   rig.root.scale.setScalar(1.24);
@@ -956,11 +956,11 @@ function addVillage(opts) {
     const place = yardFrame(a);
 
     // 마당 바닥 (멤버가 고른 테마)
-    const yard = mesh(new THREE.CylinderGeometry(3.2, 3.28, 0.12, 30), mat(th.grass, { roughness: 0.96 }), cx, 0.04, cz);
+    const yard = mesh(new THREE.CylinderGeometry(3.4, 3.48, 0.12, 30), mat(th.grass, { roughness: 0.96 }), cx, 0.04, cz);
     yard.receiveShadow = true;
     state.scene.add(yard);
     state.dynamic.push(yard);
-    const trim = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.06, 6, 34), mat(th.grass2, { roughness: 0.9 }));
+    const trim = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.06, 6, 34), mat(th.grass2, { roughness: 0.9 }));
     trim.rotation.x = Math.PI / 2;
     trim.position.set(cx, 0.1, cz);
     state.scene.add(trim);
@@ -970,7 +970,7 @@ function addVillage(opts) {
     const h = buildHouse(m.house || 1, m.theme || "meadow", { flag: m.flag || "kr" });
     h.position.set(cx, 0.1, cz);
     h.rotation.y = -a + Math.PI / 2;
-    h.scale.setScalar(0.6);
+    h.scale.setScalar(0.72);
     h.traverse((o) => { if (o.isMesh) o.userData.houseId = m.id; });
     state.scene.add(h);
     state.dynamic.push(h);
@@ -994,7 +994,7 @@ function addVillage(opts) {
       if (p.seedId) {
         const crop = buildCrop(p.seedId, p.stage == null ? 3 : p.stage);
         crop.position.set(pa.x, 0.2, pa.z);
-        crop.scale.setScalar(0.62);
+        crop.scale.setScalar(0.72);
         state.scene.add(crop);
         state.dynamic.push(crop);
       }
@@ -1018,7 +1018,7 @@ function addVillage(opts) {
       if (lz < 0.7) lz = 0.7 + (d % 0.6); // 집 안쪽으로 파고들지 않게
       const pa = place(lx, lz);
       g.position.set(pa.x, 0.1, pa.z);
-      g.scale.setScalar(0.62);
+      g.scale.setScalar(0.72);
       g.userData.itemId = it.id;
       g.traverse((o) => { if (o.isMesh) o.userData.itemId = it.id; });
       state.scene.add(g);
@@ -1035,7 +1035,7 @@ function addVillage(opts) {
       const petRig = buildAnimal(m.pet, "#8A9187");
       const pp = place(1.55, 1.75);
       petRig.root.position.set(pp.x, 0.1, pp.z);
-      petRig.root.scale.setScalar(0.34);
+      petRig.root.scale.setScalar(0.42);
       petRig.root.rotation.y = -a;
       state.scene.add(petRig.root);
       state.dynamic.push(petRig.root);
@@ -1178,15 +1178,15 @@ function setupCamera(opts) {
   const isVillage = state.kind === "village";
   const isLake = state.kind === "lake";
   const isTravel = state.kind === "travel";
-  const startPos = isVillage ? [0, 18.5, 24.5] : isLake ? [5.0, 6.2, 10.4] : isTravel ? [0, 9.6, 14.2] : [7.6, 8.0, 11.6];
-  const startTarget = isVillage ? [0, 1.0, 0] : isLake ? [0, 0.3, -0.8] : isTravel ? [0, 1.2, 0.6] : [0, 0.9, 0.5];
+  const startPos = isVillage ? [0, 16.5, 21.5] : isLake ? [5.0, 6.2, 10.4] : isTravel ? [0, 8.4, 12.4] : [7.6, 8.0, 11.6];
+  const startTarget = isVillage ? [0, 1.0, 0] : isLake ? [0, 0.3, -0.8] : isTravel ? [0, 1.3, -0.2] : [0, 0.9, 0.5];
   cam.position.set(...startPos);
   const controls = new OrbitControls(cam, state.renderer.domElement);
   controls.target.set(...startTarget);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = isVillage ? 8 : isTravel ? 6 : 5;
-  controls.maxDistance = isVillage ? 42 : isTravel ? 30 : 24;
+  controls.maxDistance = isVillage ? 38 : isTravel ? 26 : 24;
   controls.maxPolarAngle = Math.PI * 0.47;
   controls.minPolarAngle = isVillage || isTravel ? 0.32 : 0.4;
   controls.enablePan = false;
@@ -1515,7 +1515,7 @@ const COUNTRY_THEME = {
 const HOTSPOTS = [
   { id: "comic", text: "📖 만화 극장", color: "#3B82C4", x: -4.6, z: 2.6 },
   { id: "video", text: "🎬 세계사 영상관", color: "#7B4FA0", x: 4.6, z: 2.6 },
-  { id: "quiz", text: "🏆 퀴즈 & 여권 도장", color: "#E8A33D", x: 0, z: 5.6 }
+  { id: "quiz", text: "🏆 퀴즈 & 여권 도장", color: "#E8A33D", x: 0, z: 4.4 }
 ];
 
 /* HTML 말풍선 라벨 (3D 좌표 → 화면 좌표) */
@@ -1564,7 +1564,7 @@ function updateLabels() {
 /* ---------- 나라별 지형 ---------- */
 function addCountryGround(opts) {
   const th = COUNTRY_THEME[opts.country] || COUNTRY_THEME.canada;
-  const radius = 13;
+  const radius = 12.5;
   const island = mesh(new THREE.CylinderGeometry(radius, radius * 0.97, 1.2, 56), mat(th.grass2, { roughness: 0.95 }), 0, -0.6, 0);
   island.receiveShadow = true;
   state.scene.add(island);
@@ -1598,10 +1598,16 @@ function addCountryGround(opts) {
     const sand = mesh(new THREE.RingGeometry(2.8, 3.4, 40), mat("#E7D8B8", { roughness: 0.95 }), -5.4, 0.02, -0.4);
     sand.rotation.x = -Math.PI / 2;
     state.scene.add(sand);
-    // 폭포
-    const fall = mesh(new THREE.BoxGeometry(1.5, 3.2, 0.2), new THREE.MeshStandardMaterial({ color: "#CFEAF5", roughness: 0.3, transparent: true, opacity: 0.8 }), -8.0, 1.5, -0.4);
-    state.scene.add(fall);
-    state.scene.add(mesh(new THREE.BoxGeometry(2.6, 0.5, 2.2), mat("#9AA79B"), -8.0, 3.1, -0.4));
+    // 바위 절벽 + 폭포
+    const cliff = new THREE.Group();
+    cliff.add(mesh(new THREE.BoxGeometry(2.2, 2.6, 2.0), mat("#8E9A90", { roughness: 0.98 }), 0, 1.3, 0));
+    cliff.add(mesh(new THREE.BoxGeometry(1.6, 0.9, 1.5), mat("#7E8A80", { roughness: 0.98 }), 0.1, 2.9, 0.1));
+    cliff.add(mesh(new THREE.BoxGeometry(1.0, 3.0, 0.12), new THREE.MeshStandardMaterial({ color: "#DCF0F8", roughness: 0.25, transparent: true, opacity: 0.85 }), -0.2, 1.4, 1.02));
+    const foam = mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.14, 18), new THREE.MeshStandardMaterial({ color: "#EAF7FF", roughness: 0.35, transparent: true, opacity: 0.9 }), -0.2, 0.1, 1.7);
+    cliff.add(foam);
+    cliff.position.set(-8.2, 0, -0.4);
+    cliff.rotation.y = 0.4;
+    state.scene.add(cliff);
   } else if (cid === "uk") {
     const river = waterAt(-6.2, 4.6, 3.2);
     river.scale.set(1.3, 1, 0.62);
