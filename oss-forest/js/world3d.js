@@ -1600,6 +1600,7 @@ const World3D = {
     state.bobber.visible = false;
     state.bite = false;
   },
+  _scene() { return state.scene; },
   resetBobber() { if (state.bobber) { state.bobber.visible = false; state.bite = false; } },
   resetView() {
     delete state.cameraMem[state.kind];
